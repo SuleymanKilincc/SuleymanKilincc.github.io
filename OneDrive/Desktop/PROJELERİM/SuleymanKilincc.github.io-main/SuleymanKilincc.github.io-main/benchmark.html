@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Performans ve Benchmark Sistemi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 127, 0.2);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #00ff7f;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            background-color: #252525;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #00ff7f;
+        }
+        select, button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+        select {
+            background-color: #333;
+            color: white;
+        }
+        button {
+            background-color: #00ff7f;
+            color: #121212;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #00cc66;
+        }
+        .result-box {
+            background-color: #000;
+            padding: 15px;
+            border-left: 5px solid #00ff7f;
+            margin-top: 15px;
+            white-space: pre-line; /* Satır başlarını korur */
+            display: none; /* Başlangıçta gizli */
+        }
+        hr {
+            border-color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<a href="index.html" style="
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #00ff41;
+    text-decoration: none;
+    font-weight: bold;
+    border: 1px solid #00ff41;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-family: sans-serif;
+    transition: all 0.3s;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+" onmouseover="this.style.backgroundColor='#00ff41'; this.style.color='#000'" onmouseout="this.style.backgroundColor='rgba(0,0,0,0.5)'; this.style.color='#00ff41'">
+    ← Süleyman.Dev
+</a>
+    
+<div class="container">
+    <h1>PC Performans Merkezi</h1>
+    <p style="text-align: center; color: #aaa;">Sistem parçalarınızı seçin ve performans analizi yapın.</p>
+
+    <div class="section">
+        <h2>1. Sistem Parçalarını Seç</h2>
+        
+        <label for="gpuSelect">Ekran Kartı Seçiniz:</label>
+        <select id="gpuSelect"></select>
+
+        <label for="cpuSelect">İşlemci Seçiniz:</label>
+        <select id="cpuSelect"></select>
+
+        <button onclick="hesaplaSistem()">Sistemi Analiz Et (Puan & Darboğaz)</button>
+
+        <div id="systemResult" class="result-box"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. Oyun Bilgileri & Gereksinimler</h2>
+        <label for="gameInfoSelect">Bilgi Almak İstediğiniz Oyun:</label>
+        <select id="gameInfoSelect"></select>
+        
+        <button onclick="gosterOyunBilgi()">Bilgileri Getir</button>
+        
+        <div id="gameInfoResult" class="result-box"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Oyun Benchmark Testi</h2>
+        <p style="font-size: 0.9em; color: #aaa;">Not: Benchmark yapmak için yukarıdan Ekran Kartı ve İşlemci seçmiş olmalısınız.</p>
+        <label for="benchmarkSelect">Test Yapılacak Oyun:</label>
+        <select id="benchmarkSelect"></select>
+
+        <button onclick="yapBenchmark()">FPS Testini Başlat</button>
+
+        <div id="benchmarkResult" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+    // --- VERİ MERKEZLERİ (JAVA'DAKİ VERİLERİN BİREBİR AYNISI) ---
+
+    // EKRAN KARTLARI
+    const kartKutuphanesi = {
+        "RTX 2060": { model: "Nvidia RTX 2060", bellekTuru: "GDDR6", puan: 44, wat: 160, vram: 6, cekirdek: 1920, nm: 12, bit: 192, cozunurluk: 1, frekans: 1750 },
+        "RTX 2070": { model: "Nvidia RTX 2070", bellekTuru: "GDDR6", puan: 46, wat: 185, vram: 8, cekirdek: 2304, nm: 12, bit: 256, cozunurluk: 1, frekans: 1750 },
+        "RTX 2080": { model: "Nvidia RTX 2080", bellekTuru: "GDDR6", puan: 48, wat: 215, vram: 8, cekirdek: 2944, nm: 12, bit: 256, cozunurluk: 2, frekans: 1800 },
+        "RTX 3050": { model: "Nvidia RTX 3050", bellekTuru: "GDDR6", puan: 44, wat: 130, vram: 8, cekirdek: 2560, nm: 8, bit: 128, cozunurluk: 1, frekans: 1822 },
+        "RTX 3060": { model: "Nvidia RTX 3060", bellekTuru: "GDDR6", puan: 45, wat: 170, vram: 8, cekirdek: 3584, nm: 8, bit: 128, cozunurluk: 1, frekans: 1850 },
+        "RTX 3070": { model: "Nvidia RTX 3070", bellekTuru: "GDDR6", puan: 53, wat: 220, vram: 8, cekirdek: 5888, nm: 8, bit: 256, cozunurluk: 2, frekans: 1815 },
+        "RTX 3080": { model: "Nvidia RTX 3080", bellekTuru: "GDDR6X", puan: 62, wat: 370, vram: 10, cekirdek: 8704, nm: 8, bit: 370, cozunurluk: 4, frekans: 1905 },
+        "RTX 3090": { model: "Nvidia RTX 3090", bellekTuru: "GDDR6X", puan: 66, wat: 350, vram: 24, cekirdek: 10496, nm: 8, bit: 384, cozunurluk: 4, frekans: 1740 },
+        "RTX 4060": { model: "Nvidia RTX 4060", bellekTuru: "GDDR6", puan: 52, wat: 115, vram: 8, cekirdek: 3072, nm: 5, bit: 128, cozunurluk: 1, frekans: 2125 },
+        "RTX 4070": { model: "Nvidia RTX 4070", bellekTuru: "GDDR6X", puan: 60, wat: 200, vram: 12, cekirdek: 5888, nm: 5, bit: 192, cozunurluk: 2, frekans: 2508 },
+        "RTX 4080": { model: "Nvidia RTX 4080", bellekTuru: "GDDR6X", puan: 69, wat: 320, vram: 16, cekirdek: 9728, nm: 5, bit: 256, cozunurluk: 4, frekans: 2655 },
+        "RTX 4090": { model: "Nvidia RTX 4090", bellekTuru: "GDDR6X", puan: 80, wat: 450, vram: 24, cekirdek: 16384, nm: 4, bit: 384, cozunurluk: 4, frekans: 2595 },
+        "RTX 5050": { model: "Nvidia RTX 5050", bellekTuru: "GDDR6", puan: 53, wat: 130, vram: 8, cekirdek: 2560, nm: 5, bit: 128, cozunurluk: 1, frekans: 2587 },
+        "RTX 5060": { model: "Nvidia RTX 5060", bellekTuru: "GDDR7", puan: 58, wat: 145, vram: 8, cekirdek: 3840, nm: 4, bit: 128, cozunurluk: 2, frekans: 2600 },
+        "RTX 5070": { model: "Nvidia RTX 5070", bellekTuru: "GDDR7", puan: 67, wat: 250, vram: 12, cekirdek: 6144, nm: 4, bit: 192, cozunurluk: 4, frekans: 2715 },
+        "RTX 5080": { model: "Nvidia RTX 5080", bellekTuru: "GDDR7", puan: 77, wat: 360, vram: 16, cekirdek: 10752, nm: 4, bit: 256, cozunurluk: 4, frekans: 2730 },
+        "RTX 5090": { model: "Nvidia RTX 5090", bellekTuru: "GDDR7", puan: 95, wat: 575, vram: 32, cekirdek: 21760, nm: 4, bit: 512, cozunurluk: 8, frekans: 2610 },
+        "RX 6600": { model: "AMD RADEON RX 6600", bellekTuru: "GDDR6", puan: 44, wat: 132, vram: 8, cekirdek: 1792, nm: 7, bit: 128, cozunurluk: 1, frekans: 2044 },
+        "RX 6700 XT": { model: "AMD RADEON RX 6700 XT", bellekTuru: "GDDR6", puan: 52, wat: 230, vram: 12, cekirdek: 2560, nm: 7, bit: 192, cozunurluk: 2, frekans: 2424 },
+        "RX 6800 XT": { model: "AMD RADEON RX 6800 XT", bellekTuru: "GDDR6", puan: 61, wat: 300, vram: 16, cekirdek: 4608, nm: 7, bit: 256, cozunurluk: 4, frekans: 2250 },
+        "RX 6900 XT": { model: "AMD RADEON RX 6900 XT", bellekTuru: "GDDR6", puan: 67, wat: 300, vram: 16, cekirdek: 5120, nm: 7, bit: 256, cozunurluk: 4, frekans: 2250 },
+        "RX 7600": { model: "AMD RADEON RX 7600", bellekTuru: "GDDR6", puan: 50, wat: 165, vram: 8, cekirdek: 2048, nm: 6, bit: 128, cozunurluk: 1, frekans: 2655 },
+        "RX 7700 XT": { model: "AMD RADEON RX 7700 XT", bellekTuru: "GDDR6", puan: 58, wat: 245, vram: 12, cekirdek: 3456, nm: 5, bit: 192, cozunurluk: 2, frekans: 2544 },
+        "RX 7800 XT": { model: "AMD RADEON RX 7800 XT", bellekTuru: "GDDR6", puan: 64, wat: 263, vram: 16, cekirdek: 3840, nm: 5, bit: 256, cozunurluk: 4, frekans: 2430 },
+        "RX 7900 XT": { model: "AMD RADEON RX 7900 XT", bellekTuru: "GDDR6", puan: 74, wat: 315, vram: 20, cekirdek: 5376, nm: 5, bit: 320, cozunurluk: 4, frekans: 2400 },
+        "RX 7900 XTX": { model: "AMD RADEON RX 7900 XTX", bellekTuru: "GDDR6", puan: 79, wat: 355, vram: 24, cekirdek: 6144, nm: 5, bit: 384, cozunurluk: 4, frekans: 2500 },
+        "RX 9060 XT": { model: "AMD RADEON RX 9060 XT", bellekTuru: "GDDR6", puan: 58, wat: 160, vram: 16, cekirdek: 2048, nm: 4, bit: 128, cozunurluk: 2, frekans: 3340 },
+        "RX 9070 XT": { model: "AMD RADEON RX 9700 XT", bellekTuru: "GDDR6", puan: 65, wat: 304, vram: 16, cekirdek: 4096, nm: 5, bit: 256, cozunurluk: 4, frekans: 3080 }
+    };
+
+    // İŞLEMCİLER
+    const islemciKutuphanesi = {
+        "i3-12100": { model: "INTEL CORE i3-12100", bellekTuru: "DDR5", puan: 47, wat: 60, nm: 10, cekirdek: 4, thread: 8, temelHiz: 3.3, maxHiz: 4.3, bellekHiz: 4800, l1: "320 KB", l2: "5 MB", l3: "12 MB" },
+        "i5-12600": { model: "INTEL CORE i5-12600", bellekTuru: "DDR5", puan: 55, wat: 65, nm: 10, cekirdek: 6, thread: 12, temelHiz: 3.3, maxHiz: 4.8, bellekHiz: 4800, l1: "448 KB", l2: "7.5 MB", l3: "18 MB" },
+        "i5-12600K": { model: "INTEL CORE i5-12600K", bellekTuru: "DDR5", puan: 61, wat: 125, nm: 10, cekirdek: 10, thread: 16, temelHiz: 3.7, maxHiz: 4.9, bellekHiz: 4800, l1: "864 KB", l2: "9.5 MB", l3: "20 MB" },
+        "i7-12700": { model: "INTEL CORE i7-12700", bellekTuru: "DDR5", puan: 59, wat: 65, nm: 10, cekirdek: 12, thread: 20, temelHiz: 2.1, maxHiz: 4.9, bellekHiz: 4800, l1: "900 KB", l2: "15 MB", l3: "25 MB" },
+        "i7-12700K": { model: "INTEL CORE i7-12700K", bellekTuru: "DDR5", puan: 64, wat: 125, nm: 10, cekirdek: 12, thread: 20, temelHiz: 3.6, maxHiz: 5.0, bellekHiz: 4800, l1: "900 KB", l2: "15 MB", l3: "25 MB" },
+        "i9-12900": { model: "INTEL CORE i9-12900", bellekTuru: "DDR5", puan: 62, wat: 65, nm: 10, cekirdek: 16, thread: 24, temelHiz: 2.4, maxHiz: 5.1, bellekHiz: 4800, l1: "1.375 MB", l2: "14 MB", l3: "30 MB" },
+        "i9-12900K": { model: "INTEL CORE i9-12900K", bellekTuru: "DDR5", puan: 68, wat: 125, nm: 10, cekirdek: 16, thread: 24, temelHiz: 3.2, maxHiz: 5.2, bellekHiz: 4800, l1: "1.375 MB", l2: "14 MB", l3: "30 MB" },
+        "i3-13100": { model: "INTEL CORE i3-13100", bellekTuru: "DDR5", puan: 49, wat: 60, nm: 10, cekirdek: 4, thread: 8, temelHiz: 3.4, maxHiz: 4.5, bellekHiz: 4800, l1: "320 KB", l2: "5 MB", l3: "12 MB" },
+        "i5-13600": { model: "INTEL CORE i5-13600", bellekTuru: "DDR5", puan: 64, wat: 65, nm: 10, cekirdek: 14, thread: 20, temelHiz: 2.7, maxHiz: 5.0, bellekHiz: 4800, l1: "1.125 MB", l2: "11.5 MB", l3: "24 MB" },
+        "i5-13600K": { model: "INTEL CORE i5-13600K", bellekTuru: "DDR5", puan: 67, wat: 125, nm: 10, cekirdek: 14, thread: 20, temelHiz: 3.5, maxHiz: 5.1, bellekHiz: 5600, l1: "1.125 MB", l2: "20 MB", l3: "24 MB" },
+        "i7-13700": { model: "INTEL CORE i7-13700", bellekTuru: "DDR5", puan: 65, wat: 65, nm: 10, cekirdek: 16, thread: 24, temelHiz: 2.1, maxHiz: 5.2, bellekHiz: 5600, l1: "1.375 MB", l2: "24 MB", l3: "30 MB" },
+        "i7-13700K": { model: "INTEL CORE i7-13700K", bellekTuru: "DDR5", puan: 73, wat: 125, nm: 10, cekirdek: 16, thread: 24, temelHiz: 3.4, maxHiz: 5.4, bellekHiz: 5600, l1: "1.375 MB", l2: "24 MB", l3: "30 MB" },
+        "i9-13900": { model: "INTEL CORE i9-13900", bellekTuru: "DDR5", puan: 75, wat: 65, nm: 10, cekirdek: 24, thread: 32, temelHiz: 2.0, maxHiz: 5.6, bellekHiz: 5600, l1: "1.9 MB", l2: "32 MB", l3: "36 MB" },
+        "i9-13900K": { model: "INTEL CORE i9-13900K", bellekTuru: "DDR5", puan: 83, wat: 125, nm: 10, cekirdek: 24, thread: 32, temelHiz: 3.9, maxHiz: 5.8, bellekHiz: 5600, l1: "1.9 MB", l2: "32 MB", l3: "36 MB" },
+        "i3-14100": { model: "INTEL CORE i3-14100", bellekTuru: "DDR5", puan: 50, wat: 60, nm: 10, cekirdek: 4, thread: 8, temelHiz: 3.5, maxHiz: 4.7, bellekHiz: 4800, l1: "320 KB", l2: "5 MB", l3: "12 MB" },
+        "i5-14600": { model: "INTEL CORE i5-14600", bellekTuru: "DDR5", puan: 63, wat: 65, nm: 10, cekirdek: 14, thread: 20, temelHiz: 2.7, maxHiz: 5.2, bellekHiz: 5600, l1: "1.1 MB", l2: "20 MB", l3: "24 MB" },
+        "i5-14600K": { model: "INTEL CORE i5-14600K", bellekTuru: "DDR5", puan: 69, wat: 125, nm: 10, cekirdek: 14, thread: 20, temelHiz: 3.5, maxHiz: 5.3, bellekHiz: 5600, l1: "1.1 MB", l2: "20 MB", l3: "24 MB" },
+        "i7-14700": { model: "INTEL CORE i7-14700", bellekTuru: "DDR5", puan: 69, wat: 65, nm: 10, cekirdek: 20, thread: 28, temelHiz: 2.1, maxHiz: 5.4, bellekHiz: 5600, l1: "1.6 MB", l2: "28 MB", l3: "33 MB" },
+        "i7-14700K": { model: "INTEL CORE i7-14700K", bellekTuru: "DDR5", puan: 78, wat: 125, nm: 10, cekirdek: 20, thread: 28, temelHiz: 3.4, maxHiz: 5.6, bellekHiz: 5600, l1: "1.8 MB", l2: "28 MB", l3: "33 MB" },
+        "i9-14900": { model: "INTEL CORE i9-14900", bellekTuru: "DDR5", puan: 74, wat: 65, nm: 10, cekirdek: 24, thread: 32, temelHiz: 2.0, maxHiz: 5.8, bellekHiz: 5600, l1: "1.9 MB", l2: "32 MB", l3: "36 MB" },
+        "i9-14900K": { model: "INTEL CORE i9-14900K", bellekTuru: "DDR5", puan: 82, wat: 125, nm: 10, cekirdek: 24, thread: 32, temelHiz: 3.2, maxHiz: 6.0, bellekHiz: 5600, l1: "1.9 MB", l2: "32 MB", l3: "36 MB" },
+        "i9-14900KS": { model: "INTEL CORE i9-14900KS", bellekTuru: "DDR5", puan: 85, wat: 150, nm: 10, cekirdek: 24, thread: 32, temelHiz: 3.2, maxHiz: 6.2, bellekHiz: 5600, l1: "1.9 MB", l2: "32 MB", l3: "36 MB" },
+        "RYZEN 5 5600": { model: "AMD RYZEN 5 5600", bellekTuru: "DDR4", puan: 54, wat: 65, nm: 7, cekirdek: 6, thread: 12, temelHiz: 3.5, maxHiz: 4.4, bellekHiz: 3200, l1: "384 KB", l2: "3 MB", l3: "32 MB" },
+        "RYZEN 7 5700X": { model: "AMD RYZEN 7 5700X", bellekTuru: "DDR4", puan: 60, wat: 65, nm: 7, cekirdek: 8, thread: 16, temelHiz: 3.4, maxHiz: 4.6, bellekHiz: 3200, l1: "512 KB", l2: "4 MB", l3: "32 MB" },
+        "RYZEN 7 5800X3D": { model: "AMD RYZEN 7 5800X3D", bellekTuru: "DDR4", puan: 74, wat: 105, nm: 7, cekirdek: 8, thread: 16, temelHiz: 3.4, maxHiz: 4.5, bellekHiz: 3200, l1: "512 KB", l2: "4 MB", l3: "96 MB" },
+        "RYZEN 5 7600": { model: "AMD RYZEN 5 7600", bellekTuru: "DDR5", puan: 65, wat: 65, nm: 5, cekirdek: 6, thread: 12, temelHiz: 3.8, maxHiz: 5.1, bellekHiz: 5200, l1: "384 KB", l2: "6 MB", l3: "32 MB" },
+        "RYZEN 7 7700X": { model: "AMD RYZEN 7 7700X", bellekTuru: "DDR5", puan: 74, wat: 105, nm: 5, cekirdek: 8, thread: 16, temelHiz: 4.5, maxHiz: 5.4, bellekHiz: 5200, l1: "512 KB", l2: "8 MB", l3: "32 MB" },
+        "RYZEN 7 7800X3D": { model: "AMD RYZEN 7 7800X3D", bellekTuru: "DDR5", puan: 86, wat: 120, nm: 5, cekirdek: 8, thread: 16, temelHiz: 4.2, maxHiz: 5.0, bellekHiz: 5200, l1: "512 KB", l2: "8 MB", l3: "96 MB" },
+        "RYZEN 9 7900X": { model: "AMD RYZEN 9 7900X", bellekTuru: "DDR5", puan: 75, wat: 170, nm: 5, cekirdek: 12, thread: 24, temelHiz: 4.7, maxHiz: 5.6, bellekHiz: 5200, l1: "768 KB", l2: "12 MB", l3: "64 MB" },
+        "RYZEN 9 7950X": { model: "AMD RYZEN 9 7950X", bellekTuru: "DDR5", puan: 78, wat: 170, nm: 5, cekirdek: 16, thread: 32, temelHiz: 4.5, maxHiz: 5.7, bellekHiz: 5200, l1: "1 MB", l2: "16 MB", l3: "64 MB" },
+        "RYZEN 5 9600X": { model: "AMD RYZEN 5 9600X", bellekTuru: "DDR5", puan: 72, wat: 65, nm: 4, cekirdek: 6, thread: 12, temelHiz: 3.9, maxHiz: 5.4, bellekHiz: 5600, l1: "480 KB", l2: "6 MB", l3: "32 MB" },
+        "RYZEN 7 9700X": { model: "AMD RYZEN 7 9700X", bellekTuru: "DDR5", puan: 80, wat: 65, nm: 4, cekirdek: 8, thread: 16, temelHiz: 3.8, maxHiz: 5.5, bellekHiz: 5600, l1: "640 KB", l2: "8 MB", l3: "32 MB" },
+        "RYZEN 9 9950X": { model: "AMD RYZEN 9 9950X", bellekTuru: "DDR5", puan: 84, wat: 170, nm: 4, cekirdek: 16, thread: 32, temelHiz: 4.3, maxHiz: 5.7, bellekHiz: 5600, l1: "1.2 MB", l2: "16 MB", l3: "64 MB" },
+        "RYZEN 7 9800X3D": { model: "AMD RYZEN 7 9800X3D", bellekTuru: "DDR5", puan: 89, wat: 120, nm: 4, cekirdek: 8, thread: 16, temelHiz: 4.7, maxHiz: 5.2, bellekHiz: 5600, l1: "640 KB", l2: "8 MB", l3: "96 MB" },
+        "RYZEN 9 9900X3D": { model: "AMD RYZEN 9 9900X3D", bellekTuru: "DDR5", puan: 92, wat: 120, nm: 4, cekirdek: 12, thread: 24, temelHiz: 4.4, maxHiz: 5.6, bellekHiz: 5600, l1: "960 KB", l2: "12 MB", l3: "128 MB" },
+        "RYZEN 9 9950X3D": { model: "AMD RYZEN 9 9950X3D", bellekTuru: "DDR5", puan: 96, wat: 120, nm: 4, cekirdek: 16, thread: 32, temelHiz: 4.3, maxHiz: 5.7, bellekHiz: 5600, l1: "1.25 MB", l2: "16 MB", l3: "128 MB" }
+    };
+
+    // OYUN BİLGİLERİ KÜTÜPHANESİ
+    const oyunBilgiKutuphanesi = {
+        "THE LAST OF US REMAKE": { ad: "The Last OF Us", yapimci: "Naughty Dog", tur: "Aksiyon - Hayatta Kalma", meta: 97, yil: 2024, ram: 32, cpu: "INTEL CORE i7 11400k", gpu: "RTX 3060", dep: 80, os: "Windows 11", disk: "SSD" },
+        "RED DEAD REDEMPTİON 2": { ad: "Red Redemption 2", yapimci: "Rockstar Games", tur: "Açık Dünya - Aksiyon", meta: 97, yil: 2018, ram: 16, cpu: "INTEL CORE i7 9920k", gpu: "RTX 2060", dep: 130, os: "Windows 10", disk: "SSD-HDD" },
+        "GOD OF WAR": { ad: "God Of War", yapimci: "Sony Santa Monica", tur: "Aksiyon - Macera", meta: 94, yil: 2018, ram: 16, cpu: "INTEL CORE i7 10770k", gpu: "RTX 2060", dep: 70, os: "Windows 10", disk: "SSD-HDD" },
+        "CYBERPUNK 2077": { ad: "Cyberpunk 2077", yapimci: "CD Project Red", tur: "Açık Dünya - Aksiyon - Rol Yapma", meta: 86, yil: 2019, ram: 32, cpu: "INTEL CORE i7 11770k", gpu: "RTX 4060", dep: 90, os: "Windows 11", disk: "SSD" },
+        "CITIES SKYLINES 2": { ad: "Cities Skylines 2", yapimci: "Colossal Order", tur: "Strateji - İnşa", meta: 75, yil: 2023, ram: 32, cpu: "INTEL CORE i7 13900k", gpu: "RTX 3080", dep: 60, os: "Windows 11", disk: "SSD" },
+        "DYING LIGHT 2": { ad: "Dying Light 2: Stay Human", yapimci: "Techland", tur: "Aksiyon - Rol Yapma", meta: 77, yil: 2022, ram: 16, cpu: "INTEL CORE i5 8600K", gpu: "RTX 2060", dep: 60, os: "Windows 10", disk: "SSD" },
+        "DYING LIGHT: THE BEAST": { ad: "Dying Light: The Beast", yapimci: "Techland", tur: "Aksiyon - Hayatta Kalma", meta: 80, yil: 2025, ram: 32, cpu: "INTEL CORE i7 12700K", gpu: "RTX 4070", dep: 90, os: "Windows 11", disk: "SSD" },
+        "STATE OF DECAY 2": { ad: "State of Decay 2", yapimci: "Undead Labs", tur: "Hayatta Kalma", meta: 69, yil: 2018, ram: 16, cpu: "INTEL CORE i5 4570", gpu: "GTX 1060", dep: 30, os: "Windows 10", disk: "SSD" },
+        "DAYS GONE": { ad: "Days Gone", yapimci: "Bend Studio", tur: "Aksiyon - Macera", meta: 76, yil: 2021, ram: 16, cpu: "INTEL CORE i7 4770K", gpu: "GTX 1060", dep: 70, os: "Windows 10", disk: "SSD" },
+        "UNCHARTED LEGACY": { ad: "Uncharted: Legacy of Thieves", yapimci: "Naughty Dog", tur: "Aksiyon - Macera", meta: 88, yil: 2022, ram: 16, cpu: "INTEL CORE i7 4770", gpu: "GTX 1060", dep: 126, os: "Windows 10", disk: "SSD" },
+        "GTA 5 ENHANCED": { ad: "GTA V: Enhanced", yapimci: "Rockstar Games", tur: "Açık Dünya", meta: 97, yil: 2022, ram: 16, cpu: "INTEL CORE i7 8700K", gpu: "RTX 2070", dep: 110, os: "Windows 10", disk: "SSD" },
+        "FORZA HORIZON 4": { ad: "Forza Horizon 4", yapimci: "Playground Games", tur: "Yarış", meta: 88, yil: 2018, ram: 12, cpu: "INTEL CORE i7 3820", gpu: "GTX 1060", dep: 80, os: "Windows 10", disk: "SSD" },
+        "FORZA HORIZON 5": { ad: "Forza Horizon 5", yapimci: "Playground Games", tur: "Yarış", meta: 92, yil: 2021, ram: 16, cpu: "INTEL CORE i5 8400", gpu: "RTX 2060 ", dep: 110, os: "Windows 10", disk: "SSD" },
+        "FORZA MOTORSPORT": { ad: "Forza Motorsport 8", yapimci: "Turn 10", tur: "Simülasyon Yarış", meta: 84, yil: 2023, ram: 16, cpu: "INTEL CORE i5 11600k", gpu: "RTX 2080 Ti", dep: 130, os: "Windows 11", disk: "SSD" },
+        "NFS HEAT": { ad: "NFS Heat", yapimci: "Ghost Games", tur: "Yarış", meta: 74, yil: 2019, ram: 16, cpu: "INTEL CORE i7 4790", gpu: "GTX 1060", dep: 50, os: "Windows 10", disk: "HDD" },
+        "NFS UNBOUND": { ad: "NFS Unbound", yapimci: "Criterion Games", tur: "Yarış", meta: 77, yil: 2022, ram: 16, cpu: "INTEL CORE i7 8700", gpu: "RTX 2070", dep: 60, os: "Windows 11", disk: "SSD" },
+        "BEAMNG DRIVE": { ad: "BeamNG.drive", yapimci: "BeamNG", tur: "Simülasyon - Fizik", meta: 90, yil: 2024, ram: 32, cpu: "RYZEN 7 5800X", gpu: "RTX 3060", dep: 45, os: "Windows 10", disk: "SSD" },
+        "F1 25": { ad: "F1 25", yapimci: "Codemasters", tur: "Simülasyon Yarış", meta: 82, yil: 2024, ram: 16, cpu: "INTEL CORE i5 12600K", gpu: "RTX 3070", dep: 100, os: "Windows 11", disk: "SSD" },
+        "F1 26": { ad: "F1 26", yapimci: "Codemasters", tur: "Simülasyon Yarış", meta: 85, yil: 2025, ram: 16, cpu: "INTEL CORE i7 12700K", gpu: "RTX 4070", dep: 110, os: "Windows 11", disk: "SSD" },
+        "FC 25": { ad: "EA Sports FC 25", yapimci: "EA Sports", tur: "Spor", meta: 76, yil: 2024, ram: 16, cpu: "INTEL CORE i7 6700", gpu: "GTX 1660", dep: 100, os: "Windows 10", disk: "SSD" },
+        "FC 26": { ad: "EA Sports FC 26", yapimci: "EA Sports", tur: "Spor", meta: 78, yil: 2025, ram: 16, cpu: "INTEL CORE i7 8700K", gpu: "RTX 2060", dep: 105, os: "Windows 11", disk: "SSD" },
+        "NBA 2K25": { ad: "NBA 2K25", yapimci: "Visual Concepts", tur: "Spor", meta: 79, yil: 2024, ram: 16, cpu: "INTEL CORE i5 10600K", gpu: "RTX 2070", dep: 150, os: "Windows 11", disk: "SSD" },
+        "NBA 2K26": { ad: "NBA 2K26", yapimci: "Visual Concepts", tur: "Spor", meta: 80, yil: 2025, ram: 16, cpu: "INTEL CORE i7 10700K", gpu: "RTX 2070", dep: 160, os: "Windows 11", disk: "SSD" },
+        "COD MW2 REBOOT": { ad: "Call of Duty: MW2", yapimci: "Infinity Ward", tur: "FPS", meta: 79, yil: 2022, ram: 16, cpu: "INTEL CORE i7 4770K", gpu: "GTX 1060", dep: 125, os: "Windows 10", disk: "SSD" },
+        "COD MW3 REBOOT": { ad: "Call of Duty: MW3", yapimci: "Sledgehammer", tur: "FPS", meta: 70, yil: 2023, ram: 16, cpu: "INTEL CORE i7 6700K", gpu: "GTX 1080", dep: 149, os: "Windows 10", disk: "SSD" },
+        "COD BLACK OPS 6": { ad: "Call of Duty: Black Ops 6", yapimci: "Treyarch", tur: "FPS", meta: 85, yil: 2024, ram: 16, cpu: "INTEL CORE i7 8700K", gpu: "RTX 3060", dep: 160, os: "Windows 11", disk: "SSD" },
+        "COD BLACK OPS 7": { ad: "Call of Duty: Black Ops 7", yapimci: "Treyarch", tur: "FPS", meta: 67, yil: 2025, ram: 16, cpu: "INTEL CORE i7 11600", gpu: "RTX 3060", dep: 180, os: "Windows 11", disk: "SSD" },
+        "COD WARZONE": { ad: "Call of Duty: Warzone", yapimci: "Raven Software", tur: "Battle Royale", meta: 80, yil: 2020, ram: 16, cpu: "INTEL CORE i7 8700K", gpu: "RTX 3050", dep: 125, os: "Windows 10", disk: "SSD" },
+        "BATTLEFIELD 2042": { ad: "Battlefield 2042", yapimci: "DICE", tur: "FPS", meta: 68, yil: 2021, ram: 16, cpu: "INTEL CORE i7 4790", gpu: "RTX 3060", dep: 100, os: "Windows 10", disk: "SSD" },
+        "BATTLEFIELD 6": { ad: "Battlefield 6", yapimci: "DICE", tur: "FPS", meta: 85, yil: 2025, ram: 32, cpu: "INTEL CORE i7 11700", gpu: "RTX 4070", dep: 150, os: "Windows 11", disk: "SSD" },
+        "FORTNITE": { ad: "Fortnite (UE5)", yapimci: "Epic Games", tur: "Battle Royale", meta: 85, yil: 2024, ram: 16, cpu: "INTEL CORE i7 9700K", gpu: "RTX 3070", dep: 50, os: "Windows 11", disk: "SSD" }
+    };
+
+    // BENCHMARK KÜTÜPHANESİ
+    const benchmarkKutuphanesi = {
+        "CITIES SKYLİNES 2": { ad: "Cities Skylines 2", cpuPuan: 70, gpuPuan: 62, cpuW: 0.8, gpuW: 0.2 },
+        "THE LAST OF US Part 1": { ad: "The Last Of Us Part 1", cpuPuan: 47, gpuPuan: 48, cpuW: 0.4, gpuW: 0.6 },
+        "THE LAST OF US Part 2": { ad: "The Last Of Us Part 2", cpuPuan: 45, gpuPuan: 45, cpuW: 0.35, gpuW: 0.65 },
+        "RED DEAD REDEMPTİON 2": { ad: "Red Dead Redemption 2", cpuPuan: 43, gpuPuan: 42, cpuW: 0.35, gpuW: 0.65 },
+        "CYBERPUNK 2077": { ad: "Cyberpunk 2077", cpuPuan: 57, gpuPuan: 50, cpuW: 0.3, gpuW: 0.7 },
+        "GOD OF WAR 2018": { ad: "God Of War 2018", cpuPuan: 42, gpuPuan: 36, cpuW: 0.4, gpuW: 0.6 },
+        "GOD OF WAR RAGNARÖK": { ad: "God Of War Ragnarök", cpuPuan: 44, gpuPuan: 38, cpuW: 0.45, gpuW: 0.55 },
+        "SPIDER-MAN REMASTERED": { ad: "Spider-Man Remastered", cpuPuan: 38, gpuPuan: 37, cpuW: 0.4, gpuW: 0.6 },
+        "SPIDER-MAN 2": { ad: "Spider-Man 2", cpuPuan: 41, gpuPuan: 48, cpuW: 0.45, gpuW: 0.55 },
+        "DYING LIGHT 2": { ad: "Dying Light 2: Stay Human", cpuPuan: 44, gpuPuan: 45, cpuW: 0.4, gpuW: 0.6 },
+        "DYING LIGHT: THE BEAST": { ad: "Dying Light: The Beast", cpuPuan: 48, gpuPuan: 55, cpuW: 0.4, gpuW: 0.6 },
+        "STATE OF DECAY 2": { ad: "State of Decay 2", cpuPuan: 35, gpuPuan: 45, cpuW: 0.5, gpuW: 0.5 },
+        "DAYS GONE": { ad: "Days Gone", cpuPuan: 38, gpuPuan: 44, cpuW: 0.35, gpuW: 0.65 },
+        "UNCHARTED LEGACY": { ad: "Uncharted: Legacy of Thieves Collection", cpuPuan: 40, gpuPuan: 42, cpuW: 0.3, gpuW: 0.7 },
+        "GTA 5 ENHANCED": { ad: "GTA V: Enhanced & Expanded", cpuPuan: 43, gpuPuan: 42, cpuW: 0.5, gpuW: 0.5 },
+        "FORZA HORIZON 4": { ad: "Forza Horizon 4", cpuPuan: 38, gpuPuan: 35, cpuW: 0.3, gpuW: 0.7 },
+        "FORZA HORIZON 5": { ad: "Forza Horizon 5", cpuPuan: 44, gpuPuan: 45, cpuW: 0.35, gpuW: 0.65 },
+        "FORZA MOTORSPORT": { ad: "Forza Motorsport (2023)", cpuPuan: 50, gpuPuan: 56, cpuW: 0.45, gpuW: 0.55 },
+        "NFS HEAT": { ad: "Need for Speed Heat", cpuPuan: 33, gpuPuan: 35, cpuW: 0.4, gpuW: 0.6 },
+        "NFS UNBOUND": { ad: "Need for Speed Unbound", cpuPuan: 35, gpuPuan: 37, cpuW: 0.4, gpuW: 0.6 },
+        "BEAMNG DRIVE": { ad: "BeamNG.drive", cpuPuan: 50, gpuPuan: 45, cpuW: 0.85, gpuW: 0.15 },
+        "F1 24": { ad: "F1 24", cpuPuan: 50, gpuPuan: 39, cpuW: 0.6, gpuW: 0.4 },
+        "F1 25": { ad: "F1 25", cpuPuan: 55, gpuPuan: 42, cpuW: 0.6, gpuW: 0.4 },
+        "F1 26": { ad: "F1 26", cpuPuan: 60, gpuPuan: 45, cpuW: 0.6, gpuW: 0.4 },
+        "FC 25": { ad: "EA Sports FC 25", cpuPuan: 45, gpuPuan: 39, cpuW: 0.55, gpuW: 0.45 },
+        "FC 26": { ad: "EA Sports FC 26", cpuPuan: 48, gpuPuan: 40, cpuW: 0.55, gpuW: 0.45 },
+        "NBA 2K25": { ad: "NBA 2K25", cpuPuan: 58, gpuPuan: 52, cpuW: 0.4, gpuW: 0.6 },
+        "NBA 2K26": { ad: "NBA 2K26", cpuPuan: 62, gpuPuan: 55, cpuW: 0.4, gpuW: 0.6 },
+        "COD MW2 REBOOT": { ad: "Call of Duty: MW2 (2022)", cpuPuan: 48, gpuPuan: 48, cpuW: 0.5, gpuW: 0.5 },
+        "COD MW3 REBOOT": { ad: "Call of Duty: MW3 (2023)", cpuPuan: 50, gpuPuan: 50, cpuW: 0.5, gpuW: 0.5 },
+        "COD BLACK OPS 6": { ad: "Call of Duty: Black Ops 6", cpuPuan: 58, gpuPuan: 55, cpuW: 0.5, gpuW: 0.5 },
+        "COD BLACK OPS 7": { ad: "Call of Duty: Black Ops 7", cpuPuan: 60, gpuPuan: 57, cpuW: 0.5, gpuW: 0.5 },
+        "COD WARZONE": { ad: "Call of Duty: Warzone 2.0", cpuPuan: 55, gpuPuan: 65, cpuW: 0.6, gpuW: 0.4 },
+        "BATTLEFIELD 2042": { ad: "Battlefield 2042", cpuPuan: 44, gpuPuan: 42, cpuW: 0.7, gpuW: 0.3 },
+        "BATTLEFIELD 6": { ad: "Battlefield 6", cpuPuan: 47, gpuPuan: 50, cpuW: 0.7, gpuW: 0.3 },
+        "FORTNITE": { ad: "Fortnite (Unreal Engine 5)", cpuPuan: 68, gpuPuan: 55, cpuW: 0.3, gpuW: 0.7 }
+    };
+
+    // SAYFA YÜKLENDİĞİNDE DROPDOWNLARI DOLDUR
+    window.onload = function() {
+        const gpuSelect = document.getElementById("gpuSelect");
+        for (let key in kartKutuphanesi) {
+            let option = document.createElement("option");
+            option.value = key;
+            option.text = kartKutuphanesi[key].model;
+            gpuSelect.appendChild(option);
+        }
+
+        const cpuSelect = document.getElementById("cpuSelect");
+        for (let key in islemciKutuphanesi) {
+            let option = document.createElement("option");
+            option.value = key;
+            option.text = islemciKutuphanesi[key].model;
+            cpuSelect.appendChild(option);
+        }
+
+        const gameInfoSelect = document.getElementById("gameInfoSelect");
+        for (let key in oyunBilgiKutuphanesi) {
+            let option = document.createElement("option");
+            option.value = key;
+            option.text = oyunBilgiKutuphanesi[key].ad;
+            gameInfoSelect.appendChild(option);
+        }
+
+        const benchmarkSelect = document.getElementById("benchmarkSelect");
+        for (let key in benchmarkKutuphanesi) {
+            let option = document.createElement("option");
+            option.value = key;
+            option.text = benchmarkKutuphanesi[key].ad;
+            benchmarkSelect.appendChild(option);
+        }
+    };
+
+    // --- FONKSİYONLAR ---
+
+    function hesaplaSistem() {
+        const gpuKey = document.getElementById("gpuSelect").value;
+        const cpuKey = document.getElementById("cpuSelect").value;
+        
+        const kart = kartKutuphanesi[gpuKey];
+        const islemci = islemciKutuphanesi[cpuKey];
+
+        // 1. Sistem Gücü Hesapla
+        const toplamGuc = (kart.puan + islemci.puan) / 2.0;
+
+        // 2. Darboğaz Hesapla
+        let darbogazMesaji = "";
+        const fark = kart.puan - islemci.puan;
+
+        if (fark == 0) {
+            darbogazMesaji = "Darboğaz yok\nSistem uyumlu çalışıyor";
+        } else if (fark >= 40) {
+            darbogazMesaji = "İşlemci %80-%99 arası darboğaz yapıyor\nDaha iyi performans için işlemcinizi yükseltin";
+        } else if (fark >= 30) {
+            darbogazMesaji = "İşlemci %60-%80 arasında darboğaz yapıyor\nDaha iyi performans için işlemcinizi yükseltin";
+        } else if (fark >= 20) {
+            darbogazMesaji = "İşlemci %40-%60 arasında darboğaz yapıyor\nDaha iyi performans için işlemcinizi yükseltin";
+        } else if (fark >= 10) {
+            darbogazMesaji = "İşlemci %20-40% arasında darboğaz yapıyor\nDaha iyi performans için işlemcinizi yükseltin";
+        } else if (fark > 0) {
+            darbogazMesaji = "İşlemci %1-20% arasında darboğaz yapıyor\nDaha iyi performans için işlemcinizi yükseltin";
+        } else if (fark <= -40) {
+            darbogazMesaji = "Ekran kartınız %80-%99 arasında darboğaz yapıyor\nDaha iyi performans için ekran kartınızı yükseltin";
+        } else if (fark <= -30) {
+            darbogazMesaji = "Ekran kartınız %60-%80 arasında darboğaz yapıyor\nDaha iyi performans için ekran kartınızı yükseltin";
+        } else if (fark <= -20) {
+            darbogazMesaji = "Ekran kartınız %40-%60 arasında darboğaz yapıyor\nDaha iyi performans için ekran kartınızı yükseltin";
+        } else if (fark <= -10) {
+            darbogazMesaji = "Ekran kartınız %20-%40 arasında darboğaz yapıyor\nDaha iyi performans için ekran kartınızı yükseltin";
+        } else if (fark < 0) {
+            darbogazMesaji = "Ekran kartınız %1-%20 arasında darboğaz yapıyor\nDaha iyi performans için ekran kartınızı yükseltin";
+        }
+
+        // Sonuçları Yazdır
+        const resultDiv = document.getElementById("systemResult");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `<strong>Seçilen Donanım:</strong> ${kart.model} + ${islemci.model}
+        <hr>
+        <strong>Toplam Sistem Performans Puanı:</strong> ${toplamGuc}
+        <hr>
+        <strong>Darboğaz Analizi:</strong>
+        ${darbogazMesaji}
+        <hr>
+        <strong>Detaylar:</strong>
+        GPU VRAM: ${kart.vram} GB | CPU Çekirdek: ${islemci.cekirdek}`;
+    }
+
+    function gosterOyunBilgi() {
+        const gameKey = document.getElementById("gameInfoSelect").value;
+        const oyun = oyunBilgiKutuphanesi[gameKey];
+
+        const resultDiv = document.getElementById("gameInfoResult");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `<strong>OYUN BİLGİLERİ</strong>
+        Seçtiğiniz oyun : ${oyun.ad}
+        Oyunu yayımlayan firma : ${oyun.yapimci}
+        Piyasaya sürüldüğü tarih : ${oyun.yil}
+        Meta Critic puanı : ${oyun.meta}
+
+        <strong>SİSTEM GEREKSİNİMLERİ</strong>
+        Önerilen RAM : ${oyun.ram} GB
+        Önerilen İŞLEMCİ : ${oyun.cpu}
+        Önerilen EKRAN KARTI : ${oyun.gpu}
+        Gerekli Depolama : ${oyun.dep} GB (${oyun.disk})
+        İşletim Sistemi : ${oyun.os}`;
+    }
+
+    function yapBenchmark() {
+        const gpuKey = document.getElementById("gpuSelect").value;
+        const cpuKey = document.getElementById("cpuSelect").value;
+        const gameKey = document.getElementById("benchmarkSelect").value;
+
+        if(!gpuKey || !cpuKey) {
+            alert("Lütfen önce yukarıdan Ekran Kartı ve İşlemci seçin!");
+            return;
+        }
+
+        const kart = kartKutuphanesi[gpuKey];
+        const islemci = islemciKutuphanesi[cpuKey];
+        const benchOyun = benchmarkKutuphanesi[gameKey];
+
+        // Benchmark Mantığı (Java'dan Birebir)
+        const cpuRatio = (islemci.puan / benchOyun.cpuPuan);
+        const gpuRatio = (kart.puan / benchOyun.gpuPuan);
+        const performance = (cpuRatio * benchOyun.cpuW) + (gpuRatio * benchOyun.gpuW);
+
+        let fpsSonuc = "";
+
+        if (performance >= 2) {
+            fpsSonuc = "4k : 100+\n2K : 130+\n1K : 180+";
+        } else if (performance >= 1.75) {
+            fpsSonuc = "4k : 80-100\n2K : 100-140\n1K : 144-180";
+        } else if (performance >= 1.5) {
+            fpsSonuc = "4k : 60-80\n2K : 80-110\n1K : 100-144";
+        } else if (performance >= 1.25) {
+            fpsSonuc = "4k : 40-60\n2K : 60-80\n1K : 80-100";
+        } else if (performance >= 1) {
+            fpsSonuc = "4k : 15-35\n2K : 30-55\n1K : 60-80";
+        } else if (performance >= 0.8) {
+            fpsSonuc = "4k : 5-15\n2K : 15-35\n1K : 35-55";
+        } else if (performance >= 0.5) {
+            fpsSonuc = "4k : 1-5\n2K : 5-15\n1K : 15-35";
+        } else if (performance >= 0.2){
+            fpsSonuc = "4k : 0\n2K : 1-10\n1K : 10-25";
+        } else {
+            fpsSonuc = "Maalesef oyun sisteminizde çalışmaz";
+        }
+
+        const resultDiv = document.getElementById("benchmarkResult");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `<strong>BENCHMARK SONUCU: ${benchOyun.ad}</strong>
+        -------------------------------
+        Sistem Puanı: ${performance.toFixed(2)}
+        
+        <strong>Çözünürlük ve FPS Tahmini:</strong>
+        ${fpsSonuc}`;
+    }
+</script>
+
+</body>
+
+</html>

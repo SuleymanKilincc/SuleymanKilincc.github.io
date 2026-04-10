@@ -1,0 +1,63 @@
+{
+  "nav": {
+    "skills": "Skills",
+    "projects": "Projects",
+    "contact": "Contact"
+  },
+  "hero": {
+    "greeting": "Hello, I'm",
+    "name": "Süleyman",
+    "roles": [
+      "Software Engineer Candidate",
+      "Unity Developer",
+      "Hardware Enthusiast",
+      "Java & OOP"
+    ],
+    "cta": {
+      "skills": "What I Know?",
+      "projects": "View Projects",
+      "contact": "Contact"
+    }
+  },
+  "skills": {
+    "title": "Tech Stack",
+    "unity": {
+      "title": "Unity & C#",
+      "desc": "Working on game engine architecture, physics-based movement systems, and optimized script structures with C#."
+    },
+    "java": {
+      "title": "Java & OOP",
+      "desc": "Sustainable code writing with Object-Oriented Programming. Data structures (Collections) and algorithms are my main focus."
+    },
+    "hardware": {
+      "title": "CPU & GPU Architecture",
+      "desc": "The dance of software with hardware. Intel, AMD, and NVIDIA architectures, bottleneck analysis, and performance optimization."
+    }
+  },
+  "projects": {
+    "title": "Laboratory",
+    "perfhub": {
+      "title": "PerfHub AI",
+      "desc": "AI-powered desktop performance analysis application. Monitor your system performance in real-time, optimize FPS, and get hardware recommendations.",
+      "features": [
+        "Real-time system monitoring",
+        "AI-powered performance suggestions",
+        "FPS optimization tools",
+        "Hardware upgrade recommendations"
+      ],
+      "downloadExe": "Download (.exe)",
+      "downloadZip": "Download (.zip)"
+    },
+    "viewGithub": "View on GitHub",
+    "inDevelopment": "In Development"
+  },
+  "contact": {
+    "title": "Get In Touch",
+    "desc": "Feel free to reach out to review my projects or discuss technology.",
+    "sendEmail": "Send Email",
+    "github": "GitHub Profile"
+  },
+  "footer": {
+    "copyright": "© 2025 Süleyman. Developed with code and coffee ☕"
+  }
+}

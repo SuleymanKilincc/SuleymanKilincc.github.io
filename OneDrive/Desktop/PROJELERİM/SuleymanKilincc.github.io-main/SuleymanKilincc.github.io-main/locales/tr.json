@@ -1,0 +1,63 @@
+{
+  "nav": {
+    "skills": "Yetenekler",
+    "projects": "Projeler",
+    "contact": "İletişim"
+  },
+  "hero": {
+    "greeting": "Selam, Ben",
+    "name": "Süleyman",
+    "roles": [
+      "Yazılım Mühendisi Adayı",
+      "Unity Geliştiricisi",
+      "Donanım Tutkunu",
+      "Java & OOP"
+    ],
+    "cta": {
+      "skills": "Neler Biliyorum?",
+      "projects": "Projelerimi Gör",
+      "contact": "İletişim"
+    }
+  },
+  "skills": {
+    "title": "Teknoloji Yığınım",
+    "unity": {
+      "title": "Unity & C#",
+      "desc": "Oyun motoru mimarisi, fizik tabanlı hareket sistemleri ve C# ile optimize edilmiş script yapıları üzerine çalışıyorum."
+    },
+    "java": {
+      "title": "Java & OOP",
+      "desc": "Nesne Yönelimli Programlama ile sürdürülebilir kod yazımı. Veri yapıları (Collections) ve algoritmalar ana odağım."
+    },
+    "hardware": {
+      "title": "CPU & GPU Mimarisi",
+      "desc": "Yazılımın donanımla dansı. Intel, AMD ve NVIDIA mimarileri, darboğaz analizleri ve performans optimizasyonu."
+    }
+  },
+  "projects": {
+    "title": "Laboratuvar",
+    "perfhub": {
+      "title": "PerfHub AI",
+      "desc": "Yapay zeka destekli masaüstü performans analiz uygulaması. Sistem performansınızı gerçek zamanlı izleyin, FPS optimizasyonu yapın ve donanım önerilerinizi alın.",
+      "features": [
+        "Gerçek zamanlı sistem izleme",
+        "AI destekli performans önerileri",
+        "FPS optimizasyon araçları",
+        "Donanım yükseltme tavsiyeleri"
+      ],
+      "downloadExe": "İndir (.exe)",
+      "downloadZip": "İndir (.zip)"
+    },
+    "viewGithub": "GitHub'da İncele",
+    "inDevelopment": "Geliştiriliyor"
+  },
+  "contact": {
+    "title": "Bağlantı Kur",
+    "desc": "Projelerimi incelemek veya teknoloji konuşmak için bana ulaşabilirsin.",
+    "sendEmail": "Mail Gönder",
+    "github": "GitHub Profili"
+  },
+  "footer": {
+    "copyright": "© 2025 Süleyman. Kod satırları ve kahve ile geliştirildi ☕"
+  }
+}
