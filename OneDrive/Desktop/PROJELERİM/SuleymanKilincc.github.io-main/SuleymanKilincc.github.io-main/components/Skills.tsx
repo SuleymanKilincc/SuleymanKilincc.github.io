@@ -50,10 +50,10 @@ export default function Skills() {
                 {skill.icon}
               </motion.div>
               <h3 className="text-2xl font-bold mb-4 text-neon-blue drop-shadow-[0_0_10px_rgba(0,255,255,0.8)] pb-1">
-                {t.skills[skill.key as keyof typeof t.skills].title}
+                {(t.skills[skill.key as keyof typeof t.skills] as any).title}
               </h3>
               <p className="text-gray-400 leading-relaxed">
-                {t.skills[skill.key as keyof typeof t.skills].desc}
+                {(t.skills[skill.key as keyof typeof t.skills] as any).desc}
               </p>
               
               {/* Corner accents */}
