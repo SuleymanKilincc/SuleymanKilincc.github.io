@@ -46,7 +46,8 @@
         "Donanım yükseltme tavsiyeleri"
       ],
       "downloadExe": "İndir (.exe)",
-      "downloadZip": "İndir (.zip)"
+      "downloadZip": "İndir (.zip)",
+      "tryDemo": "Web Demo Dene"
     },
     "viewGithub": "GitHub'da İncele",
     "inDevelopment": "Geliştiriliyor"

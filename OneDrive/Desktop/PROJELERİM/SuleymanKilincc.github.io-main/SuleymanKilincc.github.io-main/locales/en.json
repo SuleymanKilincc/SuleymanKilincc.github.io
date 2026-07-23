@@ -46,7 +46,8 @@
         "Hardware upgrade recommendations"
       ],
       "downloadExe": "Download (.exe)",
-      "downloadZip": "Download (.zip)"
+      "downloadZip": "Download (.zip)",
+      "tryDemo": "Try Web Demo"
     },
     "viewGithub": "View on GitHub",
     "inDevelopment": "In Development"
