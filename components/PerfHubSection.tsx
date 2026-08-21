@@ -5,11 +5,11 @@ import { useLanguage } from '@/contexts/LanguageContext'
 
 export default function PerfHubSection() {
   const { t } = useLanguage()
-
+  
   return (
     <section id="perfhub" className="py-16 sm:py-24 md:py-32 px-4 sm:px-6 relative overflow-hidden bg-gradient-to-br from-[#1a0a2e] via-[#0a0a0f] to-[#1a0a2e]">
       {/* Animated background glow */}
-      <motion.div
+      <motion.div 
         className="absolute top-1/2 left-1/2 w-[400px] sm:w-[600px] md:w-[800px] h-[400px] sm:h-[600px] md:h-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl opacity-20"
         animate={{
           background: [
@@ -21,7 +21,7 @@ export default function PerfHubSection() {
         }}
         transition={{ duration: 10, repeat: Infinity }}
       />
-
+      
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -36,13 +36,13 @@ export default function PerfHubSection() {
             viewport={{ once: true }}
             className="text-center mb-8 sm:mb-12"
           >
-            <motion.div
+            <motion.div 
               className="text-5xl sm:text-6xl md:text-8xl mb-4 sm:mb-6 inline-block"
-              animate={{
+              animate={{ 
                 rotate: [0, 5, -5, 0],
                 scale: [1, 1.05, 1]
               }}
-              transition={{
+              transition={{ 
                 duration: 3,
                 repeat: Infinity,
                 repeatType: "reverse"
@@ -57,7 +57,7 @@ export default function PerfHubSection() {
               {t.projects.perfhub.desc}
             </p>
           </motion.div>
-
+          
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -72,13 +72,13 @@ export default function PerfHubSection() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.1 * index }}
-                whileHover={{
+                whileHover={{ 
                   scale: 1.03,
                   transition: { duration: 0.2 }
                 }}
                 className="flex items-center gap-3 sm:gap-4 bg-[#0a0a0f]/50 rounded-xl p-4 sm:p-6 cursor-pointer border border-neon-blue/20 group"
               >
-                <motion.span
+                <motion.span 
                   className="text-2xl sm:text-3xl text-neon-blue flex-shrink-0"
                   whileHover={{ scale: 1.3, rotate: 360 }}
                   transition={{ duration: 0.3 }}
@@ -89,7 +89,7 @@ export default function PerfHubSection() {
               </motion.div>
             ))}
           </motion.div>
-
+          
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -136,7 +136,7 @@ export default function PerfHubSection() {
               {t.projects.perfhub.downloadZip}
             </motion.a>
           </motion.div>
-
+          
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -144,7 +144,7 @@ export default function PerfHubSection() {
             transition={{ delay: 0.7 }}
             className="text-center mt-6 sm:mt-8"
           >
-            <motion.a
+            <motion.a 
               href="https://github.com/SuleymanKilincc"
               target="_blank"
               rel="noopener noreferrer"
