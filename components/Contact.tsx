@@ -1,62 +1,52 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Reveal, ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, FileIcon, cvFor, links } from '@/components/ui'
+import type { CvLinks } from '@/lib/cv'
 
-export default function Contact() {
-  const { t } = useLanguage()
-  
+export default function Contact({ cv }: { cv: CvLinks }) {
+  const { t, language } = useLanguage()
+  const c = t.contact
+  const cvHref = cvFor(cv, language)
+
   return (
-    <section id="contact" className="py-16 sm:py-24 md:py-32 px-4 sm:px-6 relative bg-gradient-to-b from-[#0a0a0f] to-[#1a0a2e]">
-      <div className="max-w-4xl mx-auto text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-6 sm:mb-8 text-gradient relative z-10 pb-2 drop-shadow-[0_0_30px_rgba(0,255,255,0.5)]"
-        >
-          {t.contact.title}
-        </motion.h2>
-        
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="text-base sm:text-lg md:text-xl text-gray-400 mb-8 sm:mb-12 max-w-2xl mx-auto"
-        >
-          {t.contact.desc}
-        </motion.p>
-        
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="flex gap-4 sm:gap-6 justify-center flex-wrap"
-        >
-          <motion.a
-            href="mailto:slmklnc2008@gmail.com"
-            className="px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base rounded-lg bg-gradient-to-r from-neon-blue to-neon-pink text-white font-bold flex items-center gap-2 sm:gap-3 shadow-lg neon-glow"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+    <section id="contact" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
+      <Reveal className="mx-auto max-w-6xl">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] px-6 py-14 sm:px-12 sm:py-20">
+          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/[0.08] blur-3xl" />
+          <p className="font-geist-mono text-xs uppercase tracking-[0.2em] text-cyan-300/80">{c.eyebrow}</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">{c.title}</h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-400">{c.desc}</p>
+
+          <a
+            href={links.email}
+            className="font-geist-mono mt-8 inline-block break-all text-lg text-zinc-100 underline decoration-white/20 underline-offset-8 transition-colors hover:decoration-cyan-300 sm:text-2xl"
           >
-            <span>📧</span>
-            {t.contact.sendEmail}
-          </motion.a>
-          
-          <motion.a
-            href="https://github.com/SuleymanKilincc"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base rounded-lg border-2 border-neon-blue text-neon-blue font-bold bg-[#0a0a0f]/70 backdrop-blur-sm"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {t.contact.github}
-          </motion.a>
-        </motion.div>
-      </div>
+            {links.emailAddress}
+          </a>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <ButtonLink href={links.email} variant="primary">
+              <MailIcon />
+              {c.email}
+            </ButtonLink>
+            {cvHref && (
+              <ButtonLink href={cvHref} download>
+                <FileIcon />
+                {c.cv}
+              </ButtonLink>
+            )}
+            <ButtonLink href={links.linkedin} external>
+              <LinkedInIcon />
+              {c.linkedin}
+            </ButtonLink>
+            <ButtonLink href={links.github} external>
+              <GitHubIcon />
+              {c.github}
+            </ButtonLink>
+          </div>
+        </div>
+      </Reveal>
     </section>
   )
 }

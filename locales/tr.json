@@ -1,64 +1,230 @@
 {
   "nav": {
-    "skills": "Yetenekler",
     "projects": "Projeler",
-    "contact": "İletişim"
+    "about": "Hakkımda",
+    "skills": "Yetenekler",
+    "contact": "İletişim",
+    "language": "Dil",
+    "ai": "Yapay zeka",
+    "blog": "Blog"
   },
   "hero": {
-    "greeting": "Selam, Ben",
-    "name": "Süleyman",
-    "roles": [
-      "Yazılım Mühendisi Adayı",
-      "Unity Geliştiricisi",
-      "Donanım Tutkunu",
-      "Java & OOP"
+    "status": "Staja açığım · 2027",
+    "name": "Süleyman Kılınç",
+    "role": "Yazılım mühendisliği öğrencisi",
+    "intro": "Fırat Üniversitesi'nde yazılım mühendisliği 2. sınıf öğrencisiyim. Şubat 2027'de Erasmus+ ile bir dönem için Polonya'daki Politechnika Częstochowska'ya gidiyorum. Yazdığım yazılımı ölçerim: gerçek benchmark sonuçlarıyla sınanan bir FPS tahmin modeli ve tamamen cihaz üzerinde çalışan bir sesli asistan geliştirdim.",
+    "facts": [
+      "Fırat Üniversitesi · 2. sınıf",
+      "Erasmus+ · Częstochowa, Polonya",
+      "İngilizce · B2"
     ],
     "cta": {
-      "skills": "Neler Biliyorum?",
-      "projects": "Projelerimi Gör",
-      "contact": "İletişim"
+      "projects": "Projeleri gör",
+      "email": "E-posta gönder",
+      "cv": "CV indir"
     }
   },
-  "skills": {
-    "title": "Teknoloji Yığınım",
-    "unity": {
-      "title": "Unity & C#",
-      "desc": "Oyun motoru mimarisi, fizik tabanlı hareket sistemleri ve C# ile optimize edilmiş script yapıları üzerine çalışıyorum."
+  "featured": {
+    "eyebrow": "Seçili çalışmalar",
+    "title": "Öne çıkan projeler",
+    "subtitle": "Her biri için: problem, ne geliştirdiğim ve neyi ölçtüğüm.",
+    "labels": {
+      "problem": "Problem",
+      "built": "Ne geliştirdim",
+      "measured": "Neyi ölçtüm",
+      "stack": "Teknolojiler"
     },
-    "java": {
-      "title": "Java & OOP",
-      "desc": "Nesne Yönelimli Programlama ile sürdürülebilir kod yazımı. Veri yapıları (Collections) ve algoritmalar ana odağım."
+    "perfhub": {
+      "name": "PerfHub",
+      "tag": "Web uygulaması · Performans modeli",
+      "problem": "Parça almadan önce insanlar kaç FPS alacaklarını bilmek ister. Yayınlanan benchmarklar yalnızca birkaç işlemci ve ekran kartı eşleşmesini kapsar, çevrimiçi hesaplayıcılar da ne kadar yanılabileceklerini nadiren söyler.",
+      "built": "İşlemci ile ekran kartından yavaş olanın hızı belirlediği bir kare süresi modeli ve ayrı bir VRAM modeli. Kaydedilmiş benchmark sonuçlarına uydurulmuş ve tamamen tarayıcıda çalışıyor. Aynı repodaki masaüstü uygulaması donanımı otomatik algılıyor ve aynı motora taşınıyor.",
+      "measured": "{measurements} kayıtlı benchmark ölçümünde ortalama {fittedError} hata; tahminlerin {within10} kadarı %10 içinde. Hiç ölçülmemiş oyunlar dışarıda bırakılarak test ediliyor (yaklaşık {derivedError} sapma) ve tahmin olarak etiketleniyor. Her rakam veriden yeniden üretiliyor; biri eskirse CI hata veriyor.",
+      "metrics": {
+        "games": "PC oyunu",
+        "measurements": "kayıtlı benchmark sonucu",
+        "error": "uydurulan ölçümlerde ortalama hata"
+      },
+      "imageAlt": "PerfHub sonuç sayfası: Ryzen 5 7600 ve RTX 4070, 1440p"
     },
-    "hardware": {
-      "title": "CPU & GPU Mimarisi",
-      "desc": "Yazılımın donanımla dansı. Intel, AMD ve NVIDIA mimarileri, darboğaz analizleri ve performans optimizasyonu."
-    }
+    "halcyon": {
+      "name": "Halcyon",
+      "formerly": "eski adı Jarvis",
+      "tag": "Masaüstü · Yerel yapay zeka",
+      "problem": "Sesli asistanlar genellikle sesinizi buluta gönderir; yerel olanlar ise yavaş hissettirir, çünkü bir şey duymadan önce cevabın tamamını beklersiniz.",
+      "built": "Akışlı bir hat: ses aktivitesi algılama, faster-whisper, Ollama üzerinden yerel qwen3.5 modeli ve Piper ses sentezi. Cevabın geri kalanı üretilirken ilk cümleyi seslendiriyor, cümlenin ortasında sözü kesilebiliyor ve ekran kartının boş belleğine sığan modelleri seçip hiçbir şeyin işlemciye taşmadığını kontrol ediyor.",
+      "measured": "RTX 4060 Laptop GPU'da cümleniz bittikten sonra ilk sese kadar 1,1–1,6 sn. Sentezlenmiş konuşmayı gerçek hattan geçiren bir benchmark ile ölçülüyor; bu benchmarkı tekrarlanabilir yapmak için gizli üç rastgelelik kaynağını sabitlemem gerekti.",
+      "metrics": [
+        {
+          "value": "1,1–1,6 sn",
+          "label": "GPU'da sesten sese yanıt süresi"
+        },
+        {
+          "value": "%100",
+          "label": "cihaz üzerinde ses hattı"
+        },
+        {
+          "value": "TR · EN",
+          "label": "dil her cümlede algılanır"
+        }
+      ],
+      "pipelineTitle": "İşlem hattı, RTX 4060 Laptop GPU'da ölçüldü",
+      "pipeline": [
+        {
+          "step": "Mikrofon",
+          "detail": "16 kHz, 32 ms'lik çerçeveler"
+        },
+        {
+          "step": "Ses algılama",
+          "detail": "Silero VAD · 480 ms sessizlik turu bitirir"
+        },
+        {
+          "step": "Konuşmadan metne",
+          "detail": "faster-whisper · 234–377 ms"
+        },
+        {
+          "step": "Yerel dil modeli",
+          "detail": "Ollama üzerinden qwen3.5 · ilk token 114–134 ms"
+        },
+        {
+          "step": "Seslendirme",
+          "detail": "Piper · ilk biten cümleyle başlar"
+        }
+      ],
+      "pipelineResult": "İlk ses 1,1–1,6 sn sonra"
+    },
+    "liveSite": "Canlı site",
+    "source": "Kaynak kod",
+    "details": "Aşağıda dene"
   },
   "projects": {
     "title": "Laboratuvar",
     "perfhub": {
-      "title": "PerfHub AI",
-      "desc": "Yapay zeka destekli masaüstü performans analiz uygulaması. Sistem performansınızı gerçek zamanlı izleyin, FPS optimizasyonu yapın ve donanım önerilerinizi alın.",
+      "title": "PerfHub",
+      "desc": "İşlemci, ekran kartı, RAM, çözünürlük ve grafik ayarını seç; tüm oyun kataloğundaki tahmini FPS değerlerini doğrudan tarayıcında gör. Kurulum yok, hesap yok.",
       "features": [
-        "Gerçek zamanlı sistem izleme",
-        "AI destekli performans önerileri",
-        "FPS optimizasyon araçları",
-        "Donanım yükseltme tavsiyeleri"
+        "Her işlemci, ekran kartı ve RAM kombinasyonu için FPS tahmini",
+        "Oyuna özel ışın izleme, grafik ayarı, upscaling ve kare üretimi",
+        "Ekran kartının belleği yetmediğinde uyaran VRAM modeli",
+        "Her sonucun yanında ölçülmüş hata payı"
       ],
-      "downloadExe": "İndir (.exe)",
-      "downloadZip": "İndir (.zip)",
       "tryDemo": "Web Demo Dene"
     },
-    "viewGithub": "GitHub'da İncele",
-    "inDevelopment": "Geliştiriliyor"
+    "viewGithub": "GitHub'da İncele"
+  },
+  "about": {
+    "eyebrow": "Hakkımda",
+    "title": "Neredeyim, nereye gidiyorum",
+    "body": "Cevabı doğrulanabilen problemleri seviyorum. Bir şey yaptığımda gerçekte ne kadar iyi çalıştığını bilmek isterim; bu yüzden ölçerim, eksik kaldığı yerleri yazarım ve gerçekten bozuk olan kısmı düzeltirim. Bu alışkanlığın işe yaradığı ve gerçek sistemler geliştirmiş mühendislerden öğrenebileceğim bir ekip arıyorum.",
+    "timeline": [
+      {
+        "when": "2025 – günümüz",
+        "what": "Yazılım Mühendisliği Lisans",
+        "where": "Fırat Üniversitesi, Elazığ, Türkiye"
+      },
+      {
+        "when": "Şubat 2027 – Haziran 2027",
+        "what": "Erasmus+ değişim dönemi",
+        "where": "Politechnika Częstochowska, Polonya"
+      }
+    ],
+    "lookingTitle": "Ne arıyorum",
+    "looking": "Yazılım mühendisliği stajı: Şubat 2027'den itibaren Polonya'daki dönemimle birlikte yarı zamanlı ya da 2027 yazında tam zamanlı. Backend, geliştirici araçları veya uygulamalı yapay zeka. Uzun vadede kariyerimi Avrupa'da kurmak istiyorum."
+  },
+  "skills": {
+    "eyebrow": "Yetenekler",
+    "title": "Kullandığım araçlar",
+    "groups": [
+      {
+        "name": "Diller",
+        "items": [
+          "Python",
+          "Java",
+          "C#",
+          "TypeScript"
+        ]
+      },
+      {
+        "name": "Web",
+        "items": [
+          "React",
+          "Next.js",
+          "Flask"
+        ]
+      },
+      {
+        "name": "Veri ve yapay zeka",
+        "items": [
+          "PostgreSQL",
+          "Yerel LLM'ler (Ollama)",
+          "Transfer öğrenme"
+        ]
+      },
+      {
+        "name": "Araçlar",
+        "items": [
+          "Docker",
+          "Git"
+        ]
+      }
+    ],
+    "spokenTitle": "Konuştuğum diller",
+    "spoken": [
+      "Türkçe · ana dil",
+      "İngilizce · B2"
+    ]
+  },
+  "ai": {
+    "eyebrow": "Yapay zeka",
+    "title": "Yapay zekayı nasıl kullanıyorum",
+    "lead": "Son projelerimdeki kodun büyük kısmını bir yapay zeka kodlama asistanı olan Claude Code ile birlikte yazdım. Bunu commit geçmişinde bulmanızdansa en baştan söylemeyi tercih ederim.",
+    "items": [
+      {
+        "title": "Benim payım",
+        "body": "Problemi seçerim, \"çalışıyor\"un ne demek olduğuna karar veririm, her değişikliği gözden geçiririm ve neyin yayına çıkacağına karar veririm. Ölçümleri kendim çalıştırırım; bir rakam ancak ben yeniden ürettikten sonra README'ye girer."
+      },
+      {
+        "title": "Onun payı",
+        "body": "Kod, test ve dokümantasyon taslakları; yabancı olduğum kütüphanelerde tek başıma olabileceğimden çok daha hızlı üretken olmamı sağlamak."
+      },
+      {
+        "title": "Ona güvenmediğim yer",
+        "body": "Makul görünen çıktı kanıt değildir. Halcyon'da ilk benchmark tutarlı görünen rakamlar verdi; sonradan kendi kuyruğunu ölçtüğü ortaya çıktı. Bu tür şeyleri yakalamak devretmediğim kısım."
+      },
+      {
+        "title": "Onsuz geliştirdiklerim",
+        "body": "Temeller: algoritmalar, veri yapıları, OOP ve SQL. Bunları derslerde ve GitHub'ımdaki küçük Java projelerinde elle çalışırım."
+      }
+    ],
+    "toolsTitle": "Araçlar",
+    "tools": [
+      "Claude Code · projelerimdeki yapay zeka kodlama asistanı",
+      "Ollama · Halcyon'da dil modellerini yerelde çalıştırmak için"
+    ],
+    "evidence": "Bunu commit geçmişinde kontrol edebilirsiniz: asistanla yazılan commit'lerde \"Co-Authored-By\" satırı var.",
+    "historyLinks": "Commit geçmişi",
+    "readPost": "Hikayenin tamamını blogda oku"
+  },
+  "blog": {
+    "eyebrow": "Blog",
+    "title": "Yazılım geliştirmek ve ölçmek üzerine notlar",
+    "subtitle": "Projelerimi geliştirirken öğrendiklerimin daha uzun anlatımları.",
+    "readMore": "Yazıyı oku",
+    "back": "Tüm yazılar",
+    "minRead": "dk okuma",
+    "home": "Ana sayfaya dön"
   },
   "contact": {
-    "title": "Bağlantı Kur",
-    "desc": "Projelerimi incelemek veya teknoloji konuşmak için bana ulaşabilirsin.",
-    "sendEmail": "Mail Gönder",
-    "github": "GitHub Profili"
+    "eyebrow": "İletişim",
+    "title": "Konuşalım",
+    "desc": "2027 için stajyer mi arıyorsunuz, ya da projelerimden biri hakkında konuşmak mı istiyorsunuz? Bana en hızlı e-postayla ulaşabilirsiniz.",
+    "email": "E-posta gönder",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "cv": "CV indir"
   },
   "footer": {
-    "copyright": "© 2025 Süleyman. Kod satırları ve kahve ile geliştirildi ☕"
+    "rights": "Süleyman Kılınç",
+    "built": "Next.js, kod ve kahveyle geliştirildi ☕"
   }
 }

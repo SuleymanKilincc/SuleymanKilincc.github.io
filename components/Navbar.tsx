@@ -1,110 +1,119 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useLanguage } from '@/contexts/LanguageContext'
+import { useLanguage, Language } from '@/contexts/LanguageContext'
+
+function LanguageSwitch() {
+  const { language, setLanguage, t } = useLanguage()
+  const options: Language[] = ['en', 'tr']
+
+  return (
+    <div role="group" aria-label={t.nav.language} className="flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 font-geist-mono text-xs">
+      {options.map(option => (
+        <button
+          key={option}
+          onClick={() => setLanguage(option)}
+          aria-pressed={language === option}
+          className={`rounded-md px-2.5 py-1 uppercase transition-colors ${
+            language === option ? 'bg-zinc-50 text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'
+          }`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function Navbar() {
-  const { language, toggleLanguage, t } = useLanguage()
+  const { t } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
-  
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // On the blog pages, section links have to go back to the home page first
+  const onHome = usePathname() === '/'
+  const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
+  const items = [
+    { href: section('projects'), label: t.nav.projects },
+    { href: section('perfhub'), label: 'PerfHub' },
+    { href: section('about'), label: t.nav.about },
+    { href: section('skills'), label: t.nav.skills },
+    { href: section('ai'), label: t.nav.ai },
+    { href: '/blog', label: t.nav.blog },
+    { href: section('contact'), label: t.nav.contact },
+  ]
+
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className="fixed w-full top-0 z-50 backdrop-blur-xl bg-[#0a0a0f]/90 border-b border-neon-blue/30 shadow-lg shadow-neon-blue/10"
+    <nav
+      className={`font-geist fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || isOpen ? 'border-b border-white/[0.06] bg-[#0a0a0f]/80 backdrop-blur-xl' : 'border-b border-transparent'
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
-        <motion.div
-          className="text-xl sm:text-2xl font-black text-gradient cursor-pointer"
-          whileHover={{ scale: 1.05 }}
-        >
-          Süleyman.Dev
-        </motion.div>
-        
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-8">
-          <a href="#skills" className="text-gray-300 hover:text-neon-blue transition-colors font-medium hover:drop-shadow-[0_0_8px_rgba(0,255,255,0.8)]">
-            {t.nav.skills}
-          </a>
-          <a href="#perfhub" className="text-gray-300 hover:text-neon-pink transition-colors font-medium hover:drop-shadow-[0_0_8px_rgba(255,0,255,0.8)]">
-            PerfHub AI
-          </a>
-          <a href="#contact" className="text-gray-300 hover:text-neon-blue transition-colors font-medium hover:drop-shadow-[0_0_8px_rgba(0,255,255,0.8)]">
-            {t.nav.contact}
-          </a>
-          
-          <motion.button
-            onClick={toggleLanguage}
-            className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-blue to-neon-pink text-white font-bold neon-glow text-sm"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {language === 'tr' ? 'EN' : 'TR'}
-          </motion.button>
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <a href={onHome ? '#top' : '/'} className="font-geist-mono text-sm font-medium text-zinc-100">
+          süleyman<span className="text-cyan-300">.</span>kılınç
+        </a>
+
+        <div className="hidden items-center gap-6 lg:flex">
+          {items.map(item => (
+            <a key={item.href} href={item.href} className="whitespace-nowrap text-sm text-zinc-400 transition-colors hover:text-zinc-50">
+              {item.label}
+            </a>
+          ))}
+          <LanguageSwitch />
         </div>
-        
-        {/* Mobile Menu Button */}
-        <div className="flex md:hidden items-center gap-3">
-          <motion.button
-            onClick={toggleLanguage}
-            className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-neon-blue to-neon-pink text-white font-bold text-sm"
-            whileTap={{ scale: 0.95 }}
-          >
-            {language === 'tr' ? 'EN' : 'TR'}
-          </motion.button>
-          
+
+        <div className="flex items-center gap-3 lg:hidden">
+          <LanguageSwitch />
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="text-neon-blue p-2"
+            className="p-2 text-zinc-300"
             aria-label="Toggle menu"
+            aria-expanded={isOpen}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
               {isOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M4 12h16M4 17h16" />
               )}
             </svg>
           </button>
         </div>
       </div>
-      
-      {/* Mobile Menu */}
+
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-neon-blue/30 bg-[#0a0a0f]/95 backdrop-blur-xl"
+            className="overflow-hidden lg:hidden"
           >
-            <div className="px-4 py-4 space-y-3">
-              <a
-                href="#skills"
-                onClick={() => setIsOpen(false)}
-                className="block text-gray-300 hover:text-neon-blue transition-colors font-medium py-2"
-              >
-                {t.nav.skills}
-              </a>
-              <a
-                href="#perfhub"
-                onClick={() => setIsOpen(false)}
-                className="block text-gray-300 hover:text-neon-pink transition-colors font-medium py-2"
-              >
-                PerfHub AI
-              </a>
-              <a
-                href="#contact"
-                onClick={() => setIsOpen(false)}
-                className="block text-gray-300 hover:text-neon-blue transition-colors font-medium py-2"
-              >
-                {t.nav.contact}
-              </a>
+            <div className="space-y-1 px-4 pb-4">
+              {items.map(item => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className="block rounded-lg px-2 py-2.5 text-zinc-300 hover:bg-white/[0.04] hover:text-zinc-50"
+                >
+                  {item.label}
+                </a>
+              ))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   )
 }

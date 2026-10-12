@@ -1,64 +1,230 @@
 {
   "nav": {
-    "skills": "Skills",
     "projects": "Projects",
-    "contact": "Contact"
+    "about": "About",
+    "skills": "Skills",
+    "contact": "Contact",
+    "language": "Language",
+    "ai": "AI",
+    "blog": "Blog"
   },
   "hero": {
-    "greeting": "Hello, I'm",
-    "name": "Süleyman",
-    "roles": [
-      "Software Engineer Candidate",
-      "Unity Developer",
-      "Hardware Enthusiast",
-      "Java & OOP"
+    "status": "Open to internships · 2027",
+    "name": "Süleyman Kılınç",
+    "role": "Software engineering student",
+    "intro": "Second-year software engineering student at Fırat University, joining Politechnika Częstochowska in Poland for an Erasmus+ semester in February 2027. I build software and measure it: a frame-rate model checked against real benchmarks, and a voice assistant that runs entirely on-device.",
+    "facts": [
+      "Fırat University · 2nd year",
+      "Erasmus+ · Częstochowa, Poland",
+      "English · B2"
     ],
     "cta": {
-      "skills": "What I Know?",
-      "projects": "View Projects",
-      "contact": "Contact"
+      "projects": "View projects",
+      "email": "Email me",
+      "cv": "Download CV"
     }
   },
-  "skills": {
-    "title": "Tech Stack",
-    "unity": {
-      "title": "Unity & C#",
-      "desc": "Working on game engine architecture, physics-based movement systems, and optimized script structures with C#."
+  "featured": {
+    "eyebrow": "Selected work",
+    "title": "Featured projects",
+    "subtitle": "For each one: the problem, what I built, and what I measured.",
+    "labels": {
+      "problem": "Problem",
+      "built": "What I built",
+      "measured": "What I measured",
+      "stack": "Stack"
     },
-    "java": {
-      "title": "Java & OOP",
-      "desc": "Sustainable code writing with Object-Oriented Programming. Data structures (Collections) and algorithms are my main focus."
+    "perfhub": {
+      "name": "PerfHub",
+      "tag": "Web app · Performance model",
+      "problem": "Before buying a part, people want to know what frame rate they'll get. Published benchmarks cover only a few CPU and GPU pairs, and online calculators rarely say how wrong they can be.",
+      "built": "A frame-time model in which the slower of the CPU and GPU sets the pace, plus a separate VRAM model, fitted to recorded benchmarks and running entirely in the browser. A desktop app in the same repository detects your hardware automatically and is being moved onto the same engine.",
+      "measured": "{fittedError} mean error on {measurements} recorded benchmark runs, with {within10} of predictions within 10%. Games that were never measured are tested by holding them out (about {derivedError} off) and are labelled as estimates. Every figure is regenerated from the data, and CI fails if one goes stale.",
+      "metrics": {
+        "games": "PC games covered",
+        "measurements": "recorded benchmarks",
+        "error": "mean error on fitted runs"
+      },
+      "imageAlt": "PerfHub results page for a Ryzen 5 7600 with an RTX 4070 at 1440p"
     },
-    "hardware": {
-      "title": "CPU & GPU Architecture",
-      "desc": "The dance of software with hardware. Intel, AMD, and NVIDIA architectures, bottleneck analysis, and performance optimization."
-    }
+    "halcyon": {
+      "name": "Halcyon",
+      "formerly": "formerly Jarvis",
+      "tag": "Desktop · Local AI",
+      "problem": "Voice assistants usually send your audio to the cloud, and local ones tend to feel slow, because you wait for the whole answer before hearing anything.",
+      "built": "A streaming pipeline: voice activity detection, faster-whisper, a local qwen3.5 model through Ollama, and Piper speech synthesis. It speaks the first sentence while the rest is still being generated, can be interrupted mid-sentence, and picks models that fit the GPU's free memory, then checks that nothing spilled onto the CPU.",
+      "measured": "1.1–1.6 s from the end of your sentence to the first sound back, on an RTX 4060 Laptop GPU. It's measured with a benchmark that feeds synthesised speech through the real pipeline; making that benchmark reproducible meant pinning three hidden sources of randomness.",
+      "metrics": [
+        {
+          "value": "1.1–1.6 s",
+          "label": "voice-to-voice response on GPU"
+        },
+        {
+          "value": "100%",
+          "label": "on-device speech pipeline"
+        },
+        {
+          "value": "TR · EN",
+          "label": "language detected per utterance"
+        }
+      ],
+      "pipelineTitle": "Pipeline, measured on an RTX 4060 Laptop GPU",
+      "pipeline": [
+        {
+          "step": "Microphone",
+          "detail": "16 kHz, 32 ms frames"
+        },
+        {
+          "step": "Voice detection",
+          "detail": "Silero VAD · 480 ms of silence ends a turn"
+        },
+        {
+          "step": "Speech to text",
+          "detail": "faster-whisper · 234–377 ms"
+        },
+        {
+          "step": "Local language model",
+          "detail": "qwen3.5 via Ollama · first token in 114–134 ms"
+        },
+        {
+          "step": "Speech",
+          "detail": "Piper · starts with the first finished sentence"
+        }
+      ],
+      "pipelineResult": "First audio after 1.1–1.6 s"
+    },
+    "liveSite": "Live site",
+    "source": "Source code",
+    "details": "Try it below"
   },
   "projects": {
     "title": "Laboratory",
     "perfhub": {
-      "title": "PerfHub AI",
-      "desc": "AI-powered desktop performance analysis application. Monitor your system performance in real-time, optimize FPS, and get hardware recommendations.",
+      "title": "PerfHub",
+      "desc": "Pick a processor, graphics card, RAM, resolution and preset, and see estimated frame rates across the whole game catalogue, right in your browser. No install, no account.",
       "features": [
-        "Real-time system monitoring",
-        "AI-powered performance suggestions",
-        "FPS optimization tools",
-        "Hardware upgrade recommendations"
+        "Frame-rate estimates for any CPU, GPU and RAM combination",
+        "Per-game ray tracing, presets, upscaling and frame generation",
+        "VRAM model that warns when a card runs out of memory",
+        "Measured error shown next to every result"
       ],
-      "downloadExe": "Download (.exe)",
-      "downloadZip": "Download (.zip)",
       "tryDemo": "Try Web Demo"
     },
-    "viewGithub": "View on GitHub",
-    "inDevelopment": "In Development"
+    "viewGithub": "View on GitHub"
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "Where I am, and where I'm going",
+    "body": "I like problems where the answer can be checked. When I build something, I want to know how well it actually works, so I measure it, write down where it falls short, and fix the part that's really broken. I'm looking for a team where that habit is useful and where I can learn from engineers who've shipped real systems.",
+    "timeline": [
+      {
+        "when": "2025 – present",
+        "what": "BSc Software Engineering",
+        "where": "Fırat University, Elazığ, Türkiye"
+      },
+      {
+        "when": "Feb 2027 – Jun 2027",
+        "what": "Erasmus+ exchange semester",
+        "where": "Politechnika Częstochowska, Poland"
+      }
+    ],
+    "lookingTitle": "What I'm looking for",
+    "looking": "A software engineering internship, part-time from February 2027 alongside my semester in Poland, or full-time in summer 2027. Backend, developer tooling or applied AI. In the long run, I want to build my career in Europe."
+  },
+  "skills": {
+    "eyebrow": "Skills",
+    "title": "Tools I work with",
+    "groups": [
+      {
+        "name": "Languages",
+        "items": [
+          "Python",
+          "Java",
+          "C#",
+          "TypeScript"
+        ]
+      },
+      {
+        "name": "Web",
+        "items": [
+          "React",
+          "Next.js",
+          "Flask"
+        ]
+      },
+      {
+        "name": "Data and AI",
+        "items": [
+          "PostgreSQL",
+          "Local LLMs (Ollama)",
+          "Transfer learning"
+        ]
+      },
+      {
+        "name": "Tooling",
+        "items": [
+          "Docker",
+          "Git"
+        ]
+      }
+    ],
+    "spokenTitle": "Spoken languages",
+    "spoken": [
+      "Turkish · native",
+      "English · B2"
+    ]
+  },
+  "ai": {
+    "eyebrow": "AI",
+    "title": "How I use AI",
+    "lead": "Most of the code in my recent projects was written together with Claude Code, an AI coding assistant. I'd rather tell you up front than have you find it in the commit history.",
+    "items": [
+      {
+        "title": "My part",
+        "body": "I choose the problem, decide what \"working\" means, review every change and decide what ships. I run the measurements myself, and a number goes into a README only after I've reproduced it."
+      },
+      {
+        "title": "Its part",
+        "body": "Drafting code, tests and documentation, and getting me productive in unfamiliar libraries much faster than I could manage alone."
+      },
+      {
+        "title": "Where I don't trust it",
+        "body": "Plausible output isn't evidence. In Halcyon, an early benchmark returned neatly consistent numbers that turned out to be measuring its own backlog. Catching that kind of thing is the part I don't hand off."
+      },
+      {
+        "title": "What I build without it",
+        "body": "Fundamentals: algorithms, data structures, OOP and SQL. I practise them by hand in coursework and in the small Java projects on my GitHub."
+      }
+    ],
+    "toolsTitle": "Tools",
+    "tools": [
+      "Claude Code · AI coding assistant in my projects",
+      "Ollama · running language models locally in Halcyon"
+    ],
+    "evidence": "You can check this in the commit history: commits written with the assistant carry a \"Co-Authored-By\" line.",
+    "historyLinks": "Commit history",
+    "readPost": "Read the full story on the blog"
+  },
+  "blog": {
+    "eyebrow": "Blog",
+    "title": "Notes on building and measuring software",
+    "subtitle": "Longer write-ups of what I learned while building my projects.",
+    "readMore": "Read post",
+    "back": "All posts",
+    "minRead": "min read",
+    "home": "Back to home"
   },
   "contact": {
-    "title": "Get In Touch",
-    "desc": "Feel free to reach out to review my projects or discuss technology.",
-    "sendEmail": "Send Email",
-    "github": "GitHub Profile"
+    "eyebrow": "Contact",
+    "title": "Let's talk",
+    "desc": "Hiring an intern for 2027, or want to talk about one of my projects? Email is the fastest way to reach me.",
+    "email": "Send an email",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "cv": "Download CV"
   },
   "footer": {
-    "copyright": "© 2025 Süleyman. Developed with code and coffee ☕"
+    "rights": "Süleyman Kılınç",
+    "built": "Built with Next.js, code and coffee ☕"
   }
 }

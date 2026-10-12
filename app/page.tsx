@@ -1,24 +1,31 @@
-'use client'
-
 import Navbar from '@/components/Navbar'
-import Hero3D from '@/components/Hero3D'
-import Skills from '@/components/Skills'
-import ProjectsSlider from '@/components/ProjectsSlider'
+import Hero from '@/components/Hero'
+import FeaturedProjects from '@/components/FeaturedProjects'
 import PerfHubSection from '@/components/PerfHubSection'
+import About from '@/components/About'
+import Skills from '@/components/Skills'
+import HowIUseAI from '@/components/HowIUseAI'
 import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 import { LanguageProvider } from '@/contexts/LanguageContext'
+import { getPerfHubFigures } from '@/lib/perfhubFigures'
+import { getCvLinks } from '@/lib/cv'
 
-export default function Home() {
+export default async function Home() {
+  const perfhub = await getPerfHubFigures()
+  const cv = getCvLinks()
+
   return (
     <LanguageProvider>
       <main className="relative">
         <Navbar />
-        <Hero3D />
-        <Skills />
-        <ProjectsSlider />
+        <Hero cv={cv} />
+        <FeaturedProjects perfhub={perfhub} />
         <PerfHubSection />
-        <Contact />
+        <About />
+        <Skills />
+        <HowIUseAI />
+        <Contact cv={cv} />
         <Footer />
       </main>
     </LanguageProvider>

@@ -7,6 +7,11 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        // Opt-in per section, so the PerfHub section keeps the default font stack
+        geist: ['var(--font-geist)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        'geist-mono': ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
+      },
       colors: {
         'neon-blue': '#00ffff',
         'acid-green': '#39ff14',

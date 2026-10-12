@@ -1,0 +1,83 @@
+'use client'
+
+import { useLanguage } from '@/contexts/LanguageContext'
+import { ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, ArrowDownIcon, FileIcon, cvFor, links } from '@/components/ui'
+import type { CvLinks } from '@/lib/cv'
+
+// The entrance animation is plain CSS (see .fade-up in globals.css): the hero is the
+// first thing painted, so it must not wait for JavaScript to become visible.
+const delay = (ms: number) => ({ animationDelay: `${ms}ms` })
+
+export default function Hero({ cv }: { cv: CvLinks }) {
+  const { t, language } = useLanguage()
+  const cvHref = cvFor(cv, language)
+
+  return (
+    <section id="top" className="font-geist relative overflow-hidden">
+      {/* Soft accent light and a faint grid, masked so they fade out toward the edges */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-400/[0.07] blur-3xl" />
+        <div className="hero-grid absolute inset-0" />
+      </div>
+
+      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">
+        <p
+          className="fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1 text-xs font-medium text-emerald-300"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          {t.hero.status}
+        </p>
+
+        <h1 className="fade-up text-5xl font-semibold tracking-tight text-zinc-50 sm:text-7xl" style={delay(50)}>
+          {t.hero.name}
+        </h1>
+        <p className="fade-up mt-3 text-xl text-zinc-400 sm:text-2xl" style={delay(100)}>
+          {t.hero.role}
+        </p>
+
+        <p className="fade-up mt-8 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg" style={delay(150)}>
+          {t.hero.intro}
+        </p>
+
+        <ul className="fade-up mt-8 flex flex-wrap gap-2" style={delay(200)}>
+          {t.hero.facts.map(fact => (
+            <li
+              key={fact}
+              className="font-geist-mono rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-zinc-300"
+            >
+              {fact}
+            </li>
+          ))}
+        </ul>
+
+        <div className="fade-up mt-10 flex flex-wrap items-center gap-3" style={delay(250)}>
+          <ButtonLink href="#projects" variant="primary">
+            {t.hero.cta.projects}
+            <ArrowDownIcon />
+          </ButtonLink>
+          {cvHref && (
+            <ButtonLink href={cvHref} download>
+              <FileIcon />
+              {t.hero.cta.cv}
+            </ButtonLink>
+          )}
+          <ButtonLink href={links.email}>
+            <MailIcon />
+            {t.hero.cta.email}
+          </ButtonLink>
+          <ButtonLink href={links.linkedin} external>
+            <LinkedInIcon />
+            LinkedIn
+          </ButtonLink>
+          <ButtonLink href={links.github} external>
+            <GitHubIcon />
+            GitHub
+          </ButtonLink>
+        </div>
+      </div>
+    </section>
+  )
+}

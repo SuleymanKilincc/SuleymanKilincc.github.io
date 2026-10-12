@@ -116,25 +116,6 @@ export default function PerfHubSection() {
               </motion.span>
               {t.projects.perfhub.tryDemo}
             </motion.a>
-
-            <motion.a
-              href="https://github.com/SuleymanKilincc/perfhub-ai/releases/download/v4.0.0/PerfHub_AI_v4.0.0.zip"
-              download
-              className="px-6 sm:px-8 md:px-10 py-4 sm:py-5 rounded-lg bg-gradient-to-r from-neon-blue to-neon-pink text-white font-bold text-base sm:text-lg flex items-center gap-2 sm:gap-3 shadow-xl neon-glow-pink"
-              whileHover={{
-                scale: 1.08,
-                y: -3
-              }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <motion.span
-                animate={{ rotate: [0, 360] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              >
-                📦
-              </motion.span>
-              {t.projects.perfhub.downloadZip}
-            </motion.a>
           </motion.div>
           
           <motion.div
@@ -145,7 +126,7 @@ export default function PerfHubSection() {
             className="text-center mt-6 sm:mt-8"
           >
             <motion.a 
-              href="https://github.com/SuleymanKilincc"
+              href="https://github.com/SuleymanKilincc/perfhub-ai"
               target="_blank"
               rel="noopener noreferrer"
               className="text-neon-blue hover:text-neon-pink transition-colors font-bold text-base sm:text-lg inline-flex items-center gap-2 drop-shadow-[0_0_10px_rgba(0,255,255,0.8)]"

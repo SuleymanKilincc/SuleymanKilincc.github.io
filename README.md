@@ -1,70 +1,63 @@
-# Süleyman Kılınç - Modern Portfolio
+# Süleyman Kılınç - Portfolio
 
-Ultra modern, 3D animasyonlu ve çok dilli portföy sitesi.
+Personal portfolio site with a small blog. English by default, with a Turkish option in the top-right corner (the choice is remembered in the visitor's browser).
 
-## Özellikler
+## Stack
 
-- ✨ Next.js 14 & TypeScript
-- 🎨 Tailwind CSS ile modern tasarım
-- 🎭 Framer Motion ile akıcı animasyonlar
-- 🌐 TR/EN dil desteği
-- 🎮 3D canvas animasyonları
-- 📱 Tam responsive tasarım
-- 🚀 PerfHub AI indirme bölümü
-- 💫 Neon glow efektleri
+- Next.js 16 (App Router) and React 19
+- TypeScript
+- Tailwind CSS 3
+- Framer Motion
+- Geist and Geist Mono via `next/font`
 
-## Kurulum
+## Development
 
 ```bash
-# Bağımlılıkları yükle
 npm install
-
-# Geliştirme sunucusunu başlat
-npm run dev
-
-# Production build
-npm run build
-npm start
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm run typecheck
 ```
 
-## Proje Yapısı
+## Structure
 
 ```
 ├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
+│   ├── layout.tsx            fonts, metadata
+│   ├── page.tsx              section order; fetches PerfHub figures at build time
+│   ├── blog/                 blog index and post pages
 │   └── globals.css
 ├── components/
-│   ├── Navbar.tsx
-│   ├── Hero3D.tsx
+│   ├── Navbar.tsx            navigation and EN/TR switch
+│   ├── Hero.tsx
+│   ├── FeaturedProjects.tsx  case studies: problem, what I built, what I measured
+│   ├── PerfHubSection.tsx    PerfHub showcase (original design)
+│   ├── About.tsx             education, Erasmus+, what I'm looking for
 │   ├── Skills.tsx
-│   ├── Projects.tsx
-│   ├── PerfHubSection.tsx
+│   ├── HowIUseAI.tsx
 │   ├── Contact.tsx
-│   └── Footer.tsx
-├── contexts/
-│   └── LanguageContext.tsx
-├── locales/
-│   ├── tr.json
-│   └── en.json
-└── public/
+│   ├── Blog.tsx              blog index and post renderer
+│   ├── Footer.tsx
+│   └── ui.tsx                shared links, buttons, icons
+├── content/posts.ts          blog posts (EN and TR)
+├── contexts/LanguageContext.tsx
+├── lib/
+│   ├── perfhubFigures.ts     reads PerfHub's README figures (with a fallback)
+│   └── cv.ts                 shows the CV buttons only when the PDF exists
+└── locales/                  en.json, tr.json
 ```
 
-## Özelleştirme
+## Adding the CV
 
-- `locales/` klasöründeki JSON dosyalarını düzenleyerek içerikleri değiştirebilirsiniz
-- `tailwind.config.js` dosyasından renkleri özelleştirebilirsiniz
-- PerfHub AI indirme linklerini `components/PerfHubSection.tsx` içinden güncelleyebilirsiniz
+Put the PDF at `public/cv/Suleyman-Kilinc-CV.pdf` and rebuild: "Download CV" buttons appear in the hero and contact sections. An optional Turkish version at `public/cv/Suleyman-Kilinc-CV-TR.pdf` is offered to visitors who switch to Turkish. Without any file, the buttons stay hidden.
 
-## Teknolojiler
+## Writing a blog post
 
-- Next.js 14
-- React 18
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Canvas API
+Posts live in `content/posts.ts`, each with an English and a Turkish version made of simple blocks (`p`, `h2`, `ul`, `quote`). Add an entry to the `posts` array and rebuild; the post gets its own page at `/blog/<slug>` and appears on `/blog`. Newest first means adding it at the top of the array.
 
-## Lisans
+## Editing content
 
-MIT
+- All text lives in `locales/en.json` and `locales/tr.json`; both files must keep the same keys.
+- Links (email, LinkedIn, GitHub, project URLs) are in `components/ui.tsx`.
+- The PerfHub screenshot is loaded from the perfhub-ai repository (`screenshots/results.png`).
+- PerfHub's game count, benchmark count and error figures come from the `<!--v:...-->` markers in the perfhub-ai README, refreshed daily. If the fetch fails, the fallback values in `lib/perfhubFigures.ts` are used.
