@@ -1,7 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/contexts/LanguageContext'
-import { ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, ArrowDownIcon, FileIcon, cvFor, links } from '@/components/ui'
+import { ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, ArrowDownIcon, FileIcon, MapPinIcon, cvFor, links } from '@/components/ui'
 import type { CvLinks } from '@/lib/cv'
 
 // The entrance animation is plain CSS (see .fade-up in globals.css): the hero is the
@@ -36,6 +36,26 @@ export default function Hero({ cv }: { cv: CvLinks }) {
         </h1>
         <p className="fade-up mt-3 text-xl text-zinc-400 sm:text-2xl" style={delay(100)}>
           {t.hero.role}
+        </p>
+
+        <p
+          className="fade-up mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-300 sm:text-base"
+          style={delay(125)}
+        >
+          <span className="text-cyan-300">
+            <MapPinIcon />
+          </span>
+          <span className="sr-only">{t.hero.location.label}:</span>
+          <span>{t.hero.location.from}</span>
+          <span className="text-zinc-400" aria-hidden>
+            →
+          </span>
+          <span className="text-zinc-100">{t.hero.location.to}</span>
+          {/* On narrow screens the date wraps to its own line, where a leading dot looks stray */}
+          <span className="hidden text-zinc-400 sm:inline" aria-hidden>
+            ·
+          </span>
+          <span className="basis-full pl-6 text-zinc-400 sm:basis-auto sm:pl-0">{t.hero.location.when}</span>
         </p>
 
         <p className="fade-up mt-8 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg" style={delay(150)}>

@@ -12,6 +12,12 @@
     "status": "Staja açığım · 2027",
     "name": "Süleyman Kılınç",
     "role": "Yazılım mühendisliği öğrencisi",
+    "location": {
+      "from": "Elazığ, Türkiye",
+      "to": "Częstochowa, Polonya",
+      "when": "Şubat 2027'den itibaren",
+      "label": "Konum"
+    },
     "intro": "Fırat Üniversitesi'nde yazılım mühendisliği 2. sınıf öğrencisiyim. Şubat 2027'de Erasmus+ ile bir dönem için Polonya'daki Politechnika Częstochowska'ya gidiyorum. Yazdığım yazılımı ölçerim: gerçek benchmark sonuçlarıyla sınanan bir FPS tahmin modeli ve tamamen cihaz üzerinde çalışan bir sesli asistan geliştirdim.",
     "facts": [
       "Fırat Üniversitesi · 2. sınıf",

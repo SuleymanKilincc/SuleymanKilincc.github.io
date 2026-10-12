@@ -12,6 +12,12 @@
     "status": "Open to internships · 2027",
     "name": "Süleyman Kılınç",
     "role": "Software engineering student",
+    "location": {
+      "from": "Elazığ, Türkiye",
+      "to": "Częstochowa, Poland",
+      "when": "from February 2027",
+      "label": "Location"
+    },
     "intro": "Second-year software engineering student at Fırat University, joining Politechnika Częstochowska in Poland for an Erasmus+ semester in February 2027. I build software and measure it: a frame-rate model checked against real benchmarks, and a voice assistant that runs entirely on-device.",
     "facts": [
       "Fırat University · 2nd year",
