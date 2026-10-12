@@ -21,7 +21,119 @@ export type Post = {
   tr: PostContent
 }
 
+// Newest first.
 export const posts: Post[] = [
+  {
+    slug: 'teaching-my-ai-assistant-from-its-own-mistakes',
+    date: '2026-10-12',
+    readingMinutes: 5,
+    en: {
+      title: 'Teaching my AI assistant from its own mistakes',
+      summary:
+        'A coding assistant starts every session from zero. This is the system I use to carry lessons from one session into the next, what it has collected in five weeks, and the part I haven\'t done yet.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'An AI coding assistant doesn\'t remember yesterday. If it made a mistake last week and I corrected it, the correction is gone the next time I open a session. Over a few projects I noticed the same kinds of mistakes coming back, and I was spending my time re-explaining things instead of building.',
+        },
+        { type: 'h2', text: 'The setup' },
+        {
+          type: 'p',
+          text: 'I use task-observer, an open-source skill for Claude Code written by Eoghan Henn (CC BY 4.0). A global instruction file tells the assistant to load it at the start of every session, check the log for lessons that apply, and, after each task, report what it logged. The point is that noticing a lesson is no longer something I have to remember to do.',
+        },
+        {
+          type: 'p',
+          text: 'Each lesson is one small file with three parts: what happened, what should change, and the general principle. The principle is the field that matters most, and it has to pass a simple test: would it still make sense in a different project? If not, it is a fix for one task, not a lesson.',
+        },
+        { type: 'h2', text: 'What five weeks produced' },
+        {
+          type: 'p',
+          text: 'Since 7 September 2026 the log has collected 36 observations. Most of them group around two themes that I didn\'t plan but that clearly describe how I work: checking that what the code claims is actually true (13 observations), and measuring performance correctly (11). Some of them came straight out of the projects on this site:',
+        },
+        {
+          type: 'ul',
+          items: [
+            '"A measuring instrument must be validated before its numbers are believed, especially when they look consistent." This came from Halcyon\'s latency benchmark, where three different measuring mistakes each produced a confident, wrong number.',
+            '"Benchmarks pace differently than users do." Also Halcyon: back-to-back requests showed 140 ms, while real conversations took 2.2 seconds because the GPU went to sleep in the pauses.',
+            '"Run the same configuration twice before comparing configurations." Two identical runs of a speech benchmark disagreed by more than ten points, and fixing that reversed an earlier conclusion.',
+            '"Every figure quoted in docs or UI that derives from data should be generated from it." In PerfHub, hand-typed numbers had gone stale in five places at once; the site footer still said 106 measurements and 9.0% error when the real set was 577 at 6.9%.',
+          ],
+        },
+        { type: 'h2', text: 'A lesson that moved to a new project' },
+        {
+          type: 'p',
+          text: 'The last rule is why the PerfHub numbers on this portfolio aren\'t typed by hand. When the site is built, it reads them from PerfHub\'s README, where they are regenerated from the data and checked in CI. The lesson came from one project and was applied to another without me having to bring it up.',
+        },
+        {
+          type: 'p',
+          text: 'Building this site added new ones. I wanted the PerfHub section to stay exactly as it was while everything around it changed. Its source file was untouched, but a font or a global style can still change how a component looks. So before the redesign, the computed styles of all 28 elements in that section were recorded, and compared again at the end: zero differences, with a control run showing the comparison could detect one. That became an observation too: "don\'t touch this part" is checked on what the page renders, not on whether a file changed.',
+        },
+        { type: 'h2', text: 'What I haven\'t done yet' },
+        {
+          type: 'p',
+          text: 'The log is supposed to feed a regular review in which observations become updates to the assistant\'s skills, or get rejected. I haven\'t run that review yet, so all 36 are still waiting. Collecting lessons is the easy half; deciding which ones deserve to become rules, and deleting the ones that don\'t, is the half that actually changes how the assistant behaves. That review is next, and I\'ll write about what survives it.',
+        },
+        { type: 'h2', text: 'What I take from it' },
+        {
+          type: 'p',
+          text: 'Working with an AI assistant is less about writing the perfect prompt and more about building the loop around it: a place where mistakes are written down, a test for whether a lesson is general, and a moment where someone decides what becomes a rule. The assistant writes the observations. Deciding what to do with them is my job.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Yapay zeka asistanıma kendi hatalarından öğretmek',
+      summary:
+        'Bir kodlama asistanı her oturuma sıfırdan başlar. Bir oturumdan çıkan dersleri bir sonrakine taşımak için kullandığım sistemi, beş haftada neler biriktirdiğini ve henüz yapmadığım kısmı anlatıyorum.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Bir yapay zeka kodlama asistanı dünü hatırlamaz. Geçen hafta bir hata yaptıysa ve ben düzelttiysem, bir sonraki oturumda o düzeltme yok olur. Birkaç projede aynı tür hataların geri geldiğini fark ettim; geliştirmek yerine aynı şeyleri yeniden anlatmakla vakit geçiriyordum.',
+        },
+        { type: 'h2', text: 'Kurulum' },
+        {
+          type: 'p',
+          text: 'Eoghan Henn\'in yazdığı açık kaynaklı bir Claude Code skill\'i olan task-observer\'ı (CC BY 4.0) kullanıyorum. Genel bir talimat dosyası, asistana her oturumun başında bunu yüklemesini, işe yarayacak dersler için kaydı kontrol etmesini ve her görevden sonra neyi kaydettiğini raporlamasını söylüyor. Amaç şu: bir dersi fark etmek artık benim hatırlamam gereken bir şey değil.',
+        },
+        {
+          type: 'p',
+          text: 'Her ders üç bölümlük küçük bir dosya: ne oldu, ne değişmeli ve genel ilke. En önemli alan ilke ve basit bir testten geçmesi gerekiyor: başka bir projede de anlamlı olur mu? Olmuyorsa bu bir ders değil, tek bir görevin düzeltmesidir.',
+        },
+        { type: 'h2', text: 'Beş haftada ne birikti' },
+        {
+          type: 'p',
+          text: '7 Eylül 2026\'dan bu yana kayıtta 36 gözlem birikti. Çoğu, planlamadığım ama nasıl çalıştığımı açıkça anlatan iki temada toplanıyor: kodun iddia ettiği şeyin gerçekten doğru olup olmadığını kontrol etmek (13 gözlem) ve performansı doğru ölçmek (11). Bazıları doğrudan bu sitedeki projelerden çıktı:',
+        },
+        {
+          type: 'ul',
+          items: [
+            '"Bir ölçüm aracına, rakamlarına inanmadan önce doğrulanmalı; özellikle de rakamlar tutarlı görünüyorsa." Bu, Halcyon\'un gecikme benchmarkından çıktı; orada üç farklı ölçüm hatası, her biri kendinden emin ama yanlış bir rakam üretti.',
+            '"Benchmarklar kullanıcılardan farklı bir tempoda çalışır." Yine Halcyon: art arda istekler 140 ms gösteriyordu, gerçek konuşmalar ise 2,2 saniye sürüyordu çünkü ekran kartı aradaki duraklamalarda uykuya geçiyordu.',
+            '"Ayarları karşılaştırmadan önce aynı ayarı iki kez çalıştır." Bir konuşma benchmarkının iki aynı çalıştırması on puandan fazla farklı çıktı ve bunu düzeltmek daha önceki bir sonucu tersine çevirdi.',
+            '"Belgelerde veya arayüzde veriden türetilen her rakam veriden üretilmeli." PerfHub\'da elle yazılmış rakamlar aynı anda beş yerde eskimişti; site altbilgisi hâlâ 106 ölçüm ve %9,0 hata diyordu, gerçek veri seti ise 577 ölçüm ve %6,9 idi.',
+          ],
+        },
+        { type: 'h2', text: 'Başka bir projeye taşınan bir ders' },
+        {
+          type: 'p',
+          text: 'Son kural, bu portfolyodaki PerfHub rakamlarının elle yazılmamasının sebebi. Site build edilirken bu rakamlar PerfHub\'ın README\'sinden okunuyor; orada da veriden yeniden üretiliyor ve CI\'da kontrol ediliyor. Ders bir projeden çıktı ve benim hatırlatmama gerek kalmadan başka bir projeye uygulandı.',
+        },
+        {
+          type: 'p',
+          text: 'Bu siteyi yapmak yenilerini de ekledi. Etrafındaki her şey değişirken PerfHub bölümünün tam olarak aynı kalmasını istedim. Kaynak dosyasına dokunulmamıştı ama bir yazı tipi ya da genel bir stil, bileşenin görünüşünü yine de değiştirebilir. Bu yüzden yeniden tasarımdan önce o bölümdeki 28 öğenin hesaplanmış stilleri kaydedildi ve sonunda yeniden karşılaştırıldı: sıfır fark; bir kontrol çalıştırması da karşılaştırmanın farkı yakalayabildiğini gösterdi. Bu da bir gözlem oldu: "bu kısma dokunma" kuralı, bir dosyanın değişip değişmediğine değil, sayfanın ne çizdiğine bakılarak doğrulanır.',
+        },
+        { type: 'h2', text: 'Henüz yapmadığım şey' },
+        {
+          type: 'p',
+          text: 'Kaydın düzenli bir gözden geçirmeyi beslemesi gerekiyor: gözlemler ya asistanın skill\'lerinde güncellemeye dönüşüyor ya da reddediliyor. Bu gözden geçirmeyi henüz yapmadım, yani 36 gözlemin hepsi hâlâ bekliyor. Ders toplamak işin kolay yarısı; hangilerinin kural olmayı hak ettiğine karar vermek ve etmeyenleri silmek, asistanın davranışını gerçekten değiştiren yarısı. Sıradaki adım bu gözden geçirme; neyin ayakta kaldığını da yazacağım.',
+        },
+        { type: 'h2', text: 'Bundan çıkardığım' },
+        {
+          type: 'p',
+          text: 'Bir yapay zeka asistanıyla çalışmak mükemmel prompt\'u yazmaktan çok, etrafındaki döngüyü kurmakla ilgili: hataların yazıldığı bir yer, bir dersin genel olup olmadığını anlamak için bir test ve neyin kural olacağına birinin karar verdiği bir an. Gözlemleri asistan yazıyor. Onlarla ne yapılacağına karar vermek benim işim.',
+        },
+      ],
+    },
+  },
   {
     slug: 'how-i-build-with-an-ai-coding-assistant',
     date: '2026-10-12',

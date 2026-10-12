@@ -203,7 +203,7 @@
     ],
     "evidence": "Bunu commit geçmişinde kontrol edebilirsiniz: asistanla yazılan commit'lerde \"Co-Authored-By\" satırı var.",
     "historyLinks": "Commit geçmişi",
-    "readPost": "Hikayenin tamamını blogda oku"
+    "readPost": "Tüm yazılar →"
   },
   "blog": {
     "eyebrow": "Blog",

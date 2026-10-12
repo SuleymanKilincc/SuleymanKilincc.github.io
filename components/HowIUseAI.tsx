@@ -5,8 +5,6 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { Reveal, SectionHeading, ArrowUpRightIcon, links } from '@/components/ui'
 import { posts } from '@/content/posts'
 
-const AI_POST = posts[0]
-
 export default function HowIUseAI() {
   const { t, language } = useLanguage()
   const a = t.ai
@@ -50,19 +48,24 @@ export default function HowIUseAI() {
             </p>
           </div>
 
-          <Link
-            href={`/blog/${AI_POST.slug}`}
-            className="group flex flex-col justify-between rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-6 transition-colors hover:border-cyan-300/30"
-          >
-            <div>
-              <p className="font-geist-mono text-xs text-cyan-300/80">Blog</p>
-              <p className="mt-2 text-lg font-medium text-zinc-50">{AI_POST[language].title}</p>
-            </div>
-            <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-cyan-200">
+          <div className="flex flex-col rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-6">
+            <p className="font-geist-mono text-xs text-cyan-300/80">Blog</p>
+            <ul className="mt-2 divide-y divide-white/[0.06]">
+              {posts.map(post => (
+                <li key={post.slug}>
+                  <Link href={`/blog/${post.slug}`} className="group flex items-start justify-between gap-4 py-3">
+                    <span className="text-zinc-100 group-hover:text-cyan-100">{post[language].title}</span>
+                    <span className="mt-1 shrink-0 text-cyan-200">
+                      <ArrowUpRightIcon />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/blog" className="mt-auto pt-3 text-sm text-cyan-200 hover:text-cyan-100">
               {a.readPost}
-              <ArrowUpRightIcon />
-            </p>
-          </Link>
+            </Link>
+          </div>
         </Reveal>
       </div>
     </section>

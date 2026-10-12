@@ -203,7 +203,7 @@
     ],
     "evidence": "You can check this in the commit history: commits written with the assistant carry a \"Co-Authored-By\" line.",
     "historyLinks": "Commit history",
-    "readPost": "Read the full story on the blog"
+    "readPost": "All posts →"
   },
   "blog": {
     "eyebrow": "Blog",
