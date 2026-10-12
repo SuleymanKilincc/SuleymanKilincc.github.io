@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import { PostBody } from '@/components/Blog'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { posts, getPost } from '@/content/posts'
+import { SOCIAL_IMAGE } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -20,7 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${post.en.title} · Süleyman Kılınç`,
     description: post.en.summary,
-    openGraph: { title: post.en.title, description: post.en.summary, type: 'article', publishedTime: post.date },
+    openGraph: {
+      title: post.en.title,
+      description: post.en.summary,
+      type: 'article',
+      publishedTime: post.date,
+      url: `/blog/${post.slug}`,
+      images: [SOCIAL_IMAGE],
+    },
   }
 }
 

@@ -25,7 +25,7 @@ export function BlogIndex() {
           {posts.map(post => (
             <li key={post.slug}>
               <Link href={`/blog/${post.slug}`} className="group block py-7">
-                <p className="font-geist-mono text-xs text-zinc-500">
+                <p className="font-geist-mono text-xs text-zinc-400">
                   {formatDate(post.date, language)} · {post.readingMinutes} {b.minRead}
                 </p>
                 <h2 className="mt-2 text-xl font-semibold tracking-tight text-zinc-50 group-hover:text-cyan-100">{post[language].title}</h2>
@@ -73,10 +73,10 @@ export function PostBody({ slug }: { slug: string }) {
   return (
     <article className="font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
       <div className="mx-auto max-w-2xl">
-        <Link href="/blog" className="text-sm text-zinc-500 hover:text-zinc-200">
+        <Link href="/blog" className="text-sm text-zinc-400 hover:text-zinc-200">
           ← {t.blog.back}
         </Link>
-        <p className="font-geist-mono mt-8 text-xs text-zinc-500">
+        <p className="font-geist-mono mt-8 text-xs text-zinc-400">
           {formatDate(post.date, language)} · {post.readingMinutes} {t.blog.minRead}
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 sm:text-4xl">{content.title}</h1>

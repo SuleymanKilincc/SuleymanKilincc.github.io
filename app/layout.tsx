@@ -9,15 +9,19 @@ const description =
   'Software engineering student at Fırat University, on Erasmus+ at Politechnika Częstochowska from February 2027 and open to internships. Creator of PerfHub and Halcyon.'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://suleymankilinc.com'),
   title: 'Süleyman Kılınç · Software Engineering Student',
   description,
   openGraph: {
     title: 'Süleyman Kılınç · Software Engineering Student',
     description,
     type: 'website',
+    url: '/',
+    siteName: 'Süleyman Kılınç',
     locale: 'en_US',
     alternateLocale: 'tr_TR',
   },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = {

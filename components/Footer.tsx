@@ -8,7 +8,7 @@ export default function Footer() {
 
   return (
     <footer className="font-geist border-t border-white/[0.06] px-4 py-8 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-zinc-500 sm:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-zinc-400 sm:flex-row">
         <p suppressHydrationWarning>
           © {new Date().getFullYear()} {t.footer.rights} · {t.footer.built}
         </p>

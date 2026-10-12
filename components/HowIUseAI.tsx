@@ -27,13 +27,13 @@ export default function HowIUseAI() {
 
         <Reveal className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-2xl border border-white/[0.08] p-6">
-            <h3 className="font-geist-mono text-xs uppercase tracking-[0.15em] text-zinc-500">{a.toolsTitle}</h3>
+            <h3 className="font-geist-mono text-xs uppercase tracking-[0.15em] text-zinc-400">{a.toolsTitle}</h3>
             <ul className="mt-3 space-y-1.5 text-zinc-300">
               {a.tools.map(tool => (
                 <li key={tool}>{tool}</li>
               ))}
             </ul>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-500">
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">
               {a.evidence}{' '}
               <span className="whitespace-nowrap">
                 {a.historyLinks}:{' '}

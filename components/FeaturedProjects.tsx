@@ -46,7 +46,7 @@ function CaseStudy({
         <p className="font-geist-mono text-xs text-cyan-300/80">{tag}</p>
         <h3 className="mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
           {name}
-          {note && <span className="text-sm font-normal text-zinc-500">{note}</span>}
+          {note && <span className="text-sm font-normal text-zinc-400">{note}</span>}
         </h3>
 
         <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-white/[0.06] py-5">
@@ -54,7 +54,7 @@ function CaseStudy({
             <div key={metric.label}>
               <dt className="sr-only">{metric.label}</dt>
               <dd className="font-geist-mono text-base font-medium text-zinc-50 sm:text-xl">{metric.value}</dd>
-              <dd className="mt-1 text-xs leading-snug text-zinc-500">{metric.label}</dd>
+              <dd className="mt-1 text-xs leading-snug text-zinc-400">{metric.label}</dd>
             </div>
           ))}
         </dl>
@@ -100,7 +100,7 @@ function BrowserFrame({ children, url }: { children: ReactNode; url: string }) {
           <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
           <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
         </span>
-        <span className="font-geist-mono truncate text-[11px] text-zinc-500">{url}</span>
+        <span className="font-geist-mono truncate text-[11px] text-zinc-400">{url}</span>
       </div>
       {children}
     </div>
@@ -113,7 +113,7 @@ function HalcyonPipeline() {
 
   return (
     <figure className="rounded-xl border border-white/10 bg-zinc-900/60 p-5 sm:p-6">
-      <figcaption className="font-geist-mono text-[11px] text-zinc-500">{h.pipelineTitle}</figcaption>
+      <figcaption className="font-geist-mono text-[11px] text-zinc-400">{h.pipelineTitle}</figcaption>
       <ol className="mt-5">
         {h.pipeline.map((stage, index) => (
           <li key={stage.step} className="relative flex gap-4 pb-5 last:pb-0">
@@ -125,7 +125,7 @@ function HalcyonPipeline() {
             </span>
             <div>
               <p className="text-sm font-medium text-zinc-100">{stage.step}</p>
-              <p className="font-geist-mono mt-0.5 text-xs text-zinc-500">{stage.detail}</p>
+              <p className="font-geist-mono mt-0.5 text-xs text-zinc-400">{stage.detail}</p>
             </div>
           </li>
         ))}
