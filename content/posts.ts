@@ -24,6 +24,149 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'blind-test-rebuilding-a-program-i-never-saw',
+    date: '2026-10-13',
+    readingMinutes: 7,
+    en: {
+      title: 'Part 2: a blind test on a program I had never seen',
+      summary:
+        'Another AI wrote a program and its tests; my assistant got only the obfuscated jar. The rebuild matched on all 30 hidden tests, and found three bugs that the program\'s own tests had walked past.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'The [first experiment](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) had an obvious weakness: the programs were mine, they were small, and the assistant had seen their file names. A fair test needs a program nobody on the reverse-engineering side has seen, and tests that side never sees either. So I set one up.',
+        },
+        { type: 'h2', text: 'The setup' },
+        {
+          type: 'ul',
+          items: [
+            'I asked another AI assistant, not Claude, for a deterministic Java console program and 30 test inputs. It wrote a store management system: categories, products, customer tiers, coupons and orders, in 13 classes and 1,772 lines.',
+            'I kept the source on my machine and ran a script that compiled it without debug information, renamed every class, field and method with ProGuard (the entry class too), and left only the obfuscated jar where Claude could see it. The source, the original jar and the name map went into a private folder.',
+            'Claude decompiled the jar, rebuilt readable Java from it, and tested the rebuild against the jar with inputs it generated itself.',
+            'Then I ran my 30 hidden tests on both versions. Claude saw only the final count.',
+          ],
+        },
+        { type: 'h2', text: 'Results' },
+        {
+          type: 'ul',
+          items: [
+            'All 30 hidden tests produced byte-identical output from the original and the rebuild.',
+            'So did 200 randomly generated command scripts (39,820 commands) and 150 targeted scenarios.',
+            'From opening the jar to a working rebuild took about 7 minutes of the assistant\'s time, by the system clock.',
+            'Every one of the 204 text strings in the rebuild matches the original exactly. That was checked by a script this time, because in the first experiment the assistant had silently "fixed" a typo while retyping.',
+          ],
+        },
+        { type: 'h2', text: '"200 out of 200" almost hid a gap' },
+        {
+          type: 'p',
+          text: 'The random scripts all passed, and a quick count of what they had actually exercised showed that the loyalty bonus had never been triggered once. It needs one customer to complete five orders before a sixth, and random scripts spread orders across too many customers. So the 200 identical runs said nothing about that part of the program. Targeted scenarios then hit the loyalty bonus 35 times, a rejected coupon 80 times and the quantity discount 131 times, all identical. A passing comparison only vouches for the code it reached.',
+        },
+        { type: 'h2', text: 'Names: easier than it looks' },
+        {
+          type: 'p',
+          text: '10 of the 13 classes got exactly their original names. That sounds impressive until you notice that six of those names were sitting in the program\'s own text: its toString methods print things like Category{id=...}. The other three differ only in wording, such as DiscountEngine versus PricingEngine. Across 181 fields and methods, 34% came back with the exact original name and half once getter prefixes and capitalisation are ignored. Only 12 of those 181 names appear anywhere in the program\'s strings, so most of the meaning was recovered from what the code does.',
+        },
+        { type: 'h2', text: 'Three bugs, and why its tests missed them' },
+        {
+          type: 'ul',
+          items: [
+            'A category can be given an extra bulk discount. The command answers "OK" and the setting shows up in the category list, but it is never applied: a 2,000 TL order still costs 2,000 TL. The class\'s own documentation promises "an extra 5% on orders of 500+ TL".',
+            'When a single-use coupon has already been used, the error says the order does not meet the minimum amount, even when the order is 300 TL and the minimum is 50.',
+            'Viewing an order that has not been finalized yet shows a total of 0.00, although a comment in the code says that summary only makes sense for finished orders.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'The tests that came with the program wrote their expected results as comments, like "expected: 950.00", but never checked them. I checked them: all 18 expected amounts appear in the output. The only test that sets a bulk discount writes no expectation for it. The bug lives exactly in the one place the tests never looked at. An AI wrote the program and an AI wrote its tests, and both looked complete. It took a check from outside, reading the compiled program with no access to its source, to show what neither had covered.',
+        },
+        { type: 'h2', text: 'What this doesn\'t show' },
+        {
+          type: 'ul',
+          items: [
+            'The program describes itself. Its messages and toString formats name most of its concepts, which made recovering meaning much easier. Commercial software often encrypts or strips those strings.',
+            'I tried adding string encryption with Skidfuscator, but on a program whose behaviour I already knew, its output crashed after the first line. Testing the tool first saved the blind test from a broken jar.',
+            'The decompiler wasn\'t perfect: it printed both enum constructors as possibly corrupted, and they had to be rewritten from the logic.',
+            'It is one program of under 2,000 lines, rebuilt by one assistant.',
+          ],
+        },
+        { type: 'h2', text: 'Check it yourself' },
+        {
+          type: 'p',
+          text: 'The obfuscated jar, the name map, the decompiled code, the original (its comments translated to English, with a check that the compiled classes are byte-identical), the rebuild, the 30 tests and every script are in the [blog-experiments repository](https://github.com/SuleymanKilincc/blog-experiments/tree/main/reverse-engineering/part2-blind-test). The full name-by-name comparison is in [names.md](https://github.com/SuleymanKilincc/blog-experiments/blob/main/reverse-engineering/part2-blind-test/names.md).',
+        },
+      ],
+    },
+    tr: {
+      title: 'Bölüm 2: hiç görmediğim bir program üzerinde kör test',
+      summary:
+        'Başka bir yapay zeka bir program ve testlerini yazdı; asistanım sadece karıştırılmış jar dosyasını aldı. Yeniden kurulan program 30 gizli testin hepsinde aynı çıktıyı verdi ve programın kendi testlerinin kaçırdığı üç hatayı buldu.',
+      blocks: [
+        {
+          type: 'p',
+          text: '[İlk deneyin](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) bariz bir zayıflığı vardı: programlar benimdi, küçüktü ve asistan dosya adlarını görmüştü. Adil bir test için tersine mühendislik tarafında kimsenin görmediği bir program ve o tarafın hiç görmeyeceği testler gerekiyor. Ben de bunu kurdum.',
+        },
+        { type: 'h2', text: 'Düzenek' },
+        {
+          type: 'ul',
+          items: [
+            'Claude olmayan başka bir yapay zeka asistanından deterministik bir Java konsol programı ve 30 test girdisi istedim. Bir mağaza yönetim sistemi yazdı: kategoriler, ürünler, müşteri katmanları, kuponlar ve siparişler; 13 sınıf ve 1.772 satır.',
+            'Kaynak kodu kendi bilgisayarımda tuttum ve onu debug bilgisi olmadan derleyen, ProGuard ile tüm sınıf, alan ve metot isimlerini (giriş sınıfı dahil) değiştiren ve Claude\'un görebileceği yere sadece karıştırılmış jar dosyasını bırakan bir script çalıştırdım. Kaynak kod, orijinal jar ve isim eşleşmeleri gizli bir klasörde kaldı.',
+            'Claude jar dosyasını decompile etti, ondan okunabilir Java kodunu yeniden kurdu ve yeniden kurulan programı kendi ürettiği girdilerle jar dosyasına karşı test etti.',
+            'Sonra 30 gizli testimi iki sürümde de çalıştırdım. Claude sadece son sayıyı gördü.',
+          ],
+        },
+        { type: 'h2', text: 'Sonuçlar' },
+        {
+          type: 'ul',
+          items: [
+            '30 gizli testin hepsi orijinal ve yeniden kurulan sürümde bayt bayt aynı çıktıyı verdi.',
+            'Rastgele üretilen 200 komut senaryosu (39.820 komut) ve 150 hedefli senaryo da aynı.',
+            'Jar dosyasını açmaktan çalışan bir yeniden kuruluma kadar, sistem saatine göre asistanın yaklaşık 7 dakikası.',
+            'Yeniden kurulan koddaki 204 metnin her biri orijinalle birebir aynı. Bunu bu sefer bir script kontrol etti, çünkü ilk deneyde asistan bir satırı yeniden yazarken bir yazım hatasını sessizce "düzeltmişti".',
+          ],
+        },
+        { type: 'h2', text: '"200\'de 200" neredeyse bir boşluğu saklıyordu' },
+        {
+          type: 'p',
+          text: 'Rastgele senaryoların hepsi geçti; ama gerçekte neyi çalıştırdıklarını sayınca sadakat bonusunun bir kez bile tetiklenmediği ortaya çıktı. Bonus için tek bir müşterinin altıncı siparişten önce beş siparişi tamamlaması gerekiyor; rastgele senaryolar siparişleri çok fazla müşteriye dağıtıyordu. Yani 200 aynı sonuç programın o kısmı hakkında hiçbir şey söylemiyordu. Ardından hedefli senaryolar sadakat bonusunu 35 kez, reddedilen kuponu 80 kez, toplu alım indirimini 131 kez çalıştırdı; hepsi aynı. Başarılı bir karşılaştırma sadece ulaştığı kod için kefil olur.',
+        },
+        { type: 'h2', text: 'İsimler: göründüğünden kolay' },
+        {
+          type: 'p',
+          text: '13 sınıfın 10\'u birebir orijinal ismini aldı. Bu, isimlerin altısının programın kendi metninde durduğunu fark edene kadar etkileyici görünüyor: toString metotları Category{id=...} gibi şeyler basıyor. Kalan üçü sadece kelime seçimiyle farklı, örneğin DiscountEngine yerine PricingEngine. 181 alan ve metodun %34\'ü birebir orijinal ismiyle, getter önekleri ve büyük/küçük harf yok sayılınca yarısı aynı geldi. Bu 181 ismin sadece 12\'si programın metinlerinde geçiyor; yani anlamın çoğu kodun yaptığı işten çıkarıldı.',
+        },
+        { type: 'h2', text: 'Üç hata ve testlerin bunları neden kaçırdığı' },
+        {
+          type: 'ul',
+          items: [
+            'Bir kategoriye ek toplu indirim tanımlanabiliyor. Komut "OK" diyor ve ayar kategori listesinde görünüyor, ama hiç uygulanmıyor: 2.000 TL\'lik sipariş yine 2.000 TL. Sınıfın kendi açıklaması "500+ TL siparişte ek %5" vaat ediyor.',
+            'Tek kullanımlık bir kupon zaten kullanılmışsa, sipariş 300 TL ve minimum 50 TL olsa bile hata mesajı siparişin minimum tutarı karşılamadığını söylüyor.',
+            'Henüz tamamlanmamış bir siparişin detayı toplamı 0,00 gösteriyor; oysa koddaki bir yorum o özetin sadece tamamlanmış siparişlerde anlamlı olduğunu söylüyor.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Programla gelen testler beklenen sonuçları "beklenen: 950.00" gibi yorumlar olarak yazmış ama hiç kontrol etmiyor. Ben kontrol ettim: beklenen 18 tutarın 18\'i de çıktıda var. Toplu indirim tanımlayan tek test ise bunun için hiçbir beklenti yazmamış. Hata, testlerin hiç bakmadığı tek yerde yaşıyor. Programı da testlerini de bir yapay zeka yazdı ve ikisi de eksiksiz göründü. Hiçbirinin kapsamadığı şeyi göstermek için dışarıdan bir kontrol gerekti: derlenmiş programı, kaynağına erişmeden okumak.',
+        },
+        { type: 'h2', text: 'Bunun göstermedikleri' },
+        {
+          type: 'ul',
+          items: [
+            'Program kendini anlatıyor. Mesajları ve toString biçimleri kavramlarının çoğunun adını veriyor; bu da anlamı geri çıkarmayı çok kolaylaştırdı. Ticari yazılımlar bu metinleri genellikle şifreler ya da siler.',
+            'Skidfuscator ile metin şifreleme eklemeyi denedim; ama davranışını zaten bildiğim bir programda çıktısı ilk satırdan sonra çöktü. Aracı önce test etmek, kör testi bozuk bir jar dosyasıyla harcamaktan kurtardı.',
+            'Decompiler kusursuz değildi: iki enum yapıcısını bozulmuş olabilir diye bastı ve bunların mantıktan yeniden yazılması gerekti.',
+            '2.000 satırın altında tek bir program ve onu yeniden kuran tek bir asistan.',
+          ],
+        },
+        { type: 'h2', text: 'Kendiniz kontrol edin' },
+        {
+          type: 'p',
+          text: 'Karıştırılmış jar dosyası, isim eşleşmeleri, decompile edilmiş kod, orijinal kod (yorumları İngilizceye çevrildi; derlenmiş sınıfların bayt bayt aynı olduğu da kontrol edildi), yeniden kurulan kod, 30 test ve bütün scriptler [blog-experiments reposunda](https://github.com/SuleymanKilincc/blog-experiments/tree/main/reverse-engineering/part2-blind-test). İsim isim karşılaştırmanın tamamı [names.md](https://github.com/SuleymanKilincc/blog-experiments/blob/main/reverse-engineering/part2-blind-test/names.md) dosyasında.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'ai-made-reverse-engineering-cheap',
     date: '2026-10-13',
     readingMinutes: 8,
@@ -106,7 +249,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'All of these are fixed now (commit 1db52dd in the Donanim-ve-Oyun-Benchmark-Hesaplamasi repository on my GitHub). Every listed CPU, GPU and game is accepted however it is typed, and on 150 inputs the old version already handled, only the lines I meant to change are different.',
+          text: 'All of these are fixed now ([commit 1db52dd](https://github.com/SuleymanKilincc/Donanim-ve-Oyun-Benchmark-Hesaplamasi/commit/1db52dd)). Every listed CPU, GPU and game is accepted however it is typed, and on 150 inputs the old version already handled, only the lines I meant to change are different.',
         },
         { type: 'h2', text: 'Where I land' },
         {
@@ -120,6 +263,10 @@ export const posts: Post[] = [
         {
           type: 'p',
           text: 'Next I want to repeat the experiment with the strings encrypted, the way much commercial software ships, and see how much of the meaning survives.',
+        },
+        {
+          type: 'p',
+          text: 'Everything behind these numbers, including the rebuilt code, the comparison scripts and the checksum-pinned tools, is in the [blog-experiments repository](https://github.com/SuleymanKilincc/blog-experiments/tree/main/reverse-engineering), so you can rerun it yourself. Part 2 is a blind test on a program I had never seen: [Part 2: a blind test](https://suleymankilinc.com/blog/blind-test-rebuilding-a-program-i-never-saw).',
         },
       ],
     },
@@ -202,7 +349,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'Bunların hepsi artık düzeltildi (GitHub\'ımdaki Donanim-ve-Oyun-Benchmark-Hesaplamasi reposunda 1db52dd commit\'i). Listelenen her işlemci, ekran kartı ve oyun nasıl yazılırsa yazılsın kabul ediliyor; eski sürümün zaten işleyebildiği 150 girdide de sadece değiştirmek istediğim satırlar farklı.',
+          text: 'Bunların hepsi artık düzeltildi ([1db52dd commit\'i](https://github.com/SuleymanKilincc/Donanim-ve-Oyun-Benchmark-Hesaplamasi/commit/1db52dd)). Listelenen her işlemci, ekran kartı ve oyun nasıl yazılırsa yazılsın kabul ediliyor; eski sürümün zaten işleyebildiği 150 girdide de sadece değiştirmek istediğim satırlar farklı.',
         },
         { type: 'h2', text: 'Vardığım yer' },
         {
@@ -216,6 +363,10 @@ export const posts: Post[] = [
         {
           type: 'p',
           text: 'Sırada deneyi metinler şifrelenmiş hâlde, yani çoğu ticari yazılımın yayımlandığı gibi tekrarlamak ve anlamın ne kadarının ayakta kaldığını görmek var.',
+        },
+        {
+          type: 'p',
+          text: 'Bu rakamların arkasındaki her şey, yani yeniden kurulan kod, karşılaştırma scriptleri ve özetleriyle sabitlenmiş araçlar, [blog-experiments reposunda](https://github.com/SuleymanKilincc/blog-experiments/tree/main/reverse-engineering); kendiniz yeniden çalıştırabilirsiniz. Bölüm 2, hiç görmediğim bir program üzerinde yapılan kör test: [Bölüm 2: kör test](https://suleymankilinc.com/blog/blind-test-rebuilding-a-program-i-never-saw).',
         },
       ],
     },

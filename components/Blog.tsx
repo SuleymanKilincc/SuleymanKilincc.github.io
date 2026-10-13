@@ -46,12 +46,42 @@ export function BlogIndex() {
   )
 }
 
+// Post text may contain links written as [label](https://...); everything else stays plain text.
+const LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+
+function Inline({ text }: { text: string }) {
+  const parts: React.ReactNode[] = []
+  let last = 0
+  for (const match of Array.from(text.matchAll(LINK))) {
+    const start = match.index ?? 0
+    if (start > last) parts.push(text.slice(last, start))
+    parts.push(
+      <a
+        key={start}
+        href={match[2]}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-cyan-200 underline decoration-cyan-200/30 underline-offset-4 hover:decoration-cyan-200"
+      >
+        {match[1]}
+      </a>,
+    )
+    last = start + match[0].length
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return <>{parts}</>
+}
+
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
     case 'h2':
       return <h2 className="mt-12 text-xl font-semibold tracking-tight text-zinc-50 sm:text-2xl">{block.text}</h2>
     case 'p':
-      return <p className="mt-5 leading-[1.8] text-zinc-300">{block.text}</p>
+      return (
+        <p className="mt-5 leading-[1.8] text-zinc-300">
+          <Inline text={block.text} />
+        </p>
+      )
     case 'quote':
       return (
         <blockquote className="mt-6 border-l-2 border-cyan-300/60 pl-5 text-lg leading-relaxed text-zinc-200">{block.text}</blockquote>
@@ -60,7 +90,9 @@ function BlockView({ block }: { block: Block }) {
       return (
         <ul className="mt-5 list-disc space-y-2 pl-5 leading-relaxed text-zinc-300 marker:text-zinc-600">
           {block.items.map(item => (
-            <li key={item}>{item}</li>
+            <li key={item}>
+              <Inline text={item} />
+            </li>
           ))}
         </ul>
       )
