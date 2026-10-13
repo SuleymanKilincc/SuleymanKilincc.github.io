@@ -8,10 +8,10 @@ const geistMono = Geist_Mono({ subsets: ['latin', 'latin-ext'], variable: '--fon
 
 // Cloudflare Web Analytics: page views per URL, no cookies, so no consent banner.
 // The site token is public by design (it ships in every page). It is only included in
-// Netlify's production builds (CONTEXT=production), so local runs and deploy previews
-// don't count as visits.
+// Netlify's production builds, so local runs and deploy previews don't count as visits.
+// BUILD_CONTEXT comes from next.config.js, which fixes it at build time.
 const ANALYTICS_TOKEN =
-  process.env.CONTEXT === 'production'
+  process.env.BUILD_CONTEXT === 'production'
     ? process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN ?? '1dbb7ccc850743ac9c1b5c7a395191aa'
     : undefined
 
