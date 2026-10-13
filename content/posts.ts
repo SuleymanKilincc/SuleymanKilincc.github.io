@@ -24,6 +24,203 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'ai-made-reverse-engineering-cheap',
+    date: '2026-10-13',
+    readingMinutes: 8,
+    en: {
+      title: 'AI made reverse engineering cheap. Checking it didn\'t get cheaper.',
+      summary:
+        'Game mashups, PS5 games relinked for PC, vulnerabilities found in closed binaries: reverse engineering has sped up. I ran a small experiment on two of my own Java programs to see what that speed is made of, and what it still costs.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Things we used to only imagine are being built now, and in days rather than years: one game\'s mechanics inside another, console games running natively on a PC, security holes found in software whose source nobody outside the company has seen. A lot of that speed comes from AI. It also has a price, and the growing dependence on AI is making parts of the industry question how much of this work anyone actually understands. Games and hardware are where my interests lie, so I wanted to look at it closely, and then try it on my own code.',
+        },
+        { type: 'h2', text: 'What\'s happening in games' },
+        {
+          type: 'ul',
+          items: [
+            'ArkWeb puts Spider-Man Remastered\'s web-swinging into Batman: Arkham Knight\'s Gotham. Viral posts said AI had "fused two games". What it actually does is run both games side by side and pass data between them through shared memory, with Arkham Knight as the visible host. Four of the project\'s six commits are co-authored by Claude, and its setup guide tells you to let an AI agent install it.',
+            'Many of the other viral mashups, such as a block of Minecraft TNT sitting in Red Dead Redemption 2\'s Valentine, use the same trick: two games running at once, with AI writing the glue between them.',
+            'AnyPS5 relinks PS5 executables into native Windows and Linux programs, without emulating the console. In October 2026 it reported translating every GPU shader instruction on its tracking list, and about 88% of the system library functions it has declared so far. News coverage lists only one game, a simple 2D platformer, as verified to run. You supply a game dumped from your own console; the project distributes none. Some of its commits are co-authored by Claude models too.',
+            'Projects that turn old console games into native PC ports have accelerated with AI, and the community has split over it. A Smash Bros. PC port reportedly written entirely by AI in about 25 days turned out to have physics that were off in places, and some projects now state outright that they accept no AI-generated code.',
+          ],
+        },
+        { type: 'h2', text: 'What\'s happening in software and security' },
+        {
+          type: 'ul',
+          items: [
+            'Wiz used an AI-assisted reverse-engineering setup built on IDA to find a critical remote code execution bug in GitHub Enterprise Server\'s closed-source binaries. GitHub validated and patched it within about two hours.',
+            'Google\'s Big Sleep agent has reported its first 20 vulnerabilities, in widely used open-source software such as FFmpeg and ImageMagick.',
+            'The same speed is available to attackers. If reading a binary takes minutes instead of weeks, hiding things inside it buys much less time than it used to.',
+          ],
+        },
+        { type: 'h2', text: 'What actually got cheaper' },
+        {
+          type: 'p',
+          text: 'Reverse engineering always had two halves. One is tedious: reading assembly or decompiled code, guessing what a variable means, giving functions names, writing the glue that connects two systems. The other is checking: is this reconstruction actually equivalent to the original? AI collapsed the cost of the first half. It did very little for the second.',
+        },
+        {
+          type: 'p',
+          text: 'That explains the split in the port community. Projects that rebuild a game\'s source byte by byte have a built-in check: the compiler either reproduces the original binary exactly or it doesn\'t, so a wrong answer is rejected without anyone needing to trust it. Ports and mods built on top have no such check, and that is exactly where the quality arguments start.',
+        },
+        { type: 'h2', text: 'My experiment' },
+        {
+          type: 'p',
+          text: 'I took two of my own early Java programs: a console Monopoly I wrote in my first year (291 lines) and a hardware scorer that rates a CPU and GPU pair and estimates FPS, which came before PerfHub (504 lines). Because the code is mine, there is no legal question. I compiled both without debug information, ran them through ProGuard so every class, field and method name became a, b, c, and decompiled the result with CFR. That is roughly what a released Java program looks like to someone who wants to understand it.',
+        },
+        {
+          type: 'p',
+          text: 'Then I had Claude, the assistant I build with, rewrite readable source from the decompiled code alone. The rule was that the original source stayed closed until the end. It had seen the file names when the repositories were cloned, so class names were not scored. Finally, both versions ran on the same inputs and their output was compared byte for byte. Monopoly rolls dice, so a small harness gave both versions the same random seed.',
+        },
+        { type: 'h2', text: 'Results' },
+        {
+          type: 'ul',
+          items: [
+            'Behaviour: 300 of 300 input cases produced identical output for the hardware scorer, and 60 of 60 seeded Monopoly games were identical, move for move. A control run with different inputs showed the comparison could tell them apart.',
+            'Names: of 64 fields and methods, only 3 came back with exactly the original identifier, but nearly all came back with the same meaning: watDegeri became powerWatts, isParcacigisayisi became threadCount, kiraBedeli became rent.',
+            'Time: a few minutes of the assistant\'s working time per program, by the system clock. For a person reading obfuscated code by hand, this would be an afternoon at least.',
+          ],
+        },
+        { type: 'h2', text: 'What those numbers hide' },
+        {
+          type: 'ul',
+          items: [
+            'The meaning came from my own strings. Every field was printed next to a Turkish label, like "Bellek türü " followed by the value, so the program described itself. Commercial software often encrypts or strips those strings, and that would make this much harder.',
+            'The decompiler\'s output for Monopoly did not even compile. CFR had mixed up variable types, so turning it into working code needed reasoning, not just renaming.',
+            'The first comparison failed on every single case, and the reason is the most useful finding of the whole experiment. While retyping one line, the assistant had silently corrected a typo of mine, "sırasısyla" to "sırasıyla". A helpful change, and a wrong one, because the goal was the same program. Only the byte-for-byte comparison caught it. Without that test, the "fix" would have shipped.',
+          ],
+        },
+        { type: 'h2', text: 'It found bugs I hadn\'t noticed' },
+        {
+          type: 'p',
+          text: 'Reading my own program from the outside showed problems I had missed, and running the original binary confirmed each one:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'None of the 22 Intel CPUs in the hardware scorer can be selected. The program converts the input to upper case, so "i7" becomes "I7", but the keys were stored with a lower-case "i". All 14 Ryzen models work, which is why I never saw it.',
+            'Typing "RED DEAD REDEMPTION 2" with an ordinary I is rejected, because the key was saved with the Turkish İ.',
+            'The RX 9070 XT is displayed as an RX 9700 XT, and Cities: Skylines II recommends -32 GB of RAM. I had meant "32-64", and Java read it as a subtraction.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'All of these are fixed now (commit 1db52dd in the Donanim-ve-Oyun-Benchmark-Hesaplamasi repository on my GitHub). Every listed CPU, GPU and game is accepted however it is typed, and on 150 inputs the old version already handled, only the lines I meant to change are different.',
+        },
+        { type: 'h2', text: 'Where I land' },
+        {
+          type: 'p',
+          text: 'The costs are real. There is a line between interoperability, preservation and security research on one side and piracy on the other, and faster tools make it easier to cross. I won\'t write about cracking. The other cost is quieter: when AI writes the glue and nobody checks it, you get a port with the wrong physics, or a "fix" that changes what a program does.',
+        },
+        {
+          type: 'quote',
+          text: 'Understanding a binary is no longer the expensive part. Proving that your understanding is right still is.',
+        },
+        {
+          type: 'p',
+          text: 'Next I want to repeat the experiment with the strings encrypted, the way much commercial software ships, and see how much of the meaning survives.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Yapay zeka tersine mühendisliği ucuzlattı. Doğrulamayı değil.',
+      summary:
+        'Oyun karışımları, PC için yeniden bağlanan PS5 oyunları, kaynağı kapalı programlarda bulunan güvenlik açıkları: tersine mühendislik hızlandı. Bu hızın neyden oluştuğunu ve hâlâ neye mal olduğunu görmek için kendi iki Java programımda küçük bir deney yaptım.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Eskiden sadece hayal ettiğimiz şeyler artık yapılıyor, hem de yıllar değil günler içinde: bir oyunun mekaniği başka bir oyunun içinde, konsol oyunları PC\'de yerel olarak çalışıyor, kaynak kodunu şirket dışından kimsenin görmediği yazılımlarda güvenlik açıkları bulunuyor. Bu hızın büyük kısmı yapay zekadan geliyor. Ama bir bedeli de var ve yapay zekaya artan bağımlılık, sektörün bir kısmına bu işin ne kadarını gerçekten anladığımızı sorgulatıyor. İlgi alanlarım oyunlar ve donanım; bu yüzden konuya yakından bakmak, sonra da kendi kodumda denemek istedim.',
+        },
+        { type: 'h2', text: 'Oyunlarda neler oluyor' },
+        {
+          type: 'ul',
+          items: [
+            'ArkWeb, Spider-Man Remastered\'ın ağ atarak sallanma mekaniğini Batman: Arkham Knight\'ın Gotham\'ına taşıyor. Viral paylaşımlar yapay zekanın "iki oyunu birleştirdiğini" söyledi. Aslında yaptığı şey, iki oyunu yan yana çalıştırmak ve aralarındaki veriyi paylaşılan bellek üzerinden taşımak; görünen oyun Arkham Knight. Projenin altı commit\'inin dördü Claude ile ortak yazılmış ve kurulum rehberi, kurulumu bir yapay zeka ajanına yaptırmanızı söylüyor.',
+            'Red Dead Redemption 2\'nin Valentine kasabasında duran bir Minecraft TNT\'si gibi diğer viral karışımların çoğu da aynı yöntemi kullanıyor: iki oyun aynı anda çalışıyor, aradaki yapıştırıcı kodu yapay zeka yazıyor.',
+            'AnyPS5, PS5 programlarını konsolu emüle etmeden yerel Windows ve Linux programlarına dönüştürüyor. Ekim 2026\'da takip listesindeki tüm GPU shader komutlarını çevirdiğini ve şimdiye kadar tanımladığı sistem kütüphanesi fonksiyonlarının yaklaşık %88\'ini karşıladığını duyurdu. Haberlere göre çalıştığı doğrulanan tek oyun basit, 2D bir platform oyunu. Oyunu kendi konsolunuzdan siz çıkarıyorsunuz; proje hiçbir oyun dağıtmıyor. Bazı commit\'lerinde Claude modelleri ortak yazar olarak görünüyor.',
+            'Eski konsol oyunlarını yerel PC port\'larına çeviren projeler yapay zekayla hızlandı ve topluluk bu konuda bölündü. Bildirildiğine göre yaklaşık 25 günde tamamen yapay zekayla yazılan bir Smash Bros. PC port\'unun fiziğinin yer yer hatalı olduğu ortaya çıktı; bazı projeler artık yapay zeka kodu kabul etmediklerini açıkça yazıyor.',
+          ],
+        },
+        { type: 'h2', text: 'Yazılımda ve güvenlikte neler oluyor' },
+        {
+          type: 'ul',
+          items: [
+            'Wiz, IDA üzerine kurulu, yapay zeka destekli bir tersine mühendislik düzeniyle GitHub Enterprise Server\'ın kaynağı kapalı programlarında kritik bir uzaktan kod çalıştırma açığı buldu. GitHub açığı yaklaşık iki saat içinde doğrulayıp kapattı.',
+            'Google\'ın Big Sleep ajanı ilk 20 güvenlik açığını raporladı; bunlar FFmpeg ve ImageMagick gibi yaygın açık kaynaklı yazılımlarda.',
+            'Aynı hız saldırganlar için de geçerli. Bir programı okumak haftalar yerine dakikalar sürüyorsa, içine bir şey saklamak eskisi kadar zaman kazandırmıyor.',
+          ],
+        },
+        { type: 'h2', text: 'Gerçekte ne ucuzladı' },
+        {
+          type: 'p',
+          text: 'Tersine mühendisliğin her zaman iki yarısı vardı. Biri sıkıcı kısım: assembly ya da decompile edilmiş kodu okumak, bir değişkenin ne anlama geldiğini tahmin etmek, fonksiyonlara isim vermek, iki sistemi birbirine bağlayan yapıştırıcı kodu yazmak. Diğeri doğrulama: bu yeniden kurulum gerçekten orijinaliyle aynı mı? Yapay zeka ilk yarının maliyetini çökertti. İkinci yarıya ise çok az şey yaptı.',
+        },
+        {
+          type: 'p',
+          text: 'Port topluluğundaki bölünmeyi de bu açıklıyor. Bir oyunun kaynağını bayt bayt yeniden kuran projelerde yerleşik bir kontrol var: derleyici ya orijinal dosyayı birebir üretir ya da üretemez; yanlış cevap, kimsenin ona güvenmesine gerek kalmadan elenir. Bunun üstüne kurulan port\'larda ve modlarda böyle bir kontrol yok ve kalite tartışmaları tam da orada başlıyor.',
+        },
+        { type: 'h2', text: 'Deneyim' },
+        {
+          type: 'p',
+          text: 'Kendi erken dönem Java programlarımdan ikisini aldım: 1. sınıfta yazdığım konsol Monopoly\'si (291 satır) ve bir işlemci-ekran kartı eşleşmesini puanlayıp FPS tahmin eden, PerfHub\'dan önce yazdığım donanım programı (504 satır). Kod benim olduğu için hukuki bir soru yok. İkisini de debug bilgisi olmadan derledim, ProGuard\'dan geçirip tüm sınıf, alan ve metot isimlerini a, b, c\'ye çevirdim ve sonucu CFR ile decompile ettim. Yayımlanmış bir Java programı, onu anlamak isteyen birine kabaca böyle görünür.',
+        },
+        {
+          type: 'p',
+          text: 'Sonra birlikte çalıştığım asistan Claude\'a sadece decompile edilmiş koddan okunabilir kaynak kodu yeniden yazdırdım. Kural şuydu: orijinal kaynak sona kadar kapalı kalacak. Repolar klonlanırken dosya adlarını gördüğü için sınıf isimleri puanlanmadı. En sonunda iki sürüm aynı girdilerle çalıştırıldı ve çıktıları bayt bayt karşılaştırıldı. Monopoly zar attığı için küçük bir test düzeneği iki sürüme de aynı rastgelelik tohumunu (seed) verdi.',
+        },
+        { type: 'h2', text: 'Sonuçlar' },
+        {
+          type: 'ul',
+          items: [
+            'Davranış: donanım programında 300 girdi durumunun 300\'ü birebir aynı çıktıyı verdi; Monopoly\'de aynı tohumla oynanan 60 oyunun 60\'ı hamle hamle aynıydı. Farklı girdilerle yapılan kontrol çalıştırması, karşılaştırmanın farkı yakalayabildiğini gösterdi.',
+            'İsimler: 64 alan ve metodun sadece 3\'ü birebir orijinal isimle geri geldi, ama neredeyse hepsi aynı anlamla geldi: watDegeri powerWatts oldu, isParcacigisayisi threadCount oldu, kiraBedeli rent oldu.',
+            'Süre: sistem saatine göre program başına asistanın birkaç dakikalık çalışması. Karıştırılmış kodu elle okuyan biri için bu en az bir öğleden sonra sürerdi.',
+          ],
+        },
+        { type: 'h2', text: 'Bu rakamların gizledikleri' },
+        {
+          type: 'ul',
+          items: [
+            'Anlam benim kendi metinlerimden geldi. Her alan, ekrana Türkçe bir etiketle birlikte basılıyordu, örneğin "Bellek türü " ve ardından değer; yani program kendini anlatıyordu. Ticari yazılımlar bu metinleri genellikle şifreler ya da siler ve bu, işi çok daha zorlaştırır.',
+            'Decompiler\'ın Monopoly için ürettiği kod derlenmiyordu bile. CFR değişken tiplerini karıştırmıştı; çalışan koda çevirmek sadece yeniden adlandırma değil, akıl yürütme gerektirdi.',
+            'İlk karşılaştırma bütün durumlarda başarısız oldu ve sebebi deneyin en faydalı bulgusu. Asistan bir satırı yeniden yazarken benim bir yazım hatamı, "sırasısyla"yı "sırasıyla" olarak sessizce düzeltmişti. Yardımsever bir değişiklik ama yanlış, çünkü amaç aynı programdı. Bunu sadece bayt bayt karşılaştırma yakaladı. O test olmasa "düzeltme" öylece yayına çıkardı.',
+          ],
+        },
+        { type: 'h2', text: 'Fark etmediğim hataları buldu' },
+        {
+          type: 'p',
+          text: 'Kendi programımı dışarıdan okumak, kaçırdığım sorunları gösterdi; orijinal programı çalıştırmak da her birini doğruladı:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Donanım programındaki 22 Intel işlemcinin hiçbiri seçilemiyor. Program girişi büyük harfe çeviriyor, "i7" "I7" oluyor, ama anahtarlar küçük "i" ile kaydedilmiş. 14 Ryzen modelinin hepsi çalışıyor; bu yüzden hiç fark etmemişim.',
+            '"RED DEAD REDEMPTION 2" normal I ile yazılınca reddediliyor, çünkü anahtar Türkçe İ ile kaydedilmiş.',
+            'RX 9070 XT ekranda RX 9700 XT olarak görünüyor ve Cities: Skylines II için önerilen RAM -32 GB. Aslında "32-64" yazmak istemiştim; Java bunu çıkarma işlemi olarak okudu.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bunların hepsi artık düzeltildi (GitHub\'ımdaki Donanim-ve-Oyun-Benchmark-Hesaplamasi reposunda 1db52dd commit\'i). Listelenen her işlemci, ekran kartı ve oyun nasıl yazılırsa yazılsın kabul ediliyor; eski sürümün zaten işleyebildiği 150 girdide de sadece değiştirmek istediğim satırlar farklı.',
+        },
+        { type: 'h2', text: 'Vardığım yer' },
+        {
+          type: 'p',
+          text: 'Bedeller gerçek. Bir yanda birlikte çalışabilirlik, arşivleme ve güvenlik araştırması, diğer yanda korsanlık var ve aradaki çizgiyi daha hızlı araçlarla aşmak kolaylaşıyor. Crack yapmak hakkında yazmayacağım. Diğer bedel daha sessiz: yapıştırıcı kodu yapay zeka yazıp kimse kontrol etmediğinde ortaya fiziği yanlış bir port ya da programın davranışını değiştiren bir "düzeltme" çıkıyor.',
+        },
+        {
+          type: 'quote',
+          text: 'Bir programı anlamak artık pahalı kısım değil. Anladığının doğru olduğunu kanıtlamak hâlâ öyle.',
+        },
+        {
+          type: 'p',
+          text: 'Sırada deneyi metinler şifrelenmiş hâlde, yani çoğu ticari yazılımın yayımlandığı gibi tekrarlamak ve anlamın ne kadarının ayakta kaldığını görmek var.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'teaching-my-ai-assistant-from-its-own-mistakes',
     date: '2026-10-12',
     readingMinutes: 5,
