@@ -1,9 +1,14 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-geist-mono' })
+
+// Cloudflare Web Analytics: page views per URL, no cookies, so no consent banner.
+// Off until NEXT_PUBLIC_CF_ANALYTICS_TOKEN is set in Netlify's environment variables.
+const ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN
 
 const description =
   'Software engineering student at Fırat University, on Erasmus+ at Politechnika Częstochowska from February 2027 and open to internships. Creator of PerfHub and Halcyon.'
@@ -22,6 +27,9 @@ export const metadata: Metadata = {
     alternateLocale: 'tr_TR',
   },
   twitter: { card: 'summary_large_image' },
+  alternates: {
+    types: { 'application/rss+xml': [{ url: '/blog/rss.xml', title: 'Süleyman Kılınç · Blog' }] },
+  },
 }
 
 export const viewport: Viewport = {
@@ -35,7 +43,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {ANALYTICS_TOKEN && (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: ANALYTICS_TOKEN })}
+            strategy="afterInteractive"
+          />
+        )}
+      </body>
     </html>
   )
 }

@@ -25,13 +25,12 @@ npm run typecheck
 ├── app/
 │   ├── layout.tsx            fonts, metadata
 │   ├── page.tsx              section order; fetches PerfHub figures at build time
-│   ├── blog/                 blog index and post pages
+│   ├── blog/                 blog index, post pages and rss.xml
 │   └── globals.css
 ├── components/
 │   ├── Navbar.tsx            navigation and EN/TR switch
 │   ├── Hero.tsx
 │   ├── FeaturedProjects.tsx  case studies: problem, what I built, what I measured
-│   ├── PerfHubSection.tsx    PerfHub showcase (original design)
 │   ├── About.tsx             education, Erasmus+, what I'm looking for
 │   ├── Skills.tsx
 │   ├── HowIUseAI.tsx
@@ -54,6 +53,14 @@ Put the PDF at `public/cv/Suleyman-Kilinc-CV.pdf` and rebuild: "Download CV" but
 ## Writing a blog post
 
 Posts live in `content/posts.ts`, each with an English and a Turkish version made of simple blocks (`p`, `h2`, `ul`, `quote`). Add an entry to the `posts` array and rebuild; the post gets its own page at `/blog/<slug>` and appears on `/blog`. Newest first means adding it at the top of the array.
+
+## Visitor statistics
+
+Cloudflare Web Analytics is wired in but off by default. It counts page views per URL without cookies, so no consent banner is needed. To turn it on: create a free Cloudflare account, add the site under Analytics & Logs → Web Analytics, copy the token from the JavaScript snippet, set it in Netlify as the environment variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, and redeploy.
+
+## Adding the third project
+
+`components/FeaturedProjects.tsx` renders one `<CaseStudy>` per project. Copy the Halcyon block, give it a new `id`, and add its texts under `featured` in both locale files.
 
 ## Editing content
 

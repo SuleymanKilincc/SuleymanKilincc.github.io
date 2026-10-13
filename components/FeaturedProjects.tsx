@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Reveal, SectionHeading, ButtonLink, GitHubIcon, ArrowUpRightIcon, ArrowDownIcon, links } from '@/components/ui'
 import type { PerfHubFigures } from '@/lib/perfhubFigures'
@@ -15,6 +15,7 @@ function fill(template: string, values: Record<string, string>) {
 }
 
 function CaseStudy({
+  id,
   tag,
   name,
   note,
@@ -26,6 +27,7 @@ function CaseStudy({
   actions,
   media,
 }: {
+  id: string
   tag: string
   name: string
   note?: string
@@ -39,10 +41,15 @@ function CaseStudy({
 }) {
   const { t } = useLanguage()
   const labels = t.featured.labels
+  const [expanded, setExpanded] = useState(false)
+  const moreId = `${id}-more`
 
+  // Phones get header and metrics, then the picture, then the problem, with the rest
+  // behind "Read more". From lg up the text sits beside the media and is always open.
+  // The id doubles as an anchor, so old links to /#perfhub still land on the project.
   return (
-    <article className="grid gap-8 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
-      <div className="flex flex-col">
+    <article id={id} className="scroll-mt-24 grid gap-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-10 lg:[grid-template-areas:'head_media'_'body_media']">
+      <div className="lg:[grid-area:head]">
         <p className="font-geist-mono text-xs text-cyan-300/80">{tag}</p>
         <h3 className="mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
           {name}
@@ -58,19 +65,41 @@ function CaseStudy({
             </div>
           ))}
         </dl>
+      </div>
 
-        <dl className="mt-6 space-y-5 text-[15px] leading-relaxed">
-          {[
-            [labels.problem, problem],
-            [labels.built, built],
-            [labels.measured, measured],
-          ].map(([label, body]) => (
-            <div key={label}>
-              <dt className="text-sm font-medium text-zinc-100">{label}</dt>
-              <dd className="mt-1 text-zinc-400">{body}</dd>
-            </div>
-          ))}
+      <div className="min-w-0 lg:self-start lg:pt-1 lg:[grid-area:media]">{media}</div>
+
+      <div className="flex flex-col lg:[grid-area:body]">
+        <dl className="text-[15px] leading-relaxed">
+          <div>
+            <dt className="text-sm font-medium text-zinc-100">{labels.problem}</dt>
+            <dd className="mt-1 text-zinc-400">{problem}</dd>
+          </div>
+          <div id={moreId} className={`mt-5 space-y-5 ${expanded ? '' : 'hidden lg:block'}`}>
+            {[
+              [labels.built, built],
+              [labels.measured, measured],
+            ].map(([label, body]) => (
+              <div key={label}>
+                <dt className="text-sm font-medium text-zinc-100">{label}</dt>
+                <dd className="mt-1 text-zinc-400">{body}</dd>
+              </div>
+            ))}
+          </div>
         </dl>
+
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+          aria-controls={moreId}
+          className="mt-3 inline-flex items-center gap-1.5 self-start text-sm text-cyan-200 hover:text-cyan-100 lg:hidden"
+        >
+          {expanded ? t.featured.readLess : t.featured.readMore}
+          <span className={`transition-transform ${expanded ? 'rotate-180' : ''}`}>
+            <ArrowDownIcon />
+          </span>
+        </button>
 
         <div className="mt-6">
           <p className="sr-only">{labels.stack}</p>
@@ -85,8 +114,6 @@ function CaseStudy({
 
         <div className="mt-8 flex flex-wrap gap-2">{actions}</div>
       </div>
-
-      <div className="min-w-0 lg:pt-1">{media}</div>
     </article>
   )
 }
@@ -158,6 +185,7 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
         <div className="space-y-6">
           <Reveal>
             <CaseStudy
+              id="perfhub"
               tag={f.perfhub.tag}
               name={f.perfhub.name}
               problem={f.perfhub.problem}
@@ -178,10 +206,6 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
                   <ButtonLink href={links.perfhubRepo} external>
                     <GitHubIcon />
                     {f.source}
-                  </ButtonLink>
-                  <ButtonLink href="#perfhub" variant="ghost">
-                    {f.details}
-                    <ArrowDownIcon />
                   </ButtonLink>
                 </>
               }
@@ -204,6 +228,7 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
 
           <Reveal>
             <CaseStudy
+              id="halcyon"
               tag={f.halcyon.tag}
               name={f.halcyon.name}
               note={f.halcyon.formerly}

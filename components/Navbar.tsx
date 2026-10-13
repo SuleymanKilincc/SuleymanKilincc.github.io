@@ -44,7 +44,6 @@ export default function Navbar() {
   const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
   const items = [
     { href: section('projects'), label: t.nav.projects },
-    { href: section('perfhub'), label: 'PerfHub' },
     { href: section('about'), label: t.nav.about },
     { href: section('skills'), label: t.nav.skills },
     { href: section('ai'), label: t.nav.ai },

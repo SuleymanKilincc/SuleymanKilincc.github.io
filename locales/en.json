@@ -15,13 +15,13 @@
     "location": {
       "from": "Elazığ, Türkiye",
       "to": "Częstochowa, Poland",
-      "when": "from February 2027",
+      "when": "Erasmus+ from February 2027",
       "label": "Location"
     },
-    "intro": "Second-year software engineering student at Fırat University, joining Politechnika Częstochowska in Poland for an Erasmus+ semester in February 2027. I build software and measure it: a frame-rate model checked against real benchmarks, and a voice assistant that runs entirely on-device.",
+    "intro": "Second-year software engineering student at Fırat University. I build software and measure it: a frame-rate model checked against real benchmarks, and a voice assistant that runs entirely on-device.",
     "facts": [
       "Fırat University · 2nd year",
-      "Erasmus+ · Częstochowa, Poland",
+      "Erasmus+ · Politechnika Częstochowska",
       "English · B2"
     ],
     "cta": {
@@ -99,24 +99,10 @@
       ],
       "pipelineResult": "First audio after 1.1–1.6 s"
     },
-    "liveSite": "Live site",
+    "liveSite": "Try the live demo",
     "source": "Source code",
-    "details": "Try it below"
-  },
-  "projects": {
-    "title": "Laboratory",
-    "perfhub": {
-      "title": "PerfHub",
-      "desc": "Pick a processor, graphics card, RAM, resolution and preset, and see estimated frame rates across the whole game catalogue, right in your browser. No install, no account.",
-      "features": [
-        "Frame-rate estimates for any CPU, GPU and RAM combination",
-        "Per-game ray tracing, presets, upscaling and frame generation",
-        "VRAM model that warns when a card runs out of memory",
-        "Measured error shown next to every result"
-      ],
-      "tryDemo": "Try Web Demo"
-    },
-    "viewGithub": "View on GitHub"
+    "readMore": "Read more",
+    "readLess": "Show less"
   },
   "about": {
     "eyebrow": "About",
@@ -135,7 +121,26 @@
       }
     ],
     "lookingTitle": "What I'm looking for",
-    "looking": "A software engineering internship, part-time from February 2027 alongside my semester in Poland, or full-time in summer 2027. Backend, developer tooling or applied AI. In the long run, I want to build my career in Europe."
+    "looking": "A software engineering internship in backend, developer tooling or applied AI. In the long run, I want to build my career in Europe.",
+    "availabilityTitle": "Availability",
+    "availability": [
+      {
+        "label": "Part-time",
+        "value": "from February 2027, alongside my Erasmus+ semester"
+      },
+      {
+        "label": "Full-time",
+        "value": "summer 2027"
+      },
+      {
+        "label": "Hybrid",
+        "value": "Częstochowa and nearby cities"
+      },
+      {
+        "label": "Remote",
+        "value": "teams anywhere else"
+      }
+    ]
   },
   "skills": {
     "eyebrow": "Skills",
@@ -218,7 +223,8 @@
     "readMore": "Read post",
     "back": "All posts",
     "minRead": "min read",
-    "home": "Back to home"
+    "home": "Back to home",
+    "rss": "RSS feed"
   },
   "contact": {
     "eyebrow": "Contact",

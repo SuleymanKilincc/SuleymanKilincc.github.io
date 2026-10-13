@@ -19,6 +19,15 @@ export default function About() {
             <div className="mt-8 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.04] p-6">
               <h3 className="text-sm font-medium text-emerald-300">{a.lookingTitle}</h3>
               <p className="mt-2 leading-relaxed text-zinc-300">{a.looking}</p>
+              <h4 className="mt-5 text-sm font-medium text-emerald-300">{a.availabilityTitle}</h4>
+              <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
+                {a.availability.map(item => (
+                  <div key={item.label} className="contents">
+                    <dt className="font-medium text-zinc-100">{item.label}</dt>
+                    <dd className="mb-1.5 text-zinc-300 sm:mb-0">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </Reveal>
 

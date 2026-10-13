@@ -1,7 +1,6 @@
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import FeaturedProjects from '@/components/FeaturedProjects'
-import PerfHubSection from '@/components/PerfHubSection'
 import About from '@/components/About'
 import Skills from '@/components/Skills'
 import HowIUseAI from '@/components/HowIUseAI'
@@ -21,7 +20,6 @@ export default async function Home() {
         <Navbar />
         <Hero cv={cv} />
         <FeaturedProjects perfhub={perfhub} />
-        <PerfHubSection />
         <About />
         <Skills />
         <HowIUseAI />

@@ -15,13 +15,13 @@
     "location": {
       "from": "Elazığ, Türkiye",
       "to": "Częstochowa, Polonya",
-      "when": "Şubat 2027'den itibaren",
+      "when": "Şubat 2027'den itibaren Erasmus+",
       "label": "Konum"
     },
-    "intro": "Fırat Üniversitesi'nde yazılım mühendisliği 2. sınıf öğrencisiyim. Şubat 2027'de Erasmus+ ile bir dönem için Polonya'daki Politechnika Częstochowska'ya gidiyorum. Yazdığım yazılımı ölçerim: gerçek benchmark sonuçlarıyla sınanan bir FPS tahmin modeli ve tamamen cihaz üzerinde çalışan bir sesli asistan geliştirdim.",
+    "intro": "Fırat Üniversitesi'nde yazılım mühendisliği 2. sınıf öğrencisiyim. Yazdığım yazılımı ölçerim: gerçek benchmark sonuçlarıyla sınanan bir FPS tahmin modeli ve tamamen cihaz üzerinde çalışan bir sesli asistan geliştirdim.",
     "facts": [
       "Fırat Üniversitesi · 2. sınıf",
-      "Erasmus+ · Częstochowa, Polonya",
+      "Erasmus+ · Politechnika Częstochowska",
       "İngilizce · B2"
     ],
     "cta": {
@@ -99,24 +99,10 @@
       ],
       "pipelineResult": "İlk ses 1,1–1,6 sn sonra"
     },
-    "liveSite": "Canlı site",
+    "liveSite": "Canlı demoyu dene",
     "source": "Kaynak kod",
-    "details": "Aşağıda dene"
-  },
-  "projects": {
-    "title": "Laboratuvar",
-    "perfhub": {
-      "title": "PerfHub",
-      "desc": "İşlemci, ekran kartı, RAM, çözünürlük ve grafik ayarını seç; tüm oyun kataloğundaki tahmini FPS değerlerini doğrudan tarayıcında gör. Kurulum yok, hesap yok.",
-      "features": [
-        "Her işlemci, ekran kartı ve RAM kombinasyonu için FPS tahmini",
-        "Oyuna özel ışın izleme, grafik ayarı, upscaling ve kare üretimi",
-        "Ekran kartının belleği yetmediğinde uyaran VRAM modeli",
-        "Her sonucun yanında ölçülmüş hata payı"
-      ],
-      "tryDemo": "Web Demo Dene"
-    },
-    "viewGithub": "GitHub'da İncele"
+    "readMore": "Devamını oku",
+    "readLess": "Daha az göster"
   },
   "about": {
     "eyebrow": "Hakkımda",
@@ -135,7 +121,26 @@
       }
     ],
     "lookingTitle": "Ne arıyorum",
-    "looking": "Yazılım mühendisliği stajı: Şubat 2027'den itibaren Polonya'daki dönemimle birlikte yarı zamanlı ya da 2027 yazında tam zamanlı. Backend, geliştirici araçları veya uygulamalı yapay zeka. Uzun vadede kariyerimi Avrupa'da kurmak istiyorum."
+    "looking": "Backend, geliştirici araçları veya uygulamalı yapay zeka alanında bir yazılım mühendisliği stajı. Uzun vadede kariyerimi Avrupa'da kurmak istiyorum.",
+    "availabilityTitle": "Müsaitlik",
+    "availability": [
+      {
+        "label": "Yarı zamanlı",
+        "value": "Şubat 2027'den itibaren, Erasmus+ dönemimle birlikte"
+      },
+      {
+        "label": "Tam zamanlı",
+        "value": "2027 yazı"
+      },
+      {
+        "label": "Hibrit",
+        "value": "Częstochowa ve yakın şehirler"
+      },
+      {
+        "label": "Uzaktan",
+        "value": "diğer tüm şehirlerdeki ekipler"
+      }
+    ]
   },
   "skills": {
     "eyebrow": "Yetenekler",
@@ -218,7 +223,8 @@
     "readMore": "Yazıyı oku",
     "back": "Tüm yazılar",
     "minRead": "dk okuma",
-    "home": "Ana sayfaya dön"
+    "home": "Ana sayfaya dön",
+    "rss": "RSS beslemesi"
   },
   "contact": {
     "eyebrow": "İletişim",
