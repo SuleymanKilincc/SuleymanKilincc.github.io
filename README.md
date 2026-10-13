@@ -56,7 +56,7 @@ Posts live in `content/posts.ts`, each with an English and a Turkish version mad
 
 ## Visitor statistics
 
-Cloudflare Web Analytics is wired in but off by default. It counts page views per URL without cookies, so no consent banner is needed. To turn it on: create a free Cloudflare account, add the site under Analytics & Logs → Web Analytics, copy the token from the JavaScript snippet, set it in Netlify as the environment variable `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`, and redeploy.
+Cloudflare Web Analytics counts page views per URL without cookies, so no consent banner is needed. The site token is in `app/layout.tsx` (it is public; every page ships it) and can be overridden with `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`. The script is only added to Netlify production builds (`CONTEXT=production`), so local runs and deploy previews don't count. The numbers are in the Cloudflare dashboard under Analytics & Logs → Web Analytics.
 
 ## Adding the third project
 

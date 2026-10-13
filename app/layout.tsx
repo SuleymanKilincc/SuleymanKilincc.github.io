@@ -7,8 +7,13 @@ const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' 
 const geistMono = Geist_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-geist-mono' })
 
 // Cloudflare Web Analytics: page views per URL, no cookies, so no consent banner.
-// Off until NEXT_PUBLIC_CF_ANALYTICS_TOKEN is set in Netlify's environment variables.
-const ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN
+// The site token is public by design (it ships in every page). It is only included in
+// Netlify's production builds (CONTEXT=production), so local runs and deploy previews
+// don't count as visits.
+const ANALYTICS_TOKEN =
+  process.env.CONTEXT === 'production'
+    ? process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN ?? '1dbb7ccc850743ac9c1b5c7a395191aa'
+    : undefined
 
 const description =
   'Software engineering student at Fırat University, on Erasmus+ at Politechnika Częstochowska from February 2027 and open to internships. Creator of PerfHub and Halcyon.'
