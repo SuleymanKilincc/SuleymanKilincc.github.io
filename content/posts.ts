@@ -189,6 +189,10 @@ export const posts: Post[] = [
             'Projects that turn old console games into native PC ports have accelerated with AI, and the community has split over it. A Smash Bros. PC port reportedly written entirely by AI in about 25 days turned out to have physics that were off in places, and some projects now state outright that they accept no AI-generated code.',
           ],
         },
+        {
+          type: 'p',
+          text: 'Update, 23 November 2026: the AnyPS5 figure above has moved, and the reason matters more than the number. On 13 October the project\'s [own history page](https://boykopovar.github.io/AnyPS5/history.html) shows 3,158 of 3,599 declared system library functions implemented (87.75%). On 23 November it shows 18,015 of 39,306 (45.83%). The implemented count grew almost sixfold, but the list of declared functions grew about eleven times, mostly between 18 and 30 October, when the total went from 3,967 to 27,663. The README says the percentage covers the functions known so far and that the total grows. A percentage is only as stable as its denominator. The shader figure has the same property: against its own RDNA 2 table it decodes 1,460 of 1,460 instructions, while against a pinned gfx1013 reference of 1,560 instruction forms it decodes 1,484 (95.1%). The [progress page](https://boykopovar.github.io/AnyPS5/progress.html) calls it "a source-count estimate, not a compatibility measure". I left the original text above as I wrote it.',
+        },
         { type: 'h2', text: 'What\'s happening in software and security' },
         {
           type: 'ul',
@@ -288,6 +292,10 @@ export const posts: Post[] = [
             'AnyPS5, PS5 programlarını konsolu emüle etmeden yerel Windows ve Linux programlarına dönüştürüyor. Ekim 2026\'da takip listesindeki tüm GPU shader komutlarını çevirdiğini ve şimdiye kadar tanımladığı sistem kütüphanesi fonksiyonlarının yaklaşık %88\'ini karşıladığını duyurdu. Haberlere göre çalıştığı doğrulanan tek oyun basit, 2D bir platform oyunu. Oyunu kendi konsolunuzdan siz çıkarıyorsunuz; proje hiçbir oyun dağıtmıyor. Bazı commit\'lerinde Claude modelleri ortak yazar olarak görünüyor.',
             'Eski konsol oyunlarını yerel PC port\'larına çeviren projeler yapay zekayla hızlandı ve topluluk bu konuda bölündü. Bildirildiğine göre yaklaşık 25 günde tamamen yapay zekayla yazılan bir Smash Bros. PC port\'unun fiziğinin yer yer hatalı olduğu ortaya çıktı; bazı projeler artık yapay zeka kodu kabul etmediklerini açıkça yazıyor.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Güncelleme, 23 Kasım 2026: Yukarıdaki AnyPS5 rakamı değişti ve sebebi rakamın kendisinden daha önemli. 13 Ekim\'de projenin [kendi geçmiş sayfası](https://boykopovar.github.io/AnyPS5/history.html) tanımlanmış 3.599 sistem kütüphanesi fonksiyonunun 3.158\'inin yapıldığını gösteriyordu (%87,75). 23 Kasım\'da 39.306\'nın 18.015\'i (%45,83). Yapılan fonksiyon sayısı neredeyse altı katına çıktı, ama tanımlanan fonksiyonların listesi yaklaşık on bir katına çıktı; bunun çoğu 18 ile 30 Ekim arasında oldu, toplam 3.967\'den 27.663\'e sıçradı. README yüzdenin şimdiye kadar bilinen fonksiyonları kapsadığını ve toplamın büyüdüğünü söylüyor. Bir yüzde, paydası kadar kararlıdır. Gölge (shader) rakamı da aynı özelliği taşıyor: kendi RDNA 2 tablosuna karşı 1.460 komutun 1.460\'ını çözüyor; 1.560 komut biçiminden oluşan sabitlenmiş bir gfx1013 referansına karşı ise 1.484\'ünü (%95,1). [İlerleme sayfası](https://boykopovar.github.io/AnyPS5/progress.html) bunu "bir kaynak sayımı tahmini, uyumluluk ölçüsü değil" diye tanımlıyor. Yukarıdaki orijinal metni yazdığım gibi bıraktım.',
         },
         { type: 'h2', text: 'Yazılımda ve güvenlikte neler oluyor' },
         {
