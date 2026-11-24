@@ -24,6 +24,187 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'gta-6-leak-files-are-not-a-game',
+    date: '2026-11-23',
+    readingMinutes: 7,
+    en: {
+      title: 'A leaked game is a pile of files. What AI changed is everything that comes after.',
+      summary:
+        'A group says it has released the Xbox build of GTA 6 and its executable. Whether the files are real is unverified, but one thing about the community around them I could check: it works with AI tools, and the pace shows.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'GTA 6 launched on consoles on 19 November. The same day, a leaker known as Cyberleek (spelled Cyberleak in some outlets) said it had a full Xbox build of the game and was sharing it. On 23 November, [KeenGamer reports](https://www.keengamer.com/articles/news/gta-6-leaker-cyberleek-releases-xbox-executable-file-completing-alleged-leak/), citing GameGPU, the group released the main executable it had been holding back, about three hours before its own deadline. I haven\'t touched any of this material and I\'m not linking to it. This post is not about the leak itself. It is about what happens to a leak in a world where AI tools exist, and I\'ve tried to keep what is reported apart from what is claimed and from what I could measure.',
+        },
+        {
+          type: 'p',
+          text: 'The news below rests on two articles I could read in full, KeenGamer\'s and [Gamereactor\'s](https://www.gamereactor.eu/gta-6-cyberleak-emulation-wall/) from 21 November. Other outlets cover the story too; I couldn\'t open them, so I haven\'t used them.',
+        },
+        { type: 'h2', text: 'Reported, claimed, unverified' },
+        {
+          type: 'ul',
+          items: [
+            'Reported: the group released an archive of about 209 GB and later an executable, for Xbox build 1.0.2.1, with SHA-256 checksums.',
+            'Unverified: whether any of it is authentic. KeenGamer says checksums prove nothing about where files come from, and that Rockstar hasn\'t authenticated them. Gamereactor relays early impressions from members of the hacking community that the build looks genuine but lacked its launcher, and a social media post from a malware-research archive saying the files contain real GTA 6 assets. Those are impressions, not confirmation.',
+            'Rockstar: neither article quotes a statement from Rockstar or Take-Two about this build.',
+            'Claimed by the group: that PC players could have the game running within a week. Gamereactor calls this doubtful, and KeenGamer says no independently verified playable PC build has appeared.',
+            'Safety: KeenGamer notes that researchers have already found fake sites using the group\'s name to spread malware disguised as GTA 6 files. An executable from an anonymous group, tied to a cryptocurrency token, should be treated as hostile.',
+          ],
+        },
+        { type: 'h2', text: 'Files are not a game' },
+        {
+          type: 'p',
+          text: 'The files are for the Xbox Series X|S. According to Gamereactor there is no working Xbox Series X|S emulator, so there is no ready-made way to run them on a PC. The remaining route is recompilation: translating the console\'s code so it runs natively on a PC, which the article describes as far slower and less certain.',
+        },
+        {
+          type: 'p',
+          text: 'Why would that route be thinkable at all? Microsoft describes the console as an [8-core Zen 2 CPU with an RDNA 2 GPU](https://news.xbox.com/en-us/2020/03/16/xbox-series-x-tech/), the same AMD families that sit in PCs. That is my reading, not a claim from the reports: the processor already speaks a PC\'s instruction set, so the hard part is not a new CPU but everything around it, the console\'s system calls and its graphics path. That is exactly the kind of tedious, well-defined translation work that AI coding tools are good at, and exactly the kind that is very hard to check.',
+        },
+        { type: 'h2', text: 'The emulator community builds with AI. That part is checkable' },
+        {
+          type: 'p',
+          text: 'To be precise about the claim: it is not that the leak group used AI, and nothing I read says so. It is about the community that builds emulators and recompilation tools once files like these exist. Gamereactor points the same way, attributing to a former Rockstar technical director the view that the studio would benefit from an early PC port, given the rise of AI-assisted ports. That is an opinion. Here is something measurable.',
+        },
+        {
+          type: 'p',
+          text: 'AnyPS5 is an open-source project that relinks PS5 programs into native PC programs. It is one example, not the whole scene, but its repository is public, so on 23 November I could measure three things:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'About 9,200 of its about 49,300 commits (roughly 19%) carry a Co-authored-by line naming a Claude model, according to GitHub\'s commit search. The earliest I found is from 25 September; the newest is from today. A trailer shows an AI was involved in a commit, not how much of the code it wrote, and search counts are approximate.',
+            'Its [contributing guide](https://github.com/boykopovar/AnyPS5/blob/main/CONTRIBUTING.md) tells contributors to say whether a change was written with AI assistance, and that the author is responsible for every line. A project that needs that rule is a project where it happens.',
+            'The pace is large. Its [own history page](https://boykopovar.github.io/AnyPS5/history.html) shows 568 of 1,693 known system library functions implemented on 15 September (33.55%) and 18,015 of 39,306 on 23 November (45.83%). The implemented count grew about 32 times in ten weeks, and the list of known functions about 23 times. As the project\'s [progress page](https://boykopovar.github.io/AnyPS5/progress.html) says, that counts source code, not whether games run.',
+          ],
+        },
+        { type: 'h2', text: 'What I take from this' },
+        {
+          type: 'p',
+          text: 'This is opinion, built on one measured project, and I\'d rather say so than dress it up. A few years ago, relinking a console\'s executables into native programs was something you would expect from a funded team over years. Now a volunteer project is doing it in public, with AI tools involved in a large share of the commits, and in ten weeks it went from a third of a known list to nearly half of a list twenty times longer. Something that was not realistic for a small group has become something a small group attempts. That, more than any single leak, is the change.',
+        },
+        {
+          type: 'p',
+          text: 'What I can\'t show is that AI causes more leaks. Leaks of this kind long predate AI coding tools: in 2022, [Rockstar confirmed](https://variety.com/2022/digital/news/grand-theft-auto-6-leak-rockstar-games-hack-1235376727) it had been hacked and that early GTA 6 footage had leaked. What I think AI lowers is the cost of what comes after: understanding, translating and rebuilding. And the cost of checking whether the result is right has not fallen with it, which is the point of the [first post of this series](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap).',
+        },
+        { type: 'h2', text: 'A claim that can be checked' },
+        {
+          type: 'p',
+          text: 'The group said a PC build would be running within a week. That is a testable claim with a date: 30 November. If a verified, playable PC build exists by then, the claim held, and it would be a striking data point for everything above; the reports I read say none exists today. I will add an update to this post either way.',
+        },
+        { type: 'h2', text: 'Update, 24 November: Leonida disappears' },
+        {
+          type: 'p',
+          text: 'Since I wrote this, one of the PC-port projects has stopped. Leonida, which set out to recompile the leaked Xbox build into a native Windows program, lost its Discord server and its public GitHub repository on 23 November. [VGTimes reports](https://vgtimes.com/gaming-news/175543-gta-6-reaches-the-boot-stage-on-pc-as-leonida-creator-quits.html) that the creator announced on X that he was quitting, and said in a follow-up that Rockstar having his Discord server taken down was only one of his reasons. The same report says Rockstar has not commented. It is the only outlet on this I could read; several others would not open.',
+        },
+        {
+          type: 'p',
+          text: 'What I could check myself: the repository\'s address now returns "not found" on GitHub, which does not say whether it was deleted, made private or removed. GitHub publishes the copyright takedown notices it processes, and in the November folder I found none naming Leonida. The last entry I could see was dated 20 November, so that is not conclusive. What I did find are [four notices from 18 November](https://github.com/github/dmca/blob/master/2026/11/2026-11-18-take-two.md) filed by Take-Two, Rockstar\'s parent company, against GTA V port projects. So Take-Two does use that route on GitHub; nothing I read shows it used it against Leonida. On the Discord side I have no primary source at all, only the creator\'s account as VGTimes relays it.',
+        },
+        {
+          type: 'p',
+          text: 'On how far it got, the same report says Leonida reached a black screen with cutting-out audio on 23 November, and that its lead developer estimated the game was at least a week from playable. That fits the claim I am watching on 30 November. Nobody I read says the game ran. The report does not mention AI in connection with this project either, so I am not claiming it.',
+        },
+        {
+          type: 'p',
+          text: 'Copies and continuations of the project have already appeared on GitHub. I have not looked inside them and I am not linking to them, and search results are also showing sites that advertise Leonida downloads, which I have not visited. Given the malware warnings KeenGamer reported, I would treat those as hostile. One thing I will say as opinion: code that exists in the open does not vanish when its maintainer does.',
+        },
+        { type: 'h2', text: 'Where I stand' },
+        {
+          type: 'p',
+          text: 'Studying how software works is one thing. Passing around a studio\'s unreleased game is another, and it harms the people who spent years making it. That is why this post has no download links, no instructions and no pointers to where the files are, and why I would advise against running anything from a source like this.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Sızdırılan bir oyun bir dosya yığınıdır. Yapay zekanın değiştirdiği, sonrasında gelen her şeydir.',
+      summary:
+        'Bir grup GTA 6\'nın Xbox sürümünü ve çalıştırılabilir dosyasını yayınladığını söylüyor. Dosyaların gerçek olup olmadığı doğrulanmadı, ama etraflarındaki topluluk hakkında kontrol edebildiğim bir şey var: yapay zeka araçlarıyla çalışıyor ve hızı bunu gösteriyor.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'GTA 6 19 Kasım\'da konsollarda çıktı. Aynı gün Cyberleek adıyla bilinen bir sızdırıcı (bazı yayınlarda Cyberleak yazılıyor) oyunun eksiksiz bir Xbox yapısına sahip olduğunu ve paylaştığını söyledi. 23 Kasım\'da, [KeenGamer\'ın bildirdiğine göre](https://www.keengamer.com/articles/news/gta-6-leaker-cyberleek-releases-xbox-executable-file-completing-alleged-leak/) ve GameGPU\'ya dayanarak, grup elinde tuttuğu ana çalıştırılabilir dosyayı kendi son tarihinden yaklaşık üç saat önce yayınladı. Bu materyale dokunmadım ve ona link vermiyorum. Bu yazı sızıntının kendisi hakkında değil. Yapay zeka araçlarının olduğu bir dünyada bir sızıntıya ne olduğu hakkında ve bildirilenleri, sadece iddia edilenlerden ve ölçebildiklerimden ayrı tutmaya çalıştım.',
+        },
+        {
+          type: 'p',
+          text: 'Aşağıdaki haber, tam olarak okuyabildiğim iki yazıya dayanıyor: KeenGamer\'ın ve 21 Kasım tarihli [Gamereactor\'ın](https://www.gamereactor.eu/gta-6-cyberleak-emulation-wall/) yazısı. Haberi başka yayınlar da veriyor; onları açamadım, bu yüzden kullanmadım.',
+        },
+        { type: 'h2', text: 'Bildirilen, iddia edilen, doğrulanmamış' },
+        {
+          type: 'ul',
+          items: [
+            'Bildirilen: grup yaklaşık 209 GB\'lık bir arşiv ve sonra Xbox yapısı 1.0.2.1 için SHA-256 özet değerleriyle birlikte bir çalıştırılabilir dosya yayınladı.',
+            'Doğrulanmamış: bunların hiçbirinin gerçek olup olmadığı. KeenGamer özet değerlerinin dosyaların nereden geldiği hakkında bir şey kanıtlamadığını ve Rockstar\'ın dosyaları doğrulamadığını söylüyor. Gamereactor, hacker topluluğundan kişilerin yapının gerçek göründüğü ama başlatıcısının eksik olduğu yönündeki ilk izlenimlerini ve bir kötü amaçlı yazılım araştırma arşivinin sosyal medyada dosyaların gerçek GTA 6 varlıkları içerdiğini söyleyen paylaşımını aktarıyor. Bunlar izlenim, teyit değil.',
+            'Rockstar: iki yazı da Rockstar ya da Take-Two\'dan bu yapı hakkında bir açıklamadan alıntı yapmıyor.',
+            'Grubun iddiası: PC oyuncularının oyunu bir hafta içinde çalıştırabileceği. Gamereactor bunu şüpheli buluyor ve KeenGamer bağımsız olarak doğrulanmış oynanabilir bir PC yapısının ortaya çıkmadığını söylüyor.',
+            'Güvenlik: KeenGamer, araştırmacıların grubun adını kullanıp GTA 6 dosyası görünümünde kötü amaçlı yazılım yayan sahte siteler bulduğunu not ediyor. Anonim bir gruptan gelen, kripto para birimine bağlı bir çalıştırılabilir dosyaya düşman gözüyle bakılmalı.',
+          ],
+        },
+        { type: 'h2', text: 'Dosyalar oyun değildir' },
+        {
+          type: 'p',
+          text: 'Dosyalar Xbox Series X|S için. Gamereactor\'a göre çalışan bir Xbox Series X|S emülatörü yok, dolayısıyla bunları bir PC\'de çalıştırmanın hazır bir yolu yok. Geriye kalan yol yeniden derleme: konsolun kodunu bir PC\'de yerel olarak çalışacak biçimde çevirmek; yazı bunu çok daha yavaş ve daha belirsiz diye tanımlıyor.',
+        },
+        {
+          type: 'p',
+          text: 'Bu yol neden akla bile geliyor? Microsoft konsolu [8 çekirdekli bir Zen 2 işlemci ve RDNA 2 ekran kartı](https://news.xbox.com/en-us/2020/03/16/xbox-series-x-tech/) olarak tanımlıyor; yani PC\'lerde de bulunan AMD aileleri. Bu benim yorumum, raporların iddiası değil: işlemci zaten bir PC\'nin komut setini konuşuyor, dolayısıyla zor kısım yeni bir işlemci değil, onun etrafındaki her şey, yani konsolun sistem çağrıları ve grafik yolu. Bu, yapay zeka kodlama araçlarının iyi olduğu türden sıkıcı ve iyi tanımlı çeviri işi, ve aynı zamanda doğruluğunu kontrol etmenin çok zor olduğu türden.',
+        },
+        { type: 'h2', text: 'Emülatör topluluğu yapay zekayla geliştiriyor. Bu kısım kontrol edilebilir' },
+        {
+          type: 'p',
+          text: 'İddiayı net koyayım: sızıntı grubunun yapay zeka kullandığı değil; okuduğum hiçbir şey bunu söylemiyor. İddia, bunun gibi dosyalar ortaya çıktığında emülatör ve yeniden derleme araçlarını geliştiren topluluk hakkında. Gamereactor da aynı yöne işaret ediyor: eski bir Rockstar teknik direktörüne, yapay zeka destekli port\'ların yükseldiği düşünülünce stüdyonun erken bir PC port\'undan fayda göreceği görüşünü atfediyor. Bu bir görüş. Ölçülebilir olan şey şu.',
+        },
+        {
+          type: 'p',
+          text: 'AnyPS5, PS5 programlarını yerel PC programlarına dönüştüren açık kaynaklı bir proje. Tüm sahne değil, tek bir örnek; ama deposu herkese açık olduğu için 23 Kasım\'da üç şeyi ölçebildim:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'GitHub\'ın commit aramasına göre yaklaşık 49.300 commit\'inin yaklaşık 9.200\'ünde (kabaca %19) bir Claude modelini ortak yazar olarak gösteren bir Co-authored-by satırı var. Bulduğum en eskisi 25 Eylül\'den, en yenisi bugünden. Bu satır, bir commit\'te yapay zekanın rol aldığını gösterir; kodun ne kadarını yazdığını değil, ve arama sayıları yaklaşıktır.',
+            '[Katkı rehberi](https://github.com/boykopovar/AnyPS5/blob/main/CONTRIBUTING.md) katılımcılara bir değişikliğin yapay zeka yardımıyla yazılıp yazılmadığını söylemelerini ve her satırdan yazarın sorumlu olduğunu belirtiyor. Böyle bir kurala ihtiyaç duyan bir proje, bunun yaşandığı bir proje.',
+            'Hız büyük. [Kendi geçmiş sayfası](https://boykopovar.github.io/AnyPS5/history.html) 15 Eylül\'de bilinen 1.693 sistem kütüphanesi fonksiyonunun 568\'inin yapıldığını (%33,55), 23 Kasım\'da ise 39.306\'nın 18.015\'inin yapıldığını (%45,83) gösteriyor. Yapılan sayısı on haftada yaklaşık 32 kat, bilinen fonksiyonların listesi yaklaşık 23 kat büyüdü. Projenin [ilerleme sayfasının](https://boykopovar.github.io/AnyPS5/progress.html) söylediği gibi, bu kaynak kodu sayıyor; oyunların çalışıp çalışmadığını değil.',
+          ],
+        },
+        { type: 'h2', text: 'Bundan çıkardığım' },
+        {
+          type: 'p',
+          text: 'Bu bir görüş ve tek bir ölçülmüş projeye dayanıyor; bunu süslemek yerine söylemeyi tercih ederim. Birkaç yıl önce bir konsolun çalıştırılabilir dosyalarını yerel programlara dönüştürmek, yıllar süren, finanse edilen bir ekipten beklenecek bir iş olurdu. Şimdi bir gönüllü proje bunu herkesin gözü önünde yapıyor, commit\'lerin büyük bir kısmında yapay zeka araçları rol alıyor ve on haftada bilinen listenin üçte birinden, yirmi kat uzayan bir listenin neredeyse yarısına geçti. Küçük bir grup için gerçekçi olmayan bir şey, küçük bir grubun denediği bir şey haline geldi. Değişim, herhangi bir tekil sızıntıdan çok bu.',
+        },
+        {
+          type: 'p',
+          text: 'Gösteremediğim şey yapay zekanın daha fazla sızıntıya yol açtığı. Bu türden sızıntılar yapay zeka kodlama araçlarından çok önce de oluyordu: 2022\'de [Rockstar](https://variety.com/2022/digital/news/grand-theft-auto-6-leak-rockstar-games-hack-1235376727) hacklendiğini ve erken GTA 6 görüntülerinin sızdığını doğruladı. Bence yapay zekanın düşürdüğü şey sonrasında gelenin maliyeti: anlamak, çevirmek ve yeniden kurmak. Sonucun doğru olup olmadığını kontrol etmenin maliyeti ise onunla birlikte düşmedi; bu serinin [ilk yazısının](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) konusu da bu.',
+        },
+        { type: 'h2', text: 'Kontrol edilebilir bir iddia' },
+        {
+          type: 'p',
+          text: 'Grup bir hafta içinde bir PC yapısının çalışacağını söyledi. Bu tarihi olan sınanabilir bir iddia: 30 Kasım. O tarihe kadar doğrulanmış, oynanabilir bir PC yapısı ortaya çıkarsa iddia tutmuş demektir ve yukarıdakilerin hepsi için çarpıcı bir veri noktası olur; okuduğum raporlar bugün böyle bir şey olmadığını söylüyor. Her iki durumda da bu yazıya bir güncelleme ekleyeceğim.',
+        },
+        { type: 'h2', text: 'Güncelleme, 24 Kasım: Leonida ortadan kayboldu' },
+        {
+          type: 'p',
+          text: 'Bu yazıyı yazdıktan sonra PC port projelerinden biri durdu. Sızdırılan Xbox yapısını yerel bir Windows programına yeniden derlemeyi hedefleyen Leonida, 23 Kasım\'da Discord sunucusunu ve herkese açık GitHub deposunu kaybetti. [VGTimes\'ın bildirdiğine göre](https://vgtimes.com/gaming-news/175543-gta-6-reaches-the-boot-stage-on-pc-as-leonida-creator-quits.html) yaratıcısı X\'te bıraktığını duyurdu ve sonraki bir paylaşımda Rockstar\'ın Discord sunucusunu kapattırmasının sebeplerinden sadece biri olduğunu söyledi. Aynı haber Rockstar\'ın yorum yapmadığını belirtiyor. Bu konuda okuyabildiğim tek yayın bu; diğerlerinin birçoğu açılmadı.',
+        },
+        {
+          type: 'p',
+          text: 'Kendim kontrol edebildiklerim: deponun adresi artık GitHub\'da "bulunamadı" veriyor; bu silindiğini, gizli yapıldığını ya da kaldırıldığını ayırt etmiyor. GitHub işlediği telif kaldırma bildirimlerini yayınlıyor ve Kasım klasöründe Leonida\'yı anan bir bildirim bulamadım. Görebildiğim son kayıt 20 Kasım tarihliydi, bu yüzden bu kesin değil. Bulduğum şey, Rockstar\'ın ana şirketi Take-Two\'nun GTA V port projelerine karşı yaptığı [18 Kasım tarihli dört bildirim](https://github.com/github/dmca/blob/master/2026/11/2026-11-18-take-two.md). Yani Take-Two bu yolu GitHub\'da kullanıyor; okuduğum hiçbir şey bunu Leonida\'ya karşı kullandığını göstermiyor. Discord tarafında hiç birincil kaynağım yok, sadece VGTimes\'ın aktardığı yaratıcının anlatımı var.',
+        },
+        {
+          type: 'p',
+          text: 'Ne kadar ilerlediğine gelince, aynı haber Leonida\'nın 23 Kasım\'da siyah ekrana ve kesilen sese ulaştığını, baş geliştiricinin oyunun oynanabilir olmasına en az bir hafta olduğunu tahmin ettiğini söylüyor. Bu, 30 Kasım\'da izlediğim iddiayla uyuşuyor. Okuduğum hiç kimse oyunun çalıştığını söylemiyor. Haber bu projeyle bağlantılı olarak yapay zekadan da söz etmiyor, bu yüzden ben de iddia etmiyorum.',
+        },
+        {
+          type: 'p',
+          text: 'Projenin kopyaları ve devamları GitHub\'da şimdiden belirdi. İçlerine bakmadım ve link vermiyorum; arama sonuçlarında ayrıca Leonida indirmesi vaat eden siteler de çıkıyor, onlara da girmedim. KeenGamer\'ın bildirdiği kötü amaçlı yazılım uyarıları düşünülünce bunlara düşman gözüyle bakardım. Görüş olarak şunu söyleyeceğim: açıkta var olan kod, bakımcısı kaybolunca yok olmaz.',
+        },
+        { type: 'h2', text: 'Nerede duruyorum' },
+        {
+          type: 'p',
+          text: 'Bir yazılımın nasıl çalıştığını incelemek başka bir şey. Bir stüdyonun yayınlanmamış oyununu elden ele dolaştırmak başka bir şey ve oyunu yıllarca emek vererek yapan insanlara zarar veriyor. Bu yüzden bu yazıda indirme linki, talimat ya da dosyaların nerede olduğuna dair bir işaret yok ve bunun gibi bir kaynaktan gelen hiçbir şeyi çalıştırmamanızı öneririm.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'blind-test-rebuilding-a-program-i-never-saw',
     date: '2026-10-13',
     readingMinutes: 7,
