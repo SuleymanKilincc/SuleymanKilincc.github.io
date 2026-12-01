@@ -24,6 +24,133 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'riemann-hypothesis-claude-what-has-been-checked',
+    date: '2026-12-01',
+    readingMinutes: 6,
+    en: {
+      title: 'A Riemann hypothesis proof made with Claude: what has been checked, and what has not',
+      summary:
+        'On 20 November a mathematician at Anthropic released a machine-checked proof of the Riemann hypothesis, developed with Claude. The checking is unusually strong; the human understanding is not there yet. Here is what is established, what is only claimed, and my conflict of interest.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'On 20 November 2026, Levent Alpöge, a mathematician at Anthropic, released a proof of the Riemann hypothesis and of its generalisation to Dirichlet L-functions, developed together with Claude. [Wikipedia](https://en.wikipedia.org/wiki/Alp%C3%B6ge\'s_proof_of_the_Riemann_hypothesis) describes him as an American and Turkish mathematician. [Science News](https://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai) reports that the problem appears solved with AI\'s help. I am not a mathematician and I cannot check a proof like this. What I can do is report who has checked what, and be clear about where each claim comes from.',
+        },
+        { type: 'h2', text: 'A conflict of interest, stated up front' },
+        {
+          type: 'p',
+          text: 'Anthropic makes Claude, and Alpöge works for Anthropic. I use Claude Code to build this site and to help write these posts, as the site says. So wherever I could, I leaned on people outside Anthropic: Science News, Scientific American, a page by a mathematician at the University of Waterloo, and Wikipedia as a secondary summary. I could not read Nature\'s coverage, which is behind a login. Alpöge\'s own [statement](https://alpo.ge/remark.pdf) is public; I have not read it myself and rely on how others describe it.',
+        },
+        { type: 'h2', text: 'What is claimed' },
+        {
+          type: 'ul',
+          items: [
+            'Alpöge says he developed the proof together with Claude over about six weeks, going back and forth with it, and that near the end Claude far outpaced him. That is Science News relaying his statement. It adds that the exact Claude version has not been disclosed. Wikipedia, citing the Wall Street Journal, says Claude did not work autonomously and that he guided it.',
+            'The result is a formal proof in Lean, a system that turns mathematical arguments into code a computer can check. The original release is about 17 million lines in 175,187 files, according to the Waterloo page.',
+            'On 25 November Luke Sernau, an Anthropic researcher, released shorter versions of the same formal proof, about 76,000 lines (compact) and 300,000 lines (readable), according to the Waterloo page and Wikipedia.',
+          ],
+        },
+        { type: 'h2', text: 'What has been checked' },
+        {
+          type: 'p',
+          text: 'This is the strong part. A Lean proof that compiles means a small, trusted program has checked every logical step, so the result does not depend on trusting the AI that wrote it. A [joint statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) from the Lean FRO and the Mathlib Initiative, dated 21 November, expresses full confidence that the proof is correct, as Science News and Scientific American report; I have not read the statement itself. People outside Anthropic also ran their own checks:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Michael Rubinstein of the University of Waterloo, on [his page](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/): all 175,187 modules compile, the five main theorems depend only on Lean\'s three standard axioms, and an independent checker accepted the 1,484,729 declarations those theorems rest on with no errors. He ran this on university servers using Claude Code as a tool; the checking itself is done by Lean\'s kernels, not by the AI. These are his own reports.',
+            'Andrew Sutherland of MIT checked the five main theorems. Scientific American reports his view that the chance of an error is approximately zero; the Waterloo page and Wikipedia say he checked the shorter versions too.',
+            'On 26 November Rubinstein reported that the compact version\'s 794 modules compile, with the same three axioms, and that a tool confirming the theorems match the challenge statement was accepted by six kernels. His cluster could not run that tool\'s sandbox, so by his account it ran without it.',
+          ],
+        },
+        { type: 'h2', text: 'What this does and does not establish' },
+        {
+          type: 'p',
+          text: 'A machine check says the proof follows from the axioms, if the statement written in Lean really is the Riemann hypothesis. That "if" is the first thing mathematicians asked about: does the formal statement mean what it should? Rubinstein says his verification page explains why the five theorems say what the Riemann hypothesis says, and that he scanned for anything that could smuggle in an unproved assumption. I have not read that page, so I cannot confirm it myself. Scientific American raises the same question and reports that a comparator tool has now been run, without giving details.',
+        },
+        { type: 'h2', text: 'What is not there yet' },
+        {
+          type: 'ul',
+          items: [
+            'A human-readable proof. Science News and Wikipedia both say mathematicians are still translating the argument into a form people can follow, and Wikipedia says no complete human-readable account has been published. The Waterloo page says the written draft reduces the main inequality to thirteen numbered hypotheses, none proved outright, and that parts of the shortened proof\'s outline are only sketched.',
+            'Peer review. None of the sources I read describes it; the work is spreading through preprints, drafts and blog posts.',
+            'Agreement on how to read it. Science News quotes Ken Ono calling it a landmark and Bryna Kra saying it is not AI alone: Claude learned from human mathematicians, and Alpöge is an experienced mathematician who worked with it. Wikipedia reports that Andrew Granville and Maksym Radziwill criticised the document\'s clarity, while James Maynard called it, if correct, a historic milestone.',
+          ],
+        },
+        { type: 'h2', text: 'What I take from this' },
+        {
+          type: 'p',
+          text: 'This is opinion, from someone who cannot check the mathematics. In the [first post of this series](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) I wrote that AI made understanding a program cheap while checking that understanding did not get cheaper. This case has the opposite shape in one respect: the checking is as strong as it gets, because a proof assistant leaves no room for an error that merely looks convincing. What is missing is the other half, people understanding why it is true. Both cases come down to the same question to ask of any AI result: what kind of checking exists, and who has done it? Here the answer is better than usual. It is still not the same as a proof a mathematician can read.',
+        },
+        {
+          type: 'p',
+          text: 'I will update this post when a human-readable proof or a formal review appears.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Claude ile yapılan bir Riemann hipotezi ispatı: neler kontrol edildi, neler edilmedi',
+      summary:
+        '20 Kasım\'da Anthropic\'te çalışan bir matematikçi, Claude ile geliştirdiği, makinece doğrulanmış bir Riemann hipotezi ispatı yayınladı. Doğrulama alışılmadık ölçüde güçlü; insanın anlaması ise henüz yok. İşte kesinleşenler, sadece iddia edilenler ve benim çıkar çatışmam.',
+      blocks: [
+        {
+          type: 'p',
+          text: '20 Kasım 2026\'da Anthropic\'te çalışan matematikçi Levent Alpöge, Claude ile birlikte geliştirdiği, Riemann hipotezinin ve onun Dirichlet L-fonksiyonlarına genellemesinin bir ispatını yayınladı. [Wikipedia](https://en.wikipedia.org/wiki/Alp%C3%B6ge\'s_proof_of_the_Riemann_hypothesis) onu Amerikalı ve Türk bir matematikçi olarak tanımlıyor. [Science News](https://www.sciencenews.org/article/riemann-hypothesis-solved-math-ai) problemin yapay zekanın yardımıyla çözülmüş göründüğünü bildiriyor. Ben matematikçi değilim ve böyle bir ispatı kontrol edemem. Yapabildiğim, kimin neyi kontrol ettiğini aktarmak ve her iddianın nereden geldiğini açık söylemek.',
+        },
+        { type: 'h2', text: 'Baştan söylenen bir çıkar çatışması' },
+        {
+          type: 'p',
+          text: 'Claude\'u Anthropic yapıyor ve Alpöge Anthropic\'te çalışıyor. Ben bu siteyi yapmak ve bu yazıları yazmaya yardım etmek için Claude Code kullanıyorum, site de bunu söylüyor. Bu yüzden elimden geldiğince Anthropic dışındaki kaynaklara dayandım: Science News, Scientific American, Waterloo Üniversitesi\'nden bir matematikçinin sayfası ve ikincil özet olarak Wikipedia. Nature\'ın haberini giriş duvarının arkasında olduğu için okuyamadım. Alpöge\'nin kendi [açıklaması](https://alpo.ge/remark.pdf) herkese açık; ben kendim okumadım, başkalarının aktardığına dayanıyorum.',
+        },
+        { type: 'h2', text: 'İddia edilen' },
+        {
+          type: 'ul',
+          items: [
+            'Alpöge ispatı Claude ile yaklaşık altı haftada, onunla gidip gelerek geliştirdiğini ve sona doğru Claude\'un onu çok geride bıraktığını söylüyor. Bu, Science News\'ün onun açıklamasını aktarması. Haber ayrıca kullanılan Claude sürümünün açıklanmadığını ekliyor. Wikipedia, Wall Street Journal\'a dayanarak, Claude\'un özerk çalışmadığını ve onu Alpöge\'nin yönlendirdiğini söylüyor.',
+            'Sonuç, matematiksel argümanları bilgisayarın kontrol edebileceği koda çeviren Lean sisteminde biçimsel bir ispat. Waterloo sayfasına göre ilk yayın 175.187 dosyada yaklaşık 17 milyon satır.',
+            '25 Kasım\'da Anthropic araştırmacısı Luke Sernau, aynı biçimsel ispatın daha kısa sürümlerini yayınladı: yaklaşık 76.000 satır (kompakt) ve 300.000 satır (okunabilir). Kaynak Waterloo sayfası ve Wikipedia.',
+          ],
+        },
+        { type: 'h2', text: 'Kontrol edilen' },
+        {
+          type: 'p',
+          text: 'Güçlü kısım bu. Derlenen bir Lean ispatı, küçük ve güvenilir bir programın her mantık adımını kontrol ettiği anlamına gelir; yani sonuç, onu yazan yapay zekaya güvenmeye bağlı değil. Lean FRO ve Mathlib Initiative\'in 21 Kasım tarihli [ortak açıklaması](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) ispatın doğruluğuna tam güven duyduğunu belirtiyor; bunu Science News ve Scientific American aktarıyor, açıklamanın kendisini okumadım. Anthropic dışındaki kişiler de kendi kontrollerini yaptı:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Waterloo Üniversitesi\'nden Michael Rubinstein, [kendi sayfasında](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/): 175.187 modülün hepsi derleniyor, beş ana teorem yalnızca Lean\'in üç standart aksiyomuna dayanıyor ve bağımsız bir denetleyici, teoremlerin dayandığı 1.484.729 bildirimi hatasız kabul etti. Bunu üniversite sunucularında, Claude Code\'u araç olarak kullanarak çalıştırmış; kontrolü yapan yapay zeka değil, Lean\'in çekirdekleri. Bunlar onun kendi bildirimleri.',
+            'MIT\'den Andrew Sutherland beş ana teoremi kontrol etti. Scientific American hata ihtimalinin yaklaşık sıfır olduğu yönündeki görüşünü aktarıyor; Waterloo sayfası ve Wikipedia kısa sürümleri de kontrol ettiğini söylüyor.',
+            '26 Kasım\'da Rubinstein, kompakt sürümün 794 modülünün derlendiğini, aynı üç aksiyomun geçerli olduğunu ve teoremlerin meydan okuma ifadesiyle eşleştiğini doğrulayan aracın altı çekirdek tarafından kabul edildiğini bildirdi. Kümesi o aracın kum havuzunu çalıştıramadığı için, kendi anlatımına göre onsuz çalıştırılmış.',
+          ],
+        },
+        { type: 'h2', text: 'Bunun gösterdiği ve göstermediği' },
+        {
+          type: 'p',
+          text: 'Makine kontrolü, Lean\'de yazılan ifade gerçekten Riemann hipotezi ise, ispatın aksiyomlardan çıktığını söyler. Bu "ise", matematikçilerin ilk sorduğu şey: biçimsel ifade olması gerekeni mi söylüyor? Rubinstein, doğrulama sayfasının beş teoremin neden Riemann hipotezinin söylediğini söylediğini açıkladığını ve kanıtlanmamış bir varsayımı gizlice sokabilecek herhangi bir şey için tarama yaptığını söylüyor. O sayfayı okumadım, o yüzden kendim doğrulayamam. Scientific American aynı soruyu soruyor ve bir karşılaştırıcı aracın artık çalıştırıldığını, ayrıntı vermeden bildiriyor.',
+        },
+        { type: 'h2', text: 'Henüz olmayan' },
+        {
+          type: 'ul',
+          items: [
+            'İnsanın okuyabileceği bir ispat. Science News ve Wikipedia, matematikçilerin argümanı insanların takip edebileceği bir biçime çevirmeye hâlâ çalıştığını söylüyor; Wikipedia, tam bir insan tarafından okunabilir anlatımın yayınlanmadığını belirtiyor. Waterloo sayfası, yazılı taslağın ana eşitsizliği on üç numaralı varsayıma indirgediğini, hiçbirinin doğrudan kanıtlanmadığını ve kısa ispatın taslağının bazı kısımlarının yalnızca ana hatlarıyla çizildiğini söylüyor.',
+            'Hakem değerlendirmesi. Okuduğum kaynakların hiçbiri bunu anlatmıyor; çalışma ön baskılar, taslaklar ve blog yazıları üzerinden yayılıyor.',
+            'Nasıl okunacağı konusunda uzlaşı. Science News, Ken Ono\'nun bunu bir dönüm noktası olarak nitelendirdiğini ve Bryna Kra\'nın bunun tek başına yapay zeka olmadığını söylediğini aktarıyor: Claude insan matematikçilerin çalışmalarından öğrendi ve Alpöge onunla çalışan deneyimli bir matematikçi. Wikipedia, Andrew Granville ve Maksym Radziwill\'in belgenin anlaşılırlığını eleştirdiğini, James Maynard\'ın ise doğruysa bunu tarihi bir dönüm noktası olarak nitelendirdiğini bildiriyor.',
+          ],
+        },
+        { type: 'h2', text: 'Bundan çıkardığım' },
+        {
+          type: 'p',
+          text: 'Bu bir görüş, matematiği kontrol edemeyen birinden. Bu serinin [ilk yazısında](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) yapay zekanın bir programı anlamayı ucuzlattığını, ama bu anlayışı kontrol etmenin ucuzlamadığını yazmıştım. Bu olay bir bakımdan ters yapıda: kontrol olabileceğinin en güçlüsü, çünkü bir ispat asistanı yalnızca inandırıcı görünen bir hataya yer bırakmaz. Eksik olan diğer yarısı, insanların bunun neden doğru olduğunu anlaması. İkisi de her yapay zeka sonucuna sorulacak aynı soruya çıkıyor: ne tür bir kontrol var ve onu kim yaptı? Burada cevap alışılandan iyi. Yine de bir matematikçinin okuyabileceği bir ispatla aynı şey değil.',
+        },
+        {
+          type: 'p',
+          text: 'İnsanın okuyabileceği bir ispat ya da resmi bir inceleme çıktığında bu yazıyı güncelleyeceğim.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'gta-6-leak-files-are-not-a-game',
     date: '2026-11-23',
     readingMinutes: 7,
@@ -98,7 +225,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'What I could check myself: the repository\'s address now returns "not found" on GitHub, which does not say whether it was deleted, made private or removed. GitHub publishes the copyright takedown notices it processes, and in the November folder I found none naming Leonida. The last entry I could see was dated 20 November, so that is not conclusive. What I did find are [four notices from 18 November](https://github.com/github/dmca/blob/master/2026/11/2026-11-18-take-two.md) filed by Take-Two, Rockstar\'s parent company, against GTA V port projects. So Take-Two does use that route on GitHub; nothing I read shows it used it against Leonida. On the Discord side I have no primary source at all, only the creator\'s account as VGTimes relays it.',
+          text: 'What I could check myself: the repository\'s address returns "not found" on GitHub. When I first looked, GitHub\'s public list of copyright notices showed no entry naming Leonida, and I wrote that; it was not the full picture, because the notice was published on 24 November. [GitHub\'s record of it](https://github.com/github/dmca/blob/master/2026/11/2026-11-24-take-two.md) shows Take-Two, Rockstar\'s parent company, asking GitHub to disable the Leonida repository and its forks, and GitHub applying the notice to a network of 3,007 repositories. So on the GitHub side the takedown is documented, and it was a copyright notice. Take-Two\'s argument, as the notice states it, is that the project is a derivative work of GTA VI, that it breaks Rockstar\'s terms of service, and that "bring your own files" does not change that. Those are Take-Two\'s claims, not findings. On the Discord side I still have no primary source, only the creator\'s account as VGTimes relays it.',
         },
         {
           type: 'p',
@@ -107,6 +234,15 @@ export const posts: Post[] = [
         {
           type: 'p',
           text: 'Copies and continuations of the project have already appeared on GitHub. I have not looked inside them and I am not linking to them, and search results are also showing sites that advertise Leonida downloads, which I have not visited. Given the malware warnings KeenGamer reported, I would treat those as hostile. One thing I will say as opinion: code that exists in the open does not vanish when its maintainer does.',
+        },
+        { type: 'h2', text: 'Update, 1 December: the one-week claim' },
+        {
+          type: 'p',
+          text: 'The group said a PC build would be running within a week. That week is up. My test was a verified, playable PC build, and by that test the claim did not hold: nothing I read says a build is playable. A looser reading does better. [Notebookcheck reports](https://www.notebookcheck.net/GTA-6-PC-ports-reach-gameplay-despite-Take-Two-s-GitHub-DMCA.1459752.0.html), citing a community tracker, that at least six community builds had reached interactive gameplay, the furthest past the opening prologue and into a first mission, at about 2 to 5 frames per second, with broken lighting and frequent crashes, and it calls them far from playable. Those figures come from the tracker and from clips people posted, not from anything I could check.',
+        },
+        {
+          type: 'p',
+          text: 'In short: something now runs on PCs, slowly and badly, and nothing playable has been verified. Notebookcheck does not mention AI in connection with these builds, so what I can say about AI is still the one project measured above. I have not looked at the builds themselves and I am not linking to them.',
         },
         { type: 'h2', text: 'Where I stand' },
         {
@@ -186,7 +322,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'Kendim kontrol edebildiklerim: deponun adresi artık GitHub\'da "bulunamadı" veriyor; bu silindiğini, gizli yapıldığını ya da kaldırıldığını ayırt etmiyor. GitHub işlediği telif kaldırma bildirimlerini yayınlıyor ve Kasım klasöründe Leonida\'yı anan bir bildirim bulamadım. Görebildiğim son kayıt 20 Kasım tarihliydi, bu yüzden bu kesin değil. Bulduğum şey, Rockstar\'ın ana şirketi Take-Two\'nun GTA V port projelerine karşı yaptığı [18 Kasım tarihli dört bildirim](https://github.com/github/dmca/blob/master/2026/11/2026-11-18-take-two.md). Yani Take-Two bu yolu GitHub\'da kullanıyor; okuduğum hiçbir şey bunu Leonida\'ya karşı kullandığını göstermiyor. Discord tarafında hiç birincil kaynağım yok, sadece VGTimes\'ın aktardığı yaratıcının anlatımı var.',
+          text: 'Kendim kontrol edebildiklerim: deponun adresi GitHub\'da "bulunamadı" veriyor. İlk baktığımda GitHub\'ın herkese açık telif bildirimi listesinde Leonida\'yı anan bir kayıt yoktu ve bunu yazmıştım; bu tablonun tamamı değildi, çünkü bildirim 24 Kasım\'da yayınlandı. [GitHub\'ın kaydı](https://github.com/github/dmca/blob/master/2026/11/2026-11-24-take-two.md), Rockstar\'ın ana şirketi Take-Two\'nun GitHub\'dan Leonida deposunu ve çatallarını devre dışı bırakmasını istediğini ve GitHub\'ın bildirimi 3.007 depodan oluşan bir ağa uyguladığını gösteriyor. Yani GitHub tarafında kaldırma belgeli ve bir telif bildirimi. Take-Two\'nun gerekçesi, bildirimin kendi ifadesiyle, projenin GTA VI\'nın türev bir eseri olduğu, Rockstar\'ın hizmet şartlarını ihlal ettiği ve "kendi dosyanı getir" yaklaşımının bunu değiştirmediği. Bunlar Take-Two\'nun iddiaları, bulgu değil. Discord tarafında hâlâ birincil kaynağım yok, sadece VGTimes\'ın aktardığı yaratıcının anlatımı var.',
         },
         {
           type: 'p',
@@ -195,6 +331,15 @@ export const posts: Post[] = [
         {
           type: 'p',
           text: 'Projenin kopyaları ve devamları GitHub\'da şimdiden belirdi. İçlerine bakmadım ve link vermiyorum; arama sonuçlarında ayrıca Leonida indirmesi vaat eden siteler de çıkıyor, onlara da girmedim. KeenGamer\'ın bildirdiği kötü amaçlı yazılım uyarıları düşünülünce bunlara düşman gözüyle bakardım. Görüş olarak şunu söyleyeceğim: açıkta var olan kod, bakımcısı kaybolunca yok olmaz.',
+        },
+        { type: 'h2', text: 'Güncelleme, 1 Aralık: bir haftalık iddia' },
+        {
+          type: 'p',
+          text: 'Grup bir hafta içinde bir PC yapısının çalışacağını söylemişti. O hafta doldu. Benim ölçütüm doğrulanmış, oynanabilir bir PC yapısıydı ve bu ölçüte göre iddia tutmadı: okuduğum hiçbir şey bir yapının oynanabilir olduğunu söylemiyor. Daha gevşek bir okuma daha iyi sonuç veriyor. [Notebookcheck](https://www.notebookcheck.net/GTA-6-PC-ports-reach-gameplay-despite-Take-Two-s-GitHub-DMCA.1459752.0.html), bir topluluk takipçisine dayanarak, en az altı topluluk yapısının etkileşimli oynanışa ulaştığını, en ileridekinin açılış bölümünü geçip ilk göreve girdiğini, saniyede yaklaşık 2 ila 5 kare hızıyla, bozuk ışıklandırma ve sık çökmelerle çalıştığını bildiriyor ve bunları oynanabilir olmaktan çok uzak diye tanımlıyor. Bu rakamlar takipçiden ve insanların paylaştığı kliplerden geliyor, benim kontrol edebildiğim bir şeyden değil.',
+        },
+        {
+          type: 'p',
+          text: 'Kısacası: artık bir şey PC\'lerde çalışıyor, yavaş ve kötü, ve oynanabilir olduğu doğrulanmış bir şey yok. Notebookcheck bu yapılarla bağlantılı olarak yapay zekadan söz etmiyor, bu yüzden yapay zeka hakkında söyleyebildiğim şey hâlâ yukarıda ölçtüğüm tek proje. Yapıların kendisine bakmadım ve link vermiyorum.',
         },
         { type: 'h2', text: 'Nerede duruyorum' },
         {
