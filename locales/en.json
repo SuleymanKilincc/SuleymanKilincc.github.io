@@ -224,7 +224,8 @@
     "back": "All posts",
     "minRead": "min read",
     "home": "Back to home",
-    "rss": "RSS feed"
+    "rss": "RSS feed",
+    "downloadPdf": "Download PDF"
   },
   "contact": {
     "eyebrow": "Contact",

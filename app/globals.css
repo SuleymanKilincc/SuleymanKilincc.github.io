@@ -56,3 +56,41 @@ body {
     animation: none;
   }
 }
+
+/* Blog posts print and save as PDF on a white page: no site chrome, dark text, links stay visible */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  nav,
+  footer {
+    display: none !important;
+  }
+  .post-article {
+    padding: 0 !important;
+  }
+  .post-article,
+  .post-article * {
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+  .post-article a {
+    color: #0b57d0 !important;
+    text-decoration: underline;
+  }
+  .post-article h2 {
+    break-after: avoid;
+  }
+  .post-article p,
+  .post-article li {
+    orphans: 3;
+    widows: 3;
+  }
+}
