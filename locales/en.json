@@ -99,6 +99,31 @@
       ],
       "pipelineResult": "First audio after 1.1–1.6 s"
     },
+    "paperLantern": {
+      "name": "Paper Lantern",
+      "note": "Learn databases in 30 days",
+      "tag": "Course · PostgreSQL · In progress",
+      "problem": "Database tutorials usually teach syntax and skip the reasons: why a table is split in two, which mistake a constraint prevents, what an index costs. And most make you install a server before you can try anything.",
+      "built": "A free course that follows a small game studio as it grows. Each day starts with a problem the studio really has, explains the idea behind it, and shows only the SQL it needs. The SQL runs on a real PostgreSQL inside the page, with a live panel that shows the tables and rows change. The lessons are Markdown files in a public repository, in English and Turkish, shown on GitHub and on the site from the same source.",
+      "measuredLabel": "What I checked",
+      "measured": "The build fails if a code block in a lesson differs from its SQL file. Every day's SQL is run both in the browser and on a real PostgreSQL 16 in Docker before it ships.",
+      "metrics": [
+        {
+          "value": "31",
+          "label": "days planned, Week 0 to Week 4"
+        },
+        {
+          "value": "EN · TR",
+          "label": "every lesson in both languages"
+        },
+        {
+          "value": "0",
+          "label": "installs: it runs in your browser"
+        }
+      ],
+      "open": "Open the course",
+      "imageAlt": "Preview of the Paper Lantern course: a SELECT query and the table it returns"
+    },
     "liveSite": "Try the live demo",
     "source": "Source code",
     "readMore": "Read more",

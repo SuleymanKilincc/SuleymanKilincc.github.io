@@ -16,6 +16,8 @@ export const links = {
   perfhubSite: 'https://perfhub.suleymankilinc.com',
   perfhubRepo: 'https://github.com/SuleymanKilincc/perfhub-ai',
   halcyonRepo: 'https://github.com/SuleymanKilincc/Halcyon',
+  paperLanternSite: 'https://database.suleymankilinc.com',
+  paperLanternRepo: 'https://github.com/SuleymanKilincc/paper-lantern-studio-db',
 }
 
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {

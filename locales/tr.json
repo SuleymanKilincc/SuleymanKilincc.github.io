@@ -99,6 +99,31 @@
       ],
       "pipelineResult": "İlk ses 1,1–1,6 sn sonra"
     },
+    "paperLantern": {
+      "name": "Paper Lantern",
+      "note": "30 günde veritabanı",
+      "tag": "Kurs · PostgreSQL · Yapım aşamasında",
+      "problem": "Veritabanı eğitimleri genellikle söz dizimini öğretir, nedenleri atlar: bir tablo neden ikiye bölünür, bir kısıt hangi hatayı önler, bir indeksin bedeli nedir. Çoğu da bir şey denemeden önce sunucu kurmanı ister.",
+      "built": "Küçük bir oyun stüdyosunu büyürken izleyen ücretsiz bir kurs. Her gün stüdyonun gerçekten yaşadığı bir sorunla başlar, arkasındaki fikri açıklar ve yalnızca gereken SQL'i gösterir. SQL, sayfanın içindeki gerçek bir PostgreSQL'de çalışır; canlı bir panel tabloların ve satırların nasıl değiştiğini gösterir. Dersler herkese açık bir depoda Markdown dosyaları olarak durur, İngilizce ve Türkçe; hem GitHub'da hem sitede aynı kaynaktan gösterilir.",
+      "measuredLabel": "Neyi doğruladım",
+      "measured": "Bir derste kod bloğu SQL dosyasından farklıysa derleme durur. Her günün SQL'i yayına çıkmadan önce hem tarayıcıda hem Docker'daki gerçek bir PostgreSQL 16'da çalıştırılır.",
+      "metrics": [
+        {
+          "value": "31",
+          "label": "planlanan gün, 0. haftadan 4. haftaya"
+        },
+        {
+          "value": "EN · TR",
+          "label": "her ders iki dilde"
+        },
+        {
+          "value": "0",
+          "label": "kurulum: tarayıcında çalışır"
+        }
+      ],
+      "open": "Kursu aç",
+      "imageAlt": "Paper Lantern kursunun önizlemesi: bir SELECT sorgusu ve döndürdüğü tablo"
+    },
     "liveSite": "Canlı demoyu dene",
     "source": "Kaynak kod",
     "readMore": "Devamını oku",

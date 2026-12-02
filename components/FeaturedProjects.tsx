@@ -22,6 +22,7 @@ function CaseStudy({
   problem,
   built,
   measured,
+  measuredLabel,
   metrics,
   stack,
   actions,
@@ -34,6 +35,8 @@ function CaseStudy({
   problem: string
   built: string
   measured: string
+  /** Replaces the "What I measured" label when a project checked something rather than measured it. */
+  measuredLabel?: string
   metrics: Metric[]
   stack: string[]
   actions: ReactNode
@@ -78,7 +81,7 @@ function CaseStudy({
           <div id={moreId} className={`mt-5 space-y-5 ${expanded ? '' : 'hidden lg:block'}`}>
             {[
               [labels.built, built],
-              [labels.measured, measured],
+              [measuredLabel ?? labels.measured, measured],
             ].map(([label, body]) => (
               <div key={label}>
                 <dt className="text-sm font-medium text-zinc-100">{label}</dt>
@@ -164,6 +167,79 @@ function HalcyonPipeline() {
   )
 }
 
+// A small paper lantern, the course's mark (same drawing as on database.suleymankilinc.com).
+function LanternMark() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" aria-hidden>
+      <line x1="12" y1="0.5" x2="12" y2="3" stroke="#b96a07" strokeWidth="1.2" />
+      <rect x="8.5" y="3" width="7" height="2" rx="0.8" fill="#7c4a05" />
+      <ellipse cx="12" cy="11.9" rx="7" ry="7" fill="#f8b740" stroke="#b96a07" strokeWidth="1.1" />
+      <g fill="none" stroke="rgba(124,74,5,0.55)" strokeWidth="0.9">
+        <path d="M12 5v13.8" />
+        <path d="M8.6 5.9c-1.7 3.6-1.7 8.4 0 12" />
+        <path d="M15.4 5.9c1.7 3.6 1.7 8.4 0 12" />
+      </g>
+      <rect x="9" y="18.4" width="6" height="1.8" rx="0.7" fill="#7c4a05" />
+      <line x1="12" y1="20.2" x2="12" y2="23.5" stroke="#df8a0c" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// A miniature of the course page: a query and the table it returns. Drawn in code, so it stays
+// sharp at any size and needs no screenshot file.
+function PaperLanternPreview() {
+  const { t } = useLanguage()
+  const rows = [
+    ['Programming', '1'],
+    ['Game Design', '1'],
+    ['Art', '2'],
+    ['Audio', '2'],
+  ]
+
+  return (
+    <a
+      href={links.paperLanternSite}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t.featured.paperLantern.imageAlt}
+      className="block transition-opacity hover:opacity-90"
+    >
+      <BrowserFrame url="database.suleymankilinc.com">
+        <div className="bg-[#0c0a09] p-5 sm:p-6" aria-hidden>
+          <p className="font-geist-mono flex items-center gap-2 text-xs text-amber-100/90">
+            <LanternMark />
+            <span>
+              paper-lantern<span className="text-amber-400">.</span>db
+            </span>
+          </p>
+          <p className="font-geist-mono mt-5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px] text-zinc-200">
+            <span className="text-amber-300">SELECT</span> * <span className="text-amber-300">FROM</span> departments;
+          </p>
+          <div className="mt-3 overflow-hidden rounded-lg border border-white/10">
+            <table className="font-geist-mono w-full text-[12px]">
+              <thead>
+                <tr className="bg-white/[0.04] text-zinc-400">
+                  <th className="px-3 py-1.5 text-left font-medium">department_name</th>
+                  <th className="px-3 py-1.5 text-left font-medium">floor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([name, floor]) => (
+                  <tr key={name} className="border-t border-white/[0.06] text-zinc-200">
+                    <td className="px-3 py-1.5">{name}</td>
+                    <td className="px-3 py-1.5">{floor}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="font-geist-mono mt-3 text-[11px] text-zinc-500">4 rows × 2 columns = 8 values</p>
+        </div>
+      </BrowserFrame>
+    </a>
+  )
+}
+
 export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures }) {
   const { t, language } = useLanguage()
   const f = t.featured
@@ -176,7 +252,7 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
     games: perfhub.games,
   }
 
-  // To add a third project, append another <CaseStudy> here and its text to both locale files.
+  // To add another project, append a <CaseStudy> here and its text to both locale files.
   return (
     <section id="projects" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
@@ -245,6 +321,34 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
                 </ButtonLink>
               }
               media={<HalcyonPipeline />}
+            />
+          </Reveal>
+
+          <Reveal>
+            <CaseStudy
+              id="paper-lantern"
+              tag={f.paperLantern.tag}
+              name={f.paperLantern.name}
+              note={f.paperLantern.note}
+              problem={f.paperLantern.problem}
+              built={f.paperLantern.built}
+              measured={f.paperLantern.measured}
+              measuredLabel={f.paperLantern.measuredLabel}
+              metrics={f.paperLantern.metrics}
+              stack={['PostgreSQL', 'PGlite · WebAssembly', 'React', 'TypeScript', 'Docker']}
+              actions={
+                <>
+                  <ButtonLink href={links.paperLanternSite} variant="primary" external>
+                    {f.paperLantern.open}
+                    <ArrowUpRightIcon />
+                  </ButtonLink>
+                  <ButtonLink href={links.paperLanternRepo} external>
+                    <GitHubIcon />
+                    {f.source}
+                  </ButtonLink>
+                </>
+              }
+              media={<PaperLanternPreview />}
             />
           </Reveal>
         </div>
