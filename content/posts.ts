@@ -24,6 +24,195 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'did-ai-break-encryption',
+    date: '2026-12-08',
+    readingMinutes: 6,
+    en: {
+      title: 'Did AI break encryption? What is published, what is withheld, and what I measured',
+      summary:
+        'Rumours, a US government statement and two announcements that involve Anthropic. There are two separate stories here, and only one of them can be checked from outside. Plus a small script that tests whether a site already accepts post-quantum key exchange.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'In the first week of December 2026 the US government, then nine technology companies, then Anthropic and OpenAI published statements about cryptography. I read them to answer one question: has AI broken encryption? Nothing I read shows a demonstrated break of anything in use. The longer answer is less comfortable, because part of the story is being withheld.',
+        },
+        { type: 'h2', text: 'A conflict of interest, stated up front' },
+        {
+          type: 'p',
+          text: 'Anthropic is one of the parties in this story. It makes Claude, and I use Claude Code to build this site and to help write these posts. Read what follows with that in mind. I link the original texts so you can check me, and where something rests only on a company\'s word, I say so.',
+        },
+        { type: 'h2', text: 'What "post-quantum" means, briefly' },
+        {
+          type: 'p',
+          text: 'When your browser opens a secure site, it agrees on a secret key with the server and checks a signature that proves who the server is. The methods widely used for both rest on maths that a large enough quantum computer could solve. No such computer exists today, but encrypted traffic can be recorded now and decrypted later, which is why key agreement is being replaced first. Post-quantum cryptography means methods designed to resist quantum attacks. Two of the NIST standards are ML-KEM, for key agreement, and ML-DSA, for signatures.',
+        },
+        { type: 'h2', text: 'Two stories that are easy to mix up' },
+        {
+          type: 'p',
+          text: 'The first one is public. On 30 November Anthropic put [four papers and a Lean formalization](https://github.com/anthropics/formal-math/tree/main/lattices) on GitHub; the README says the results were discovered by an internal research Claude model. The most prominent claim is a quantum algorithm against the lattice problems underneath ML-KEM and ML-DSA.',
+        },
+        {
+          type: 'p',
+          text: 'The second one is not public. On 2 December the Office of the National Cyber Director, the NSA and CISA issued a [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities): AI companies had disclosed discoveries that affect the security of some cryptography in use, and the current assessment was that this is not an immediate and widespread threat. No algorithm is named. On 5 December [Anthropic and OpenAI said](https://www.anthropic.com/news/joint-statement-cryptography) that, while testing unreleased models, they had separately found weaknesses in some of the cryptography that protects the internet. They are not publishing their methods. They say these weaknesses do not affect NIST\'s post-quantum standards and are unrelated to the lattice papers.',
+        },
+        { type: 'h2', text: 'The public part: serious research, not a practical threat' },
+        {
+          type: 'p',
+          text: 'The [Cryptography Incident Review Group](https://cirg.org/statements/1/), a group of cryptographers from universities and industry, saw the results early and published an initial assessment:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Against ML-KEM and ML-DSA, the new attack needs vastly more computation than attacks that were already known, and those were already far out of reach. It also needs large-scale quantum computation.',
+            'To give a sense of scale, they write that even 2^1000 quantum operations would be far below its cost for the smallest parameter sets. For comparison, [Cloudflare notes](https://blog.cloudflare.com/pq-is-still-safe/) that the security target for the smaller ML-DSA instance is 2^128.',
+            'The significance is asymptotic: if these standards were scaled up in a certain way, their quantum security would grow much more slowly than people believed. The group also says it is reasonable to expect the attack to be improved. "Not practical today" is not the same as "case closed".',
+            'According to the group, Anthropic said it found no improvement in classical, non-quantum attacks on any mainstream lattice system.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Their recommendation is to continue the move to post-quantum cryptography, not to delay it. I did not read the four papers, I have not rebuilt the Lean proofs, and I could not judge the mathematics myself.',
+        },
+        { type: 'h2', text: 'The withheld part: nothing to check yet' },
+        {
+          type: 'p',
+          text: 'What is known: two AI companies say they found weaknesses, and the US government says it was told. Nine companies (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle) [back the call](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) to move to the NIST standards as soon as possible. Cloudflare says it has brought its own target forward from 2029 to 2027, and Anthropic and OpenAI say they will migrate in the first half of 2027.',
+        },
+        {
+          type: 'p',
+          text: 'What is not known: which cryptography, how serious it is, how much effort it took, and whether anyone outside can reproduce it. You may have seen claims that a particular system has been broken. None of the statements I read says that, so I treat those claims as rumours. The NSA\'s own pages refused my requests, so I say nothing about what its advisory contains.',
+        },
+        {
+          type: 'p',
+          text: 'Holding back details while systems are fixed is a normal part of responsible disclosure. It also means that for now the public has to take this on trust, from parties that include the company whose model helped write this sentence. The review group asks AI labs to share what they tried, which systems resisted and how much effort went in. I think that is the right thing to ask.',
+        },
+        { type: 'h2', text: 'What I measured on my own sites' },
+        {
+          type: 'p',
+          text: 'One part of the migration you can check from your own computer. Web connections have a hybrid key exchange called X25519MLKEM768, which combines the classical X25519 with ML-KEM, so that both would have to fail. My [short script](https://github.com/SuleymanKilincc/blog-experiments/tree/main/post-quantum-check) connects to a server twice, once offering only X25519 and once offering only the hybrid. On 8 December, from my connection:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'suleymankilinc.com and database.suleymankilinc.com accepted the hybrid.',
+            'cloudflare.com and www.google.com accepted it too.',
+            'github.com refused the hybrid while accepting X25519. That is useful as a control: it shows the test can say no.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'I did nothing to get this. Both of my sites are served by Netlify, and the support came with it. It is also only half of the job: all five certificates, mine included, still use classical elliptic-curve keys. And the test shows that a server accepts the hybrid when asked, not that every visitor uses it, which depends on their browser. It says nothing about email, SSH or data stored on a server.',
+        },
+        { type: 'h2', text: 'What I would do now' },
+        {
+          type: 'ul',
+          items: [
+            'Keep your browser and operating system up to date.',
+            'If you run a website, run the check. If it refuses the hybrid, look at what your host or CDN offers.',
+            'If you write software, do not wire one algorithm into everything. Make it replaceable, and do not write your own cryptography.',
+            'Do not make decisions based on rumours about a specific algorithm.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'I will update this post if the withheld findings are published or reviewed by people outside the companies.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Yapay zeka şifrelemeyi kırdı mı? Yayınlanan, saklanan ve kendi ölçtüğüm',
+      summary:
+        'Söylentiler, ABD hükümetinden bir açıklama ve Anthropic\'in de içinde olduğu iki duyuru. Ortada iki ayrı hikaye var ve sadece biri dışarıdan kontrol edilebiliyor. Ayrıca bir sitenin kuantum sonrası anahtar değişimini kabul edip etmediğini test eden küçük bir betik.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Aralık 2026\'nın ilk haftasında önce ABD hükümeti, sonra dokuz teknoloji şirketi, sonra da Anthropic ile OpenAI kriptografiyle ilgili açıklamalar yayınladı. Tek bir soruya cevap bulmak için okudum: yapay zeka şifrelemeyi kırdı mı? Okuduklarımın hiçbiri, kullanımdaki bir şeyin kırıldığını göstermiyor. Uzun cevap ise daha az rahatlatıcı, çünkü hikayenin bir kısmı saklanıyor.',
+        },
+        { type: 'h2', text: 'Baştan söylenen bir çıkar çatışması' },
+        {
+          type: 'p',
+          text: 'Anthropic bu hikayenin taraflarından biri. Claude\'u o yapıyor ve ben bu siteyi yapmak ve bu yazıları yazmaya yardım etmek için Claude Code kullanıyorum. Aşağıdakileri bunu bilerek okuyun. Beni kontrol edebilmeniz için asıl metinlere bağlantı veriyorum; bir şey yalnızca bir şirketin sözüne dayanıyorsa bunu belirtiyorum.',
+        },
+        { type: 'h2', text: 'Kısaca "kuantum sonrası" ne demek' },
+        {
+          type: 'p',
+          text: 'Tarayıcınız güvenli bir siteyi açarken sunucuyla gizli bir anahtar üzerinde anlaşır ve sunucunun kim olduğunu kanıtlayan bir imzayı kontrol eder. İkisi için yaygın olarak kullanılan yöntemler, yeterince büyük bir kuantum bilgisayarın çözebileceği bir matematiğe dayanıyor. Bugün böyle bir bilgisayar yok, ama şifreli trafik şimdi kaydedilip ileride çözülebilir; bu yüzden önce anahtar anlaşması değiştiriliyor. Kuantum sonrası şifreleme, kuantum saldırılarına dayanacak şekilde tasarlanmış yöntemler demek. NIST standartlarından ikisi, anahtar anlaşması için ML-KEM ve imza için ML-DSA.',
+        },
+        { type: 'h2', text: 'Kolayca karışan iki hikaye' },
+        {
+          type: 'p',
+          text: 'Birincisi açık. 30 Kasım\'da Anthropic, GitHub\'a [dört makale ve bir Lean biçimselleştirmesi](https://github.com/anthropics/formal-math/tree/main/lattices) koydu; README dosyasına göre sonuçları şirket içi bir araştırma Claude modeli bulmuş. En dikkat çeken iddia, ML-KEM ve ML-DSA\'nın altındaki kafes problemlerine karşı bir kuantum algoritması.',
+        },
+        {
+          type: 'p',
+          text: 'İkincisi açık değil. 2 Aralık\'ta ABD Ulusal Siber Direktörlüğü, NSA ve CISA [ortak bir açıklama](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) yayınladı: yapay zeka şirketleri, kullanımdaki bazı kriptografinin güvenliğini etkileyen bulgular bildirmişti ve mevcut değerlendirmeye göre bu, hemen ve yaygın bir tehdit değildi. Hiçbir algoritma adı verilmiyor. 5 Aralık\'ta [Anthropic ve OpenAI](https://www.anthropic.com/news/joint-statement-cryptography), yayınlanmamış modelleri test ederken interneti koruyan bazı kriptografide ayrı ayrı zayıflıklar bulduklarını açıkladı. Yöntemlerini yayınlamıyorlar. Bu zayıflıkların NIST\'in kuantum sonrası standartlarını etkilemediğini ve kafes makaleleriyle ilgisiz olduğunu söylüyorlar.',
+        },
+        { type: 'h2', text: 'Açık kısım: ciddi bir araştırma, pratik bir tehdit değil' },
+        {
+          type: 'p',
+          text: 'Üniversitelerden ve sektörden kriptografların oluşturduğu [Cryptography Incident Review Group](https://cirg.org/statements/1/) sonuçları erkenden gördü ve bir ilk değerlendirme yayınladı:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'ML-KEM ve ML-DSA\'ya karşı yeni saldırı, zaten bilinen saldırılardan çok daha fazla hesaplama istiyor; o saldırılar da zaten erişilemeyecek kadar uzaktaydı. Üstelik büyük ölçekli kuantum hesaplama gerektiriyor.',
+            'Ölçek için şöyle yazıyorlar: en küçük parametre setlerinde 2^1000 kuantum işlemi bile saldırının maliyetinin çok altında kalır. Karşılaştırma için [Cloudflare](https://blog.cloudflare.com/pq-is-still-safe/), küçük ML-DSA sürümünün güvenlik hedefinin 2^128 olduğunu hatırlatıyor.',
+            'Önemi asimptotik: bu standartlar belirli bir biçimde büyütülseydi, kuantum güvenlikleri sanıldığından çok daha yavaş artardı. Grup, saldırının geliştirilmesinin de beklenebileceğini söylüyor. "Bugün pratik değil" ile "konu kapandı" aynı şey değil.',
+            'Gruba göre Anthropic, yaygın kafes sistemlerinin hiçbirine karşı klasik, yani kuantum olmayan saldırılarda bir ilerleme bulmadığını söylemiş.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Grubun önerisi, kuantum sonrası şifrelemeye geçişi geciktirmeden sürdürmek. Ben dört makaleyi okumadım, Lean ispatlarını yeniden derlemedim ve matematiği kendim değerlendiremem.',
+        },
+        { type: 'h2', text: 'Saklanan kısım: henüz kontrol edilecek bir şey yok' },
+        {
+          type: 'p',
+          text: 'Bilinen: iki yapay zeka şirketi zayıflık bulduğunu söylüyor, ABD hükümeti de kendisine bildirildiğini söylüyor. Dokuz şirket (Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI ve Oracle) NIST standartlarına bir an önce geçilmesi [çağrısını destekliyor](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography). Cloudflare kendi hedefini 2029\'dan 2027\'ye çektiğini söylüyor; Anthropic ve OpenAI de 2027\'nin ilk yarısında geçeceklerini açıkladı.',
+        },
+        {
+          type: 'p',
+          text: 'Bilinmeyen: hangi kriptografi, ne kadar ciddi, ne kadar emek harcandı ve dışarıdan biri bunu tekrarlayabiliyor mu. Belirli bir sistemin kırıldığına dair iddialar görmüş olabilirsiniz. Okuduğum açıklamaların hiçbiri bunu söylemiyor, o yüzden bunları söylenti sayıyorum. NSA\'nın kendi sayfaları isteklerimi reddetti, bu yüzden tavsiye metninde ne yazdığı hakkında bir şey söylemiyorum.',
+        },
+        {
+          type: 'p',
+          text: 'Sistemler onarılırken ayrıntıları saklamak, sorumlu bildirimin normal bir parçası. Ama bu aynı zamanda, şimdilik buna güvenmek zorunda olduğumuz anlamına geliyor; güvendiklerimizin arasında bu cümlenin yazılmasına yardım eden modelin şirketi de var. İnceleme grubu, yapay zeka laboratuvarlarından neyi denediklerini, hangi sistemlerin dayandığını ve ne kadar emek harcadıklarını paylaşmalarını istiyor. Bence doğru olan bunu istemek.',
+        },
+        { type: 'h2', text: 'Kendi sitelerimde ölçtüğüm' },
+        {
+          type: 'p',
+          text: 'Geçişin bir kısmını kendi bilgisayarınızdan kontrol edebilirsiniz. Web bağlantılarında X25519MLKEM768 adlı karma bir anahtar değişimi var; klasik X25519 ile ML-KEM\'i birleştiriyor, yani kırmak için ikisinin de aşılması gerekiyor. [Kısa betiğim](https://github.com/SuleymanKilincc/blog-experiments/tree/main/post-quantum-check) bir sunucuya iki kez bağlanıyor: birinde yalnızca X25519 öneriyor, diğerinde yalnızca karma yöntemi. 8 Aralık\'ta, kendi bağlantımdan:',
+        },
+        {
+          type: 'ul',
+          items: [
+            'suleymankilinc.com ve database.suleymankilinc.com karma yöntemi kabul etti.',
+            'cloudflare.com ve www.google.com da kabul etti.',
+            'github.com, X25519\'u kabul ederken karma yöntemi reddetti. Bu bir kontrol olarak işe yarıyor: testin "hayır" diyebildiğini gösteriyor.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bunun için hiçbir şey yapmadım. İki sitemi de Netlify sunuyor ve destek onunla birlikte geldi. Üstelik bu işin yalnızca yarısı: benimkiler dahil beş sertifikanın hepsi hâlâ klasik eliptik eğri anahtarı kullanıyor. Test ayrıca sunucunun istendiğinde karma yöntemi kabul ettiğini gösteriyor, her ziyaretçinin onu kullandığını değil; bu, tarayıcıya bağlı. E-posta, SSH ya da sunucuda saklanan veri hakkında ise hiçbir şey söylemiyor.',
+        },
+        { type: 'h2', text: 'Şimdi ne yapardım' },
+        {
+          type: 'ul',
+          items: [
+            'Tarayıcınızı ve işletim sisteminizi güncel tutun.',
+            'Bir web sitesi işletiyorsanız testi çalıştırın. Karma yöntemi reddediyorsa barındırma veya CDN sağlayıcınızın ne sunduğuna bakın.',
+            'Yazılım yazıyorsanız tek bir algoritmayı her yere gömmeyin. Değiştirilebilir yapın ve kendi şifrelemenizi yazmayın.',
+            'Belirli bir algoritmayla ilgili söylentilere göre karar vermeyin.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Saklanan bulgular yayınlanırsa ya da şirketlerin dışından kişilerce incelenirse bu yazıyı güncelleyeceğim.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'riemann-hypothesis-claude-what-has-been-checked',
     date: '2026-12-01',
     readingMinutes: 6,
