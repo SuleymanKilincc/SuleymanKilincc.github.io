@@ -9,6 +9,7 @@ export type WaveMood = {
   ribbons: [Rgb, Rgb, Rgb]
   highlight: Rgb // folds, edges and motes
   motes: number // how strongly the motes show
+  body: number // how solid a ribbon is between its folds
   glowTop: string
   glowBottom: string
 }
@@ -63,10 +64,11 @@ export function waveMood(now: Date, search: string, light = false): WaveMood {
     const calmLevel = 1 + (level - 0.95) * 0.4 // the hour matters less on white
     return {
       hue,
-      level: calmLevel * 0.85,
-      ribbons: [hsl(hue + 8, 0.72, 0.5), hsl(hue - 14, 0.75, 0.42), hsl(hue + 38, 0.65, 0.58)],
-      highlight: hsl(hue, 0.7, 0.45),
-      motes: 0.45,
+      level: calmLevel * 1.15,
+      ribbons: [hsl(hue + 8, 0.75, 0.48), hsl(hue - 14, 0.8, 0.4), hsl(hue + 38, 0.68, 0.56)],
+      highlight: hsl(hue, 0.75, 0.42),
+      motes: 0.5,
+      body: 1.1,
       glowTop: rgba(hsl(hue + 27, 0.8, 0.66), 0.16 * calmLevel),
       glowBottom: rgba(hsl(hue - 8, 0.8, 0.55), 0.12 * calmLevel),
     }
@@ -78,6 +80,7 @@ export function waveMood(now: Date, search: string, light = false): WaveMood {
     ribbons: [hsl(hue + 8, 0.82, 0.57), hsl(hue - 14, 0.8, 0.52), hsl(hue + 38, 0.8, 0.66)],
     highlight: hsl(hue, 0.9, 0.86),
     motes: level,
+    body: 0.6,
     glowTop: rgba(hsl(hue + 27, 0.48, 0.42), 0.16 * level),
     glowBottom: rgba(hsl(hue - 8, 0.78, 0.31), 0.14 * level),
   }

@@ -10,7 +10,7 @@ export default function About() {
   return (
     <section id="about" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={a.eyebrow} title={a.title} />
+        <SectionHeading title={a.title} />
 
         <div className="halo grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <Reveal>

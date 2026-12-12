@@ -14,10 +14,9 @@ export default function Hero({ cv }: { cv: CvLinks }) {
 
   return (
     <section id="top" className="font-geist relative overflow-hidden">
-      {/* Soft accent light and a faint grid, masked so they fade out toward the edges */}
+      {/* Soft accent light behind the name */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-400/[0.07] blur-3xl" />
-        <div className="hero-grid absolute inset-0" />
       </div>
 
       <div className="halo relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">

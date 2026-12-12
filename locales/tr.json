@@ -32,7 +32,6 @@
     }
   },
   "featured": {
-    "eyebrow": "Seçili çalışmalar",
     "title": "Öne çıkan projeler",
     "subtitle": "Her biri için: problem, ne geliştirdiğim ve neyi ölçtüğüm.",
     "labels": {
@@ -131,7 +130,6 @@
     "readLess": "Daha az göster"
   },
   "about": {
-    "eyebrow": "Hakkımda",
     "title": "Neredeyim, nereye gidiyorum",
     "body": "Cevabı doğrulanabilen problemleri seviyorum. Bir şey yaptığımda gerçekte ne kadar iyi çalıştığını bilmek isterim; bu yüzden ölçerim, eksik kaldığı yerleri yazarım ve gerçekten bozuk olan kısmı düzeltirim. Bu alışkanlığın işe yaradığı ve gerçek sistemler geliştirmiş mühendislerden öğrenebileceğim bir ekip arıyorum.",
     "timeline": [
@@ -169,7 +167,6 @@
     ]
   },
   "skills": {
-    "eyebrow": "Yetenekler",
     "title": "Kullandığım araçlar",
     "groups": [
       {
@@ -212,7 +209,6 @@
     ]
   },
   "ai": {
-    "eyebrow": "Yapay zeka",
     "title": "Yapay zekayı nasıl kullanıyorum",
     "lead": "Son projelerimdeki kodun büyük kısmını bir yapay zeka kodlama asistanı olan Claude Code ile birlikte yazdım. Bunu commit geçmişinde bulmanızdansa en baştan söylemeyi tercih ederim.",
     "items": [
@@ -243,7 +239,6 @@
     "readPost": "Tüm yazılar →"
   },
   "blog": {
-    "eyebrow": "Blog",
     "title": "Yazılım geliştirmek ve ölçmek üzerine notlar",
     "subtitle": "Projelerimi geliştirirken öğrendiklerimin daha uzun anlatımları.",
     "readMore": "Yazıyı oku",
@@ -254,7 +249,6 @@
     "downloadPdf": "PDF indir"
   },
   "contact": {
-    "eyebrow": "İletişim",
     "title": "Konuşalım",
     "desc": "2027 için stajyer mi arıyorsunuz, ya da projelerimden biri hakkında konuşmak mı istiyorsunuz? Bana en hızlı e-postayla ulaşabilirsiniz.",
     "email": "E-posta gönder",

@@ -12,7 +12,7 @@ export default function HowIUseAI() {
   return (
     <section id="ai" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={a.eyebrow} title={a.title} subtitle={a.lead} />
+        <SectionHeading title={a.title} subtitle={a.lead} />
 
         <div className="grid gap-4 sm:grid-cols-2">
           {a.items.map((item, index) => (

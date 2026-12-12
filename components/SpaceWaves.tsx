@@ -51,12 +51,12 @@ const RIBBON_VERTEX = `
 const RIBBON_FRAGMENT = `
   precision mediump float;
   uniform vec3 uColour, uHighlight;
-  uniform float uAlpha;
+  uniform float uAlpha, uBody;
   varying float vX, vFold, vEdge;
 
   void main() {
     float fade = smoothstep(0.0, 0.2, vX) * (1.0 - smoothstep(0.8, 1.0, vX));
-    float alpha = uAlpha * fade * (0.45 + 1.2 * vFold + 0.9 * vEdge);
+    float alpha = uAlpha * fade * (uBody + 1.2 * vFold + 0.9 * vEdge);
     vec3 colour = mix(uColour, uHighlight, vFold * 0.45);
     gl_FragColor = vec4(colour * alpha, alpha);
   }
@@ -158,7 +158,7 @@ function grid() {
 
 export default function SpaceWaves() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const reading = usePathname().startsWith('/blog/') // long text with no card behind it
+  const reading = usePathname().startsWith('/blog') // long text with no card behind it
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -227,6 +227,7 @@ export default function SpaceWaves() {
         gl.uniform3fv(ribbon.uniform('uColour'), mood.ribbons[index])
         gl.uniform3fv(ribbon.uniform('uHighlight'), mood.highlight)
         gl.uniform1f(ribbon.uniform('uAlpha'), item.alpha * mood.level * (1 + 0.35 * energy))
+        gl.uniform1f(ribbon.uniform('uBody'), mood.body)
         gl.drawArrays(gl.TRIANGLES, 0, vertices)
       })
 
@@ -270,11 +271,14 @@ export default function SpaceWaves() {
       const seconds = Math.min(elapsed, 100) / 1000
       last = now
 
+      // A jump of several screens (a new page, a restored position) is not scrolling.
+      if (Math.abs(window.scrollY - scroll) > window.innerHeight * 3) scroll = window.scrollY
       const previous = scroll
       scroll += (window.scrollY - scroll) * (1 - Math.exp(-seconds * 7))
       const speed = seconds > 0 ? Math.abs(scroll - previous) / seconds : 0
       energy += (Math.min(speed / 1400, 1) - energy) * (1 - Math.exp(-seconds * 3.5))
-      flow += seconds * (1 + 1.5 * energy) + (scroll - previous) * 0.0022
+      const push = Math.max(-2 * seconds, Math.min(2 * seconds, (scroll - previous) * 0.0022))
+      flow += seconds * (1 + 0.8 * energy) + push
       draw()
     }
 

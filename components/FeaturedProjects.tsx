@@ -256,7 +256,7 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
   return (
     <section id="projects" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={f.eyebrow} title={f.title} subtitle={f.subtitle} />
+        <SectionHeading title={f.title} subtitle={f.subtitle} />
 
         <div className="space-y-6">
           <Reveal>

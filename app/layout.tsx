@@ -2,10 +2,12 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import SpaceWaves from '@/components/SpaceWaves'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Chakra_Petch, Geist, Geist_Mono } from 'next/font/google'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-geist-mono' })
+// Headings only: squared letterforms with a console feel, to go with the ribbons.
+const display = Chakra_Petch({ weight: ['500', '600'], subsets: ['latin', 'latin-ext'], variable: '--font-display' })
 
 // Cloudflare Web Analytics: page views per URL, no cookies, so no consent banner.
 // The site token is public by design (it ships in every page). It is only included in
@@ -48,7 +50,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         {/* Runs before the first paint, so a saved light theme never flashes dark */}
         <script

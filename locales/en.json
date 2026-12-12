@@ -32,7 +32,6 @@
     }
   },
   "featured": {
-    "eyebrow": "Selected work",
     "title": "Featured projects",
     "subtitle": "For each one: the problem, what I built, and what I measured.",
     "labels": {
@@ -131,7 +130,6 @@
     "readLess": "Show less"
   },
   "about": {
-    "eyebrow": "About",
     "title": "Where I am, and where I'm going",
     "body": "I like problems where the answer can be checked. When I build something, I want to know how well it actually works, so I measure it, write down where it falls short, and fix the part that's really broken. I'm looking for a team where that habit is useful and where I can learn from engineers who've shipped real systems.",
     "timeline": [
@@ -169,7 +167,6 @@
     ]
   },
   "skills": {
-    "eyebrow": "Skills",
     "title": "Tools I work with",
     "groups": [
       {
@@ -212,7 +209,6 @@
     ]
   },
   "ai": {
-    "eyebrow": "AI",
     "title": "How I use AI",
     "lead": "Most of the code in my recent projects was written together with Claude Code, an AI coding assistant. I'd rather tell you up front than have you find it in the commit history.",
     "items": [
@@ -243,7 +239,6 @@
     "readPost": "All posts →"
   },
   "blog": {
-    "eyebrow": "Blog",
     "title": "Notes on building and measuring software",
     "subtitle": "Longer write-ups of what I learned while building my projects.",
     "readMore": "Read post",
@@ -254,7 +249,6 @@
     "downloadPdf": "Download PDF"
   },
   "contact": {
-    "eyebrow": "Contact",
     "title": "Let's talk",
     "desc": "Hiring an intern for 2027, or want to talk about one of my projects? Email is the fastest way to reach me.",
     "email": "Send an email",

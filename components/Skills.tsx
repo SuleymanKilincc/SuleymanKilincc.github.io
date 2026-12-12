@@ -10,11 +10,11 @@ export default function Skills() {
   return (
     <section id="skills" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={s.eyebrow} title={s.title} />
+        <SectionHeading title={s.title} />
 
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
+        <div className="surface grid overflow-hidden rounded-2xl border border-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
           {s.groups.map((group, index) => (
-            <Reveal key={group.name} delay={index * 0.05} className="bg-card p-6">
+            <Reveal key={group.name} delay={index * 0.05} className="p-6 shadow-[0_0_0_0.5px_rgb(var(--overlay)/0.1)]">
               <h3 className="font-geist-mono text-xs uppercase tracking-[0.15em] text-zinc-400">{group.name}</h3>
               <ul className="mt-4 space-y-2">
                 {group.items.map(item => (

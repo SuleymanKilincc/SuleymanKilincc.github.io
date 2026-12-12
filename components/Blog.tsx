@@ -20,7 +20,7 @@ export function BlogIndex() {
   return (
     <section className="halo font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
       <div className="mx-auto max-w-3xl">
-        <SectionHeading eyebrow={b.eyebrow} title={b.title} subtitle={b.subtitle} />
+        <SectionHeading title={b.title} subtitle={b.subtitle} />
         <a href="/blog/rss.xml" className="font-geist-mono -mt-6 mb-8 inline-block text-xs text-zinc-400 hover:text-cyan-200">
           {b.rss} ↗
         </a>

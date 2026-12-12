@@ -34,10 +34,9 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   )
 }
 
-export function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
+export function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <Reveal className="halo mb-10 sm:mb-14 max-w-2xl">
-      <p className="font-geist-mono text-xs uppercase tracking-[0.2em] text-cyan-300/80 mb-3">{eyebrow}</p>
       <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-50">{title}</h2>
       {subtitle && <p className="mt-4 text-zinc-400 leading-relaxed">{subtitle}</p>}
     </Reveal>
