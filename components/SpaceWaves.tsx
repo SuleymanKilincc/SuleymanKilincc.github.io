@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { waveMood } from '@/lib/waveMood'
 
 // The backdrop behind the whole site: translucent silk ribbons that glow where they fold, with
@@ -55,7 +56,7 @@ const RIBBON_FRAGMENT = `
 
   void main() {
     float fade = smoothstep(0.0, 0.2, vX) * (1.0 - smoothstep(0.8, 1.0, vX));
-    float alpha = uAlpha * fade * (0.45 + 2.0 * vFold + 1.6 * vEdge);
+    float alpha = uAlpha * fade * (0.45 + 1.2 * vFold + 0.9 * vEdge);
     vec3 colour = mix(uColour, uHighlight, vFold * 0.45);
     gl_FragColor = vec4(colour * alpha, alpha);
   }
@@ -157,6 +158,7 @@ function grid() {
 
 export default function SpaceWaves() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const reading = usePathname().startsWith('/blog/') // long text with no card behind it
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -237,7 +239,7 @@ export default function SpaceWaves() {
       gl.uniform1f(mote.uniform('uScroll'), scroll)
       gl.uniform1f(mote.uniform('uRatio'), ratio)
       gl.uniform3fv(mote.uniform('uHighlight'), mood.highlight)
-      gl.uniform1f(mote.uniform('uLevel'), mood.level)
+      gl.uniform1f(mote.uniform('uLevel'), mood.motes)
       gl.drawArrays(gl.POINTS, 0, moteCount)
     }
 
@@ -253,7 +255,7 @@ export default function SpaceWaves() {
 
     // The glow behind the canvas is plain CSS, so it gets the month's colour too.
     const refreshMood = () => {
-      mood = waveMood(new Date(), window.location.search)
+      mood = waveMood(new Date(), window.location.search, document.documentElement.dataset.theme === 'light')
       canvas.parentElement?.style.setProperty('--wave-glow-top', mood.glowTop)
       canvas.parentElement?.style.setProperty('--wave-glow-bottom', mood.glowBottom)
       draw()
@@ -300,6 +302,8 @@ export default function SpaceWaves() {
     refreshMood()
     start()
     const moodTimer = window.setInterval(refreshMood, MOOD_CHECK_MS)
+    const themeWatcher = new MutationObserver(refreshMood)
+    themeWatcher.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     window.addEventListener('resize', resize)
     document.addEventListener('visibilitychange', start)
     reducedMotion.addEventListener('change', start)
@@ -308,6 +312,7 @@ export default function SpaceWaves() {
     return () => {
       stop()
       window.clearInterval(moodTimer)
+      themeWatcher.disconnect()
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', start)
       reducedMotion.removeEventListener('change', start)
@@ -324,7 +329,7 @@ export default function SpaceWaves() {
 
   return (
     <div aria-hidden className="space-waves pointer-events-none fixed left-0 top-0 -z-10 w-full print:hidden">
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas ref={canvasRef} className={`h-full w-full ${reading ? 'opacity-50' : ''}`} />
     </div>
   )
 }

@@ -51,7 +51,7 @@ function CaseStudy({
   // behind "Read more". From lg up the text sits beside the media and is always open.
   // The id doubles as an anchor, so old links to /#perfhub still land on the project.
   return (
-    <article id={id} className="scroll-mt-24 grid gap-6 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-10 lg:[grid-template-areas:'head_media'_'body_media']">
+    <article id={id} className="scroll-mt-24 grid gap-6 surface rounded-2xl border border-white/[0.08] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-10 lg:[grid-template-areas:'head_media'_'body_media']">
       <div className="lg:[grid-area:head]">
         <p className="font-geist-mono text-xs text-cyan-300/80">{tag}</p>
         <h3 className="mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
@@ -123,7 +123,7 @@ function CaseStudy({
 
 function BrowserFrame({ children, url }: { children: ReactNode; url: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-zinc-900/60">
+    <div className="theme-dark overflow-hidden rounded-xl border border-white/10 bg-[#111116]">
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2">
         <span className="flex gap-1.5" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
@@ -142,7 +142,7 @@ function HalcyonPipeline() {
   const h = t.featured.halcyon
 
   return (
-    <figure className="rounded-xl border border-white/10 bg-zinc-900/60 p-5 sm:p-6">
+    <figure className="rounded-xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
       <figcaption className="font-geist-mono text-[11px] text-zinc-400">{h.pipelineTitle}</figcaption>
       <ol className="mt-5">
         {h.pipeline.map((stage, index) => (

@@ -18,7 +18,7 @@ export function BlogIndex() {
   const b = t.blog
 
   return (
-    <section className="font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
+    <section className="halo font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
       <div className="mx-auto max-w-3xl">
         <SectionHeading eyebrow={b.eyebrow} title={b.title} subtitle={b.subtitle} />
         <a href="/blog/rss.xml" className="font-geist-mono -mt-6 mb-8 inline-block text-xs text-zinc-400 hover:text-cyan-200">
@@ -119,7 +119,7 @@ export function PostBody({ slug }: { slug: string }) {
   }
 
   return (
-    <article className="post-article font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
+    <article className="post-article halo font-geist px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
       <div className="mx-auto max-w-2xl">
         <Link href="/blog" className="text-sm text-zinc-400 hover:text-zinc-200 print:hidden">
           ← {t.blog.back}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLanguage, Language } from '@/contexts/LanguageContext'
+import ThemeSwitch from '@/components/ThemeSwitch'
 
 function LanguageSwitch() {
   const { language, setLanguage, t } = useLanguage()
@@ -54,7 +55,7 @@ export default function Navbar() {
   return (
     <nav
       className={`font-geist fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || isOpen ? 'border-b border-white/[0.06] bg-[#0a0a0f]/80 backdrop-blur-xl' : 'border-b border-transparent'
+        scrolled || isOpen ? 'border-b border-white/[0.06] bg-page/80 backdrop-blur-xl' : 'border-b border-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
@@ -68,10 +69,14 @@ export default function Navbar() {
               {item.label}
             </a>
           ))}
-          <LanguageSwitch />
+          <div className="flex items-center gap-2">
+            <ThemeSwitch />
+            <LanguageSwitch />
+          </div>
         </div>
 
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeSwitch />
           <LanguageSwitch />
           <button
             onClick={() => setIsOpen(!isOpen)}

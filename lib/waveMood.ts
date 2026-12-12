@@ -8,6 +8,7 @@ export type WaveMood = {
   level: number // brightness, 1 is the reference
   ribbons: [Rgb, Rgb, Rgb]
   highlight: Rgb // folds, edges and motes
+  motes: number // how strongly the motes show
   glowTop: string
   glowBottom: string
 }
@@ -47,8 +48,9 @@ function hueOn(date: Date): number {
 // Brightest at 13:00, dimmest at 01:00.
 const levelAt = (hour: number) => 0.95 + 0.3 * Math.cos(((hour - 13) / 24) * Math.PI * 2)
 
-// `?month=10&hour=2` in the address previews another month or hour.
-export function waveMood(now: Date, search: string): WaveMood {
+// `?month=10&hour=2` in the address previews another month or hour. On a light page the same
+// hues are used darker, because there the ribbons shade the white instead of lighting the black.
+export function waveMood(now: Date, search: string, light = false): WaveMood {
   const params = new URLSearchParams(search)
   const month = Number(params.get('month'))
   const hourParam = params.get('hour')
@@ -57,11 +59,25 @@ export function waveMood(now: Date, search: string): WaveMood {
   const hue = Number.isInteger(month) && month >= 1 && month <= 12 ? MONTH_HUES[month - 1] : hueOn(now)
   const level = levelAt(hour >= 0 && hour < 24 ? hour : now.getHours() + now.getMinutes() / 60)
 
+  if (light) {
+    const calmLevel = 1 + (level - 0.95) * 0.4 // the hour matters less on white
+    return {
+      hue,
+      level: calmLevel * 0.85,
+      ribbons: [hsl(hue + 8, 0.72, 0.5), hsl(hue - 14, 0.75, 0.42), hsl(hue + 38, 0.65, 0.58)],
+      highlight: hsl(hue, 0.7, 0.45),
+      motes: 0.45,
+      glowTop: rgba(hsl(hue + 27, 0.8, 0.66), 0.16 * calmLevel),
+      glowBottom: rgba(hsl(hue - 8, 0.8, 0.55), 0.12 * calmLevel),
+    }
+  }
+
   return {
     hue,
     level,
     ribbons: [hsl(hue + 8, 0.82, 0.57), hsl(hue - 14, 0.8, 0.52), hsl(hue + 38, 0.8, 0.66)],
     highlight: hsl(hue, 0.9, 0.86),
+    motes: level,
     glowTop: rgba(hsl(hue + 27, 0.48, 0.42), 0.16 * level),
     glowBottom: rgba(hsl(hue - 8, 0.78, 0.31), 0.14 * level),
   }

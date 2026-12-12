@@ -14,7 +14,7 @@ export default function Skills() {
 
         <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
           {s.groups.map((group, index) => (
-            <Reveal key={group.name} delay={index * 0.05} className="bg-[#0a0a0f] p-6">
+            <Reveal key={group.name} delay={index * 0.05} className="bg-card p-6">
               <h3 className="font-geist-mono text-xs uppercase tracking-[0.15em] text-zinc-400">{group.name}</h3>
               <ul className="mt-4 space-y-2">
                 {group.items.map(item => (
@@ -27,7 +27,7 @@ export default function Skills() {
           ))}
         </div>
 
-        <Reveal className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <Reveal className="halo mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <span className="text-zinc-400">{s.spokenTitle}</span>
           {s.spoken.map(item => (
             <span key={item} className="font-geist-mono rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-300">

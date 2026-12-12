@@ -12,7 +12,7 @@ export default function Contact({ cv }: { cv: CvLinks }) {
   return (
     <section id="contact" className="font-geist scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
       <Reveal className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.02] px-6 py-14 sm:px-12 sm:py-20">
+        <div className="relative overflow-hidden surface rounded-3xl border border-white/[0.08] px-6 py-14 sm:px-12 sm:py-20">
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/[0.08] blur-3xl" />
           <p className="font-geist-mono text-xs uppercase tracking-[0.2em] text-cyan-300/80">{c.eyebrow}</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">{c.title}</h2>

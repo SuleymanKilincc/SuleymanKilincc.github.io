@@ -20,7 +20,7 @@ export default function Hero({ cv }: { cv: CvLinks }) {
         <div className="hero-grid absolute inset-0" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">
+      <div className="halo relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">
         <p
           className="fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1 text-xs font-medium text-emerald-300"
         >
