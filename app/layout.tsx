@@ -1,6 +1,7 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
+import SpaceWaves from '@/components/SpaceWaves'
 import { Geist, Geist_Mono } from 'next/font/google'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' })
@@ -49,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <body>
+        <SpaceWaves />
         {children}
         {ANALYTICS_TOKEN && (
           <Script

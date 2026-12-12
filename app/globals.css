@@ -23,6 +23,16 @@ body {
   background: rgba(103, 232, 249, 0.25);
 }
 
+/* Backdrop behind every page: a faint blue light so the black is not flat, under the moving waves.
+   lvh keeps it still when a phone's address bar slides away. */
+.space-waves {
+  height: 100vh;
+  height: 100lvh;
+  background:
+    radial-gradient(ellipse 80% 55% at 75% 0%, var(--wave-glow-top, rgba(49, 70, 160, 0.16)), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 20% 100%, var(--wave-glow-bottom, rgba(14, 116, 144, 0.14)), transparent 70%);
+}
+
 /* Faint grid behind the hero, faded out toward the edges */
 .hero-grid {
   background-image:
