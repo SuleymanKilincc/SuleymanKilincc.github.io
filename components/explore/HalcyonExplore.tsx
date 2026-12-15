@@ -334,6 +334,15 @@ export default function HalcyonExplore() {
                 {t.featured.halcyon.download}
               </a>
               <p className="mt-3 text-xs leading-relaxed text-zinc-400">{t.featured.halcyon.downloadNote}</p>
+              <h3 className="mt-5 text-sm font-medium text-zinc-50">{h.newsTitle}</h3>
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-zinc-400">
+                {h.news.map(item => (
+                  <li key={item} className="flex gap-2">
+                    <span className="text-cyan-200">·</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 <a href={links.halcyonRepo} target="_blank" rel="noreferrer" className="text-cyan-200 underline-offset-4 hover:underline">
                   {h.source} ↗

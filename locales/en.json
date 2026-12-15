@@ -59,7 +59,7 @@
       "formerly": "formerly Jarvis",
       "tag": "Desktop · Local AI",
       "problem": "Voice assistants usually send your audio to the cloud, and local ones tend to feel slow, because you wait for the whole answer before hearing anything.",
-      "built": "A streaming pipeline: voice activity detection, faster-whisper, a local qwen3.5 model through Ollama, and Piper speech synthesis. It speaks the first sentence while the rest is still being generated, can be interrupted mid-sentence, and picks models that fit the GPU's free memory, then checks that nothing spilled onto the CPU.",
+      "built": "A streaming pipeline: voice activity detection, faster-whisper, a local qwen3.5 model through Ollama, and Piper speech synthesis. It speaks the first sentence while the rest is still being generated, can be interrupted mid-sentence, and picks models that fit the GPU's free memory, then checks that nothing spilled onto the CPU. Version 0.3 adds its own window with saved chats, memory that it keeps only after a yes, cards that ask before it changes a file or runs a command, and a one-file Windows installer.",
       "measured": "1.1–1.6 s from the end of your sentence to the first sound back, on an RTX 4060 Laptop GPU. It's measured with a benchmark that feeds synthesised speech through the real pipeline; making that benchmark reproducible meant pinning three hidden sources of randomness.",
       "metrics": [
         {
@@ -442,7 +442,14 @@
         "Pick the largest models that fit in it.",
         "Load them, then check that nothing spilled onto the CPU. If it did, step down."
       ],
-      "modelsNote": "That check is why it also works on graphics cards it was never tested on."
+      "modelsNote": "That check is why it also works on graphics cards it was never tested on.",
+      "newsTitle": "What version 0.3 added",
+      "news": [
+        "Its own window, with saved chats, search, Markdown and a stop button.",
+        "It asks first: changing or deleting a file, running a command or downloading shows a card, and a log keeps what was allowed.",
+        "Memory: facts you ask it to remember stay on your computer only, and the settings list and delete them.",
+        "A one-file installer that shows every download with its size first. It also updates, repairs and uninstalls."
+      ]
     }
   }
 }

@@ -59,7 +59,7 @@
       "formerly": "eski adı Jarvis",
       "tag": "Masaüstü · Yerel yapay zeka",
       "problem": "Sesli asistanlar genellikle sesinizi buluta gönderir; yerel olanlar ise yavaş hissettirir, çünkü bir şey duymadan önce cevabın tamamını beklersiniz.",
-      "built": "Akışlı bir hat: ses aktivitesi algılama, faster-whisper, Ollama üzerinden yerel qwen3.5 modeli ve Piper ses sentezi. Cevabın geri kalanı üretilirken ilk cümleyi seslendiriyor, cümlenin ortasında sözü kesilebiliyor ve ekran kartının boş belleğine sığan modelleri seçip hiçbir şeyin işlemciye taşmadığını kontrol ediyor.",
+      "built": "Akışlı bir hat: ses aktivitesi algılama, faster-whisper, Ollama üzerinden yerel qwen3.5 modeli ve Piper ses sentezi. Cevabın geri kalanı üretilirken ilk cümleyi seslendiriyor, cümlenin ortasında sözü kesilebiliyor ve ekran kartının boş belleğine sığan modelleri seçip hiçbir şeyin işlemciye taşmadığını kontrol ediyor. 0.3 sürümü kendi penceresini, kayıtlı sohbetleri, yalnızca bir evetten sonra tuttuğu belleği, dosya değiştirmeden ya da komut çalıştırmadan önce soran kartları ve tek dosyalık bir Windows yükleyicisini getiriyor.",
       "measured": "RTX 4060 Laptop GPU'da cümleniz bittikten sonra ilk sese kadar 1,1–1,6 sn. Sentezlenmiş konuşmayı gerçek hattan geçiren bir benchmark ile ölçülüyor; bu benchmarkı tekrarlanabilir yapmak için gizli üç rastgelelik kaynağını sabitlemem gerekti.",
       "metrics": [
         {
@@ -442,7 +442,14 @@
         "Sığan en büyük modelleri seçer.",
         "Onları yükler, sonra hiçbir şeyin işlemciye taşmadığını kontrol eder. Taştıysa küçüğe geçer."
       ],
-      "modelsNote": "Bu kontrol sayesinde hiç denenmemiş ekran kartlarında da çalışır."
+      "modelsNote": "Bu kontrol sayesinde hiç denenmemiş ekran kartlarında da çalışır.",
+      "newsTitle": "0.3 sürümünün getirdikleri",
+      "news": [
+        "Kendi penceresi: kayıtlı sohbetler, arama, Markdown ve durdur düğmesi.",
+        "Önce sorar: bir dosyayı değiştirmek ya da silmek, komut çalıştırmak veya indirmek için kart gösterir, neye izin verildiğini bir günlük tutar.",
+        "Bellek: hatırlamasını istediğin bilgiler yalnızca bilgisayarında kalır, ayarlar bunları listeler ve siler.",
+        "Her indirmeyi önce boyutuyla gösteren tek dosyalık bir yükleyici. Güncelleme, onarım ve kaldırma da yapar."
+      ]
     }
   }
 }
