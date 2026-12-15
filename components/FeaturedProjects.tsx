@@ -283,6 +283,9 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
                     <GitHubIcon />
                     {f.source}
                   </ButtonLink>
+                  <ButtonLink href="/explore/perfhub">
+                    {f.perfhub.explore3d}
+                  </ButtonLink>
                 </>
               }
               media={

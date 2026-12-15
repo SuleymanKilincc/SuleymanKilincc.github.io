@@ -51,7 +51,8 @@
         "measurements": "recorded benchmarks",
         "error": "mean error on fitted runs"
       },
-      "imageAlt": "PerfHub results page for a Ryzen 5 7600 with an RTX 4070 at 1440p"
+      "imageAlt": "PerfHub results page for a Ryzen 5 7600 with an RTX 4070 at 1440p",
+      "explore3d": "Take it apart in 3D"
     },
     "halcyon": {
       "name": "Halcyon",
@@ -259,5 +260,159 @@
   "footer": {
     "rights": "Süleyman Kılınç",
     "built": "Built with Next.js, code and coffee ☕"
+  },
+  "explore": {
+    "title": "Inside a graphics card and a processor",
+    "subtitle": "Look at both or pick one. Drag to turn it, pull the slider to take it apart, click a part to see what it does and what PerfHub does with it.",
+    "modeLabel": "What to look at",
+    "modes": {
+      "both": {
+        "tab": "Both",
+        "title": "A graphics card and a processor",
+        "blurb": "The two chips PerfHub models. Together they draw every frame of a game: the processor prepares the work, the graphics card draws it."
+      },
+      "gpu": {
+        "tab": "Graphics card",
+        "title": "The graphics card (GPU)",
+        "blurb": "A graphics processor with thousands of small cores, its own fast memory, a board that feeds it power, and a cooler big enough to carry away a few hundred watts."
+      },
+      "cpu": {
+        "tab": "Processor",
+        "title": "The processor (CPU)",
+        "blurb": "A few powerful cores on a small chip, under a metal lid, on a little board that plugs into the motherboard. Shown here as a socket with its lever and open retention plate."
+      }
+    },
+    "whatTitle": "What it does",
+    "perfhubTitle": "In PerfHub",
+    "partsTitle": "Parts",
+    "pick": "Pick a part, in the picture or in the list.",
+    "modelled": "Used by the model",
+    "notModelled": "Not modelled",
+    "notModelledText": "PerfHub does not use this part in its estimate.",
+    "paceTitle": "Who sets the pace?",
+    "paceText": "PerfHub's frame-time model takes the slower of the CPU and the GPU. Change the resolution and watch the limit move.",
+    "paceNote": "An illustration of the idea, not measured data. The real numbers are on the PerfHub site.",
+    "resolution": "Resolution",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "paceCpu": "The CPU sets the pace",
+    "paceGpu": "The GPU sets the pace",
+    "open": "Open PerfHub",
+    "back": "All projects",
+    "canvasLabel": "3D view of a graphics card and a processor that can be taken apart, showing what each part does and which ones PerfHub's model uses",
+    "explode": "Take apart",
+    "hint": "Drag to rotate",
+    "noWebgl": "Your browser can't show 3D here. The project section on the home page tells the same story in text.",
+    "loading": "Loading the 3D scene…",
+    "compare": {
+      "title": "CPU or GPU?",
+      "subtitle": "They are both chips that calculate, built for opposite jobs.",
+      "rows": [
+        [
+          "Built from",
+          "A few fast, flexible cores",
+          "Thousands of small, simple cores"
+        ],
+        [
+          "Best at",
+          "Decisions, and one step after another",
+          "The same calculation on huge amounts of data at once"
+        ],
+        [
+          "In a game",
+          "Game logic, physics, AI, and telling the GPU what to draw",
+          "Drawing the picture: shapes, textures, light and every pixel"
+        ],
+        [
+          "Memory",
+          "System RAM: large and flexible",
+          "Its own VRAM, close to the chip and very fast"
+        ]
+      ],
+      "cpuOpen": "Take the processor apart",
+      "gpuOpen": "Take the graphics card apart",
+      "togetherTitle": "How they work together",
+      "togetherText": "For every frame the CPU works out what happens and sends the GPU a list of things to draw. The GPU draws them. If the CPU needs longer, the GPU waits; if the GPU needs longer, the CPU waits. The slower one sets the frame time, and that is what PerfHub's model estimates."
+    },
+    "parts": {
+      "gpu": {
+        "name": "GPU chip",
+        "what": "The processor itself: thousands of small cores that run the same kind of work on many pixels or vertices at once. This is where a frame is drawn.",
+        "role": "The GPU's side of every frame. The model estimates a frame time for each graphics card, fitted to recorded benchmark runs."
+      },
+      "vram": {
+        "name": "Video memory (VRAM)",
+        "what": "Fast memory soldered right next to the chip. It holds textures, geometry and the frame being built. Whatever does not fit has to be fetched from system memory, which is far slower.",
+        "role": "PerfHub fits a separate VRAM model next to the frame-time model, because running out of memory is a different problem from being slow."
+      },
+      "pcb": {
+        "name": "Circuit board",
+        "what": "Carries power and data between the chip, the memory and the connector in the motherboard slot. The coils and power stages on it turn the 12 V supply into the roughly one volt the chip runs on."
+      },
+      "heatsink": {
+        "name": "Heatsink",
+        "what": "A copper base and heat pipes carry the heat from the chip out to thin aluminium fins. The fins give it a large surface to hand over to the air."
+      },
+      "shroud": {
+        "name": "Shroud and fans",
+        "what": "The cover that holds the fans and sends their air through the fins. Many cards slow the fans right down, or stop them, when the load is light."
+      },
+      "backplate": {
+        "name": "Backplate",
+        "what": "A stiff metal plate on the back. It keeps the heavy card from bending, protects the board, and on many cards helps to cool it."
+      },
+      "cpuDie": {
+        "name": "CPU chip",
+        "what": "The processor itself: a few powerful cores that each run one stream of instructions very fast. In a game it runs the logic, physics and AI, and prepares the work for the GPU.",
+        "role": "The CPU's side of every frame. The slower of the CPU and the GPU sets the pace, so each gets its own estimate."
+      },
+      "cpuLid": {
+        "name": "Heat spreader",
+        "what": "A metal lid over the chip. It protects the small, fragile die and spreads its heat over a bigger area, so a cooler can take it away."
+      },
+      "cpuBoard": {
+        "name": "CPU package",
+        "what": "The small board the chip sits on. Contacts underneath meet the pins or pads of the motherboard socket, and the capacitors around it smooth the power."
+      }
+    },
+    "halcyon": {
+      "title": "Halcyon, one spoken turn",
+      "subtitle": "Press play to follow one sentence through the pipeline, with the timings measured on an RTX 4060 Laptop GPU.",
+      "canvasLabel": "3D view of Halcyon's speech pipeline: microphone, voice detection, speech to text, language model and speech output, lighting up as one spoken turn passes through",
+      "play": "Play a turn",
+      "replay": "Play again",
+      "interrupt": "Interrupt it",
+      "speedNormal": "Real time",
+      "speedSlow": "Slow motion",
+      "timeTitle": "Time since you stopped talking",
+      "idle": "Ready",
+      "done": "Done",
+      "interrupted": "Interrupted mid-sentence",
+      "phases": {
+        "listening": "You are speaking",
+        "silence": "Waiting for 480 ms of silence",
+        "stt": "Speech to text",
+        "token": "Waiting for the first token",
+        "sentence": "Writing the first sentence",
+        "speaking": "Speaking"
+      },
+      "legend": {
+        "listening": "You speak",
+        "silence": "480 ms of silence ends the turn",
+        "stt": "Speech to text, 234–377 ms",
+        "token": "First token, 114–134 ms",
+        "sentence": "Until the first sentence is finished",
+        "speaking": "Speech starts, and carries on"
+      },
+      "measured": "Measured: first sound 1.1–1.6 s after you stop",
+      "note": "One illustrative turn drawn from the measured ranges. Real turns vary, which is why the total is a range.",
+      "pick": "Click a station",
+      "stationNotes": {
+        "stt": "The language, Turkish or English, is detected for each utterance.",
+        "llm": "Models are picked to fit the GPU's free memory, then checked: nothing may spill onto the CPU.",
+        "tts": "It starts with the first finished sentence while the rest is still being generated, and can be interrupted mid-sentence."
+      },
+      "source": "Source on GitHub"
+    }
   }
 }
