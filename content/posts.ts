@@ -24,6 +24,219 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'what-is-engineering-when-ai-writes-the-code',
+    date: '2026-12-15',
+    readingMinutes: 7,
+    en: {
+      title: 'What is engineering, and why does it still matter when AI writes the code?',
+      summary:
+        'AI was the stated reason for about 21,000 US job cuts in November, and new models can now work on code for hours. I read three stories from the first half of December to answer a question I keep coming back to as a software engineering student: what is engineering, and is there still a place for it?',
+      blocks: [
+        {
+          type: 'p',
+          text: 'As a second-year software engineering student, I keep coming back to one question: will AI take engineering\'s place? This time I wanted a real answer, so I read three stories from the first half of December 2026: one about jobs, one about checking code, and one about who decides what AI is allowed to do. Each one, I think, says something about what engineering actually is.',
+        },
+        { type: 'h2', text: 'A conflict of interest, stated up front' },
+        {
+          type: 'p',
+          text: 'Anthropic appears in this post, and its model Claude helped me research and write it. I also build this site with Claude Code. OpenAI and Amazon appear too. I link the sources so you can check me, and where a number comes only from the company that benefits from it, I say so.',
+        },
+        { type: 'h2', text: 'What engineering is' },
+        {
+          type: 'p',
+          text: 'Ask people what a software engineer does and most will say: writes code. Writing code is the visible part, the way laying bricks is the visible part of a building. My working definition is this: engineering is making something work in the real world, within limits of time, money and safety, and being able to show that it works. That has three parts, and only one of them is typing.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Deciding what to build. Turning a vague wish ("the shop needs online orders") into something exact enough that you can tell whether it is done.',
+            'Building it under constraints. Choosing between options that are all a little wrong: faster or cheaper, simpler or more flexible.',
+            'Answering for it. Checking that it does what it should, noticing when it doesn\'t, and being the person who is responsible when it fails.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'With that definition, the question is not whether AI can write code. It clearly can. The question is how much of the other two parts it takes on, and who answers for the result.',
+        },
+        { type: 'h2', text: 'What the job numbers say' },
+        {
+          type: 'p',
+          text: 'On 3 December [CFO Dive reported](https://www.cfodive.com/news/ai-related-job-cuts-resurge-november-layoffs/876337/) the monthly count from the outplacement firm Challenger, Gray & Christmas. US employers announced 75,321 job cuts in November and named AI as the reason for 20,992 of them, or 28%. From January to November, AI was named in 142,393 cuts, 160% more than in the same months of 2025.',
+        },
+        {
+          type: 'p',
+          text: 'Two details matter more than the headline. First, Challenger said November\'s AI-linked cuts came mostly from outside tech; earlier in the year they came overwhelmingly from tech companies. Second, these figures count the reason a company gives in an announcement. They do not measure whether AI actually does the work of the people who left, and "AI" sounds better to investors than "we hired too many people". I read the report through CFO Dive, not Challenger\'s own release, and it gives no figures for software roles specifically.',
+        },
+        {
+          type: 'p',
+          text: 'So the numbers say AI has become a common reason to cut jobs. They do not yet say that engineering is the job being cut.',
+        },
+        { type: 'h2', text: 'What the newest models can do' },
+        {
+          type: 'p',
+          text: 'On 11 December OpenAI released [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/). Its new persistent mode lets the model work on one problem for hours, sometimes more than a day, retrying and correcting its own assumptions. OpenAI reports 67.3% on Terminal-Bench 4.1, a benchmark of real tasks done in a command-line environment, ahead of Claude Opus 5.5 and Claude Fable 5.2 at 65.8%. These are OpenAI\'s own numbers, and I have not run the benchmark.',
+        },
+        {
+          type: 'p',
+          text: 'That is a big step. It also means that on that benchmark the best model still fails about one task in three. A benchmark task comes with a clear goal and an automatic check. Real work often has neither until an engineer writes them down.',
+        },
+        { type: 'h2', text: 'Who checks the code' },
+        {
+          type: 'p',
+          text: 'On 30 November Amazon announced [Project C2](https://aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss), short for Code Confidence. It reads a codebase and its documentation, works out what the system is supposed to do, and then tries to prove mathematically, with tools such as the Lean theorem prover, that the code really does it. When the proof fails, either its understanding was wrong or it has found a bug. For each confirmed bug it writes a test that reproduces it and proposes a fix.',
+        },
+        {
+          type: 'p',
+          text: 'Amazon says it found more than 800 bugs in 22 popular open-source projects. That is Amazon\'s claim about its own product, which only a limited set of customers can use for now, so I could not try it. The design is the interesting part. The tool\'s first step is to work out what the code is supposed to do. If the documentation is wrong or missing, the proof checks the wrong thing very rigorously.',
+        },
+        {
+          type: 'p',
+          text: 'This connects to the [first post in my reverse engineering series](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap): AI made producing code cheap, and checking it did not get cheaper at the same rate. Project C2 is an attempt to make checking cheaper too. It still needs someone to state the intent. Stating the intent is engineering.',
+        },
+        { type: 'h2', text: 'Who decides what AI may be used for' },
+        {
+          type: 'p',
+          text: 'The third story continues [my last post on encryption](https://suleymankilinc.com/blog/did-ai-break-encryption). On 8 December Anthropic changed its usage policy to forbid using Claude to develop new or improved ways to break widely used cryptography, [TechSpot reported](https://www.techspot.com/news/114888-anthropic-bans-claude-developing-new-ways-crack-encryption.html). The ban covers security researchers the company has vetted. Defensive work, such as adding encryption to an app or replacing an outdated cipher, is still allowed.',
+        },
+        {
+          type: 'p',
+          text: 'On 11 December more than 100 cryptographers, including Martin Hellman and the AES designers Vincent Rijmen and Joan Daemen, published an open letter asking Anthropic and OpenAI for controlled access for qualified researchers, [CircleID reported](https://circleid.com/posts/cryptographers-urge-openai-and-anthropic-to-restore-ai-access-for-cryptographic-research). Their argument: if defenders cannot look for flaws, attackers who ignore the rules get there first. Outlets give different signer counts, and the number grew over the weekend, so I give the lowest one.',
+        },
+        {
+          type: 'p',
+          text: 'I don\'t think either side is obviously right. What I notice is the kind of question it is: a trade-off between two risks, made with incomplete information, where someone has to decide and then answer for the decision. No model is going to make that call for us, and we should not want one to.',
+        },
+        { type: 'h2', text: 'Why engineering still matters now' },
+        {
+          type: 'p',
+          text: 'Put the three stories side by side and the same thing is missing from each: a person who decides what "correct" means and answers for it.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'AI-written code needs a goal exact enough to check. Writing that goal is usually the hardest part of a project.',
+            'Checking tools like Project C2 prove that code matches a description. Someone has to make sure the description matches what people actually need.',
+            'Decisions about risk, like what an AI may be used for, are trade-offs with consequences for real people. They need someone accountable.',
+            'When something breaks, "the model wrote it" is not an answer anyone accepts from the company that shipped it.',
+          ],
+        },
+        { type: 'h2', text: 'The future, as I see it' },
+        {
+          type: 'p',
+          text: 'This part is my opinion, not something I can check. I think the typing part of software engineering will keep shrinking, and quickly. The share of the job that is specifying, reviewing, measuring and deciding will grow. Fewer people may be needed to produce the same amount of software, and I would be lying if I said that does not worry me as a student. Entry-level work is exactly the part that is easiest to hand to a model.',
+        },
+        {
+          type: 'p',
+          text: 'What I am doing about it: I write down what "done" means before I ask an AI for code, I read the changes it makes, and I test claims before I believe them, including my own. In my projects with an AI assistant, the slowest and most valuable step is still deciding whether the result is right. If that ever stops being true, I will write about it here.',
+        },
+      ],
+    },
+    tr: {
+      title: 'Mühendislik nedir ve kodu yapay zeka yazarken neden hâlâ önemli?',
+      summary:
+        'Kasım\'da ABD\'de yaklaşık 21.000 işten çıkarmanın gerekçesi olarak yapay zeka gösterildi ve yeni modeller artık saatlerce kod üzerinde çalışabiliyor. Bir yazılım mühendisliği öğrencisi olarak sürekli döndüğüm bir soruya cevap aramak için Aralık\'ın ilk yarısından üç haber okudum: mühendislik nedir ve ona hâlâ yer var mı?',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Yazılım mühendisliği ikinci sınıf öğrencisi olarak sürekli aynı soruya dönüyorum: yapay zeka mühendisliğin yerini alacak mı? Bu sefer gerçek bir cevap istedim, bu yüzden Aralık 2026\'nın ilk yarısından üç haber okudum: biri işlerle, biri kodun kontrol edilmesiyle, biri de yapay zekanın neye kullanılabileceğine kimin karar verdiğiyle ilgili. Bence her biri mühendisliğin aslında ne olduğu hakkında bir şey söylüyor.',
+        },
+        { type: 'h2', text: 'Baştan söylenen bir çıkar çatışması' },
+        {
+          type: 'p',
+          text: 'Bu yazıda Anthropic de geçiyor ve onun modeli Claude, bu yazıyı araştırmama ve yazmama yardım etti. Bu siteyi de Claude Code ile yapıyorum. OpenAI ve Amazon da yazıda geçiyor. Beni kontrol edebilmeniz için kaynaklara bağlantı veriyorum; bir sayı yalnızca ondan fayda sağlayan şirketten geliyorsa bunu belirtiyorum.',
+        },
+        { type: 'h2', text: 'Mühendislik nedir' },
+        {
+          type: 'p',
+          text: 'İnsanlara bir yazılım mühendisinin ne yaptığını sorun, çoğu "kod yazar" der. Kod yazmak işin görünen kısmı, tıpkı tuğla örmenin bir binanın görünen kısmı olması gibi. Benim kullandığım tanım şu: mühendislik, bir şeyi zaman, para ve güvenlik sınırları içinde gerçek dünyada çalışır hale getirmek ve çalıştığını gösterebilmektir. Bunun üç parçası var ve yalnızca biri klavyede yazmak.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Ne yapılacağına karar vermek. Belirsiz bir isteği ("dükkânın online sipariş alması lazım") bitip bitmediği anlaşılabilecek kadar net bir şeye dönüştürmek.',
+            'Kısıtlar altında inşa etmek. Hepsi biraz kusurlu seçenekler arasında seçim yapmak: daha hızlı mı daha ucuz mu, daha basit mi daha esnek mi.',
+            'Hesabını vermek. Yapması gerekeni yaptığını kontrol etmek, yapmadığında fark etmek ve bozulduğunda sorumlu olan kişi olmak.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bu tanımla soru, yapay zekanın kod yazıp yazamayacağı değil. Açıkça yazabiliyor. Soru, diğer iki parçanın ne kadarını üstlendiği ve sonucun hesabını kimin verdiği.',
+        },
+        { type: 'h2', text: 'İş rakamları ne diyor' },
+        {
+          type: 'p',
+          text: '3 Aralık\'ta [CFO Dive](https://www.cfodive.com/news/ai-related-job-cuts-resurge-november-layoffs/876337/), işten çıkarılanlara danışmanlık veren Challenger, Gray & Christmas şirketinin aylık sayımını aktardı. ABD\'li işverenler Kasım\'da 75.321 işten çıkarma duyurdu ve bunların 20.992\'sinin, yani %28\'inin gerekçesi olarak yapay zekayı gösterdi. Ocak ile Kasım arasında yapay zeka 142.393 işten çıkarmada gerekçe olarak geçti; bu, 2025\'in aynı aylarından %160 fazla.',
+        },
+        {
+          type: 'p',
+          text: 'Manşetten daha önemli iki ayrıntı var. Birincisi, Challenger\'a göre Kasım\'daki yapay zekayla ilişkilendirilen işten çıkarmaların çoğu teknoloji sektörünün dışından geldi; yılın başında ise büyük çoğunluğu teknoloji şirketlerindeydi. İkincisi, bu rakamlar bir şirketin duyurusunda verdiği gerekçeyi sayıyor. Ayrılan kişilerin işini gerçekten yapay zekanın yapıp yapmadığını ölçmüyor; üstelik "yapay zeka", yatırımcılara "fazla kişi işe aldık"tan daha iyi geliyor. Raporu Challenger\'ın kendi açıklamasından değil CFO Dive üzerinden okudum ve yazılım rolleri için ayrı bir rakam vermiyor.',
+        },
+        {
+          type: 'p',
+          text: 'Yani rakamlar, yapay zekanın işten çıkarmalar için yaygın bir gerekçe haline geldiğini söylüyor. Kesilen işin mühendislik olduğunu ise henüz söylemiyor.',
+        },
+        { type: 'h2', text: 'En yeni modeller neler yapabiliyor' },
+        {
+          type: 'p',
+          text: '11 Aralık\'ta OpenAI [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) modelini yayınladı. Yeni kalıcı modu (persistent mode), modelin tek bir problem üzerinde saatlerce, bazen bir günden fazla çalışmasına, tekrar denemesine ve kendi varsayımlarını düzeltmesine izin veriyor. OpenAI, komut satırı ortamında yapılan gerçek görevlerden oluşan Terminal-Bench 4.1 testinde %67,3 bildiriyor; bu, %65,8\'de kalan Claude Opus 5.5 ve Claude Fable 5.2\'nin önünde. Bunlar OpenAI\'ın kendi rakamları ve testi ben çalıştırmadım.',
+        },
+        {
+          type: 'p',
+          text: 'Bu büyük bir adım. Aynı zamanda o testte en iyi modelin hâlâ yaklaşık her üç görevden birinde başarısız olduğu anlamına geliyor. Bir test görevi net bir hedef ve otomatik bir kontrolle gelir. Gerçek işte çoğu zaman ikisi de yoktur, ta ki bir mühendis onları yazana kadar.',
+        },
+        { type: 'h2', text: 'Kodu kim kontrol ediyor' },
+        {
+          type: 'p',
+          text: '30 Kasım\'da Amazon, Code Confidence\'ın kısaltması olan [Project C2](https://aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss) projesini duyurdu. Bir kod tabanını ve dokümantasyonunu okuyor, sistemin ne yapması gerektiğini çıkarıyor ve sonra Lean teorem ispatlayıcı gibi araçlarla kodun gerçekten bunu yaptığını matematiksel olarak ispatlamaya çalışıyor. İspat tutmadığında ya anlayışı yanlıştır ya da bir hata bulmuştur. Doğrulanan her hata için onu tekrarlayan bir test yazıyor ve bir düzeltme öneriyor.',
+        },
+        {
+          type: 'p',
+          text: 'Amazon, 22 popüler açık kaynak projede 800\'den fazla hata bulduğunu söylüyor. Bu, Amazon\'un kendi ürünü hakkındaki iddiası ve ürünü şimdilik yalnızca sınırlı sayıda müşteri kullanabiliyor, bu yüzden deneyemedim. Asıl ilginç olan tasarım. Aracın ilk adımı, kodun ne yapması gerektiğini çıkarmak. Dokümantasyon yanlışsa ya da eksikse, ispat yanlış şeyi çok titizlikle kontrol eder.',
+        },
+        {
+          type: 'p',
+          text: 'Bu, [tersine mühendislik serimin ilk yazısına](https://suleymankilinc.com/blog/ai-made-reverse-engineering-cheap) bağlanıyor: yapay zeka kod üretmeyi ucuzlattı, ama kontrol etmek aynı hızda ucuzlamadı. Project C2, kontrolü de ucuzlatma denemesi. Yine de birinin amacı açıkça yazması gerekiyor. Amacı açıkça yazmak da mühendislik.',
+        },
+        { type: 'h2', text: 'Yapay zekanın neye kullanılabileceğine kim karar veriyor' },
+        {
+          type: 'p',
+          text: 'Üçüncü haber, [şifreleme hakkındaki son yazımın](https://suleymankilinc.com/blog/did-ai-break-encryption) devamı. [TechSpot\'un aktardığına göre](https://www.techspot.com/news/114888-anthropic-bans-claude-developing-new-ways-crack-encryption.html) Anthropic 8 Aralık\'ta kullanım politikasını değiştirdi ve Claude\'un, yaygın kullanılan şifrelemeyi kırmanın yeni ya da daha iyi yollarını geliştirmek için kullanılmasını yasakladı. Yasak, şirketin onayladığı güvenlik araştırmacılarını da kapsıyor. Bir uygulamaya şifreleme eklemek ya da eskimiş bir şifreleme yöntemini değiştirmek gibi savunma amaçlı işlere hâlâ izin veriliyor.',
+        },
+        {
+          type: 'p',
+          text: '[CircleID\'nin aktardığına göre](https://circleid.com/posts/cryptographers-urge-openai-and-anthropic-to-restore-ai-access-for-cryptographic-research) 11 Aralık\'ta, aralarında Martin Hellman ile AES\'in tasarımcıları Vincent Rijmen ve Joan Daemen\'in de bulunduğu 100\'den fazla kriptograf açık bir mektup yayınlayarak Anthropic ve OpenAI\'dan nitelikli araştırmacılar için denetimli erişim istedi. Savunmaları şu: savunanlar açık arayamazsa, kurallara uymayan saldırganlar oraya önce varır. İmzacı sayısı haber sitelerine göre değişiyor ve hafta sonu boyunca arttı, bu yüzden en düşük olanı veriyorum.',
+        },
+        {
+          type: 'p',
+          text: 'Bence iki taraftan biri açıkça haklı değil. Fark ettiğim şey sorunun türü: eksik bilgiyle iki risk arasında yapılan bir tercih ve birinin karar verip sonra o kararın hesabını vermesi gerekiyor. Bu kararı bizim yerimize hiçbir model vermeyecek, vermesini de istememeliyiz.',
+        },
+        { type: 'h2', text: 'Mühendislik bugün neden hâlâ önemli' },
+        {
+          type: 'p',
+          text: 'Üç haberi yan yana koyunca her birinde aynı şey eksik: "doğru"nun ne olduğuna karar veren ve hesabını veren bir insan.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Yapay zekanın yazdığı kod, kontrol edilebilecek kadar net bir hedefe ihtiyaç duyuyor. Bu hedefi yazmak genellikle bir projenin en zor kısmıdır.',
+            'Project C2 gibi kontrol araçları, kodun bir tarifle uyuştuğunu ispatlıyor. Tarifin insanların gerçekten ihtiyaç duyduğu şeyle uyuştuğundan birinin emin olması gerekiyor.',
+            'Yapay zekanın neye kullanılabileceği gibi risk kararları, gerçek insanları etkileyen tercihler. Hesap verebilecek birine ihtiyaç duyuyorlar.',
+            'Bir şey bozulduğunda "onu model yazdı" cevabını, ürünü çıkaran şirketten kimse kabul etmiyor.',
+          ],
+        },
+        { type: 'h2', text: 'Gördüğüm kadarıyla gelecek' },
+        {
+          type: 'p',
+          text: 'Bu kısım benim görüşüm, kontrol edebileceğim bir şey değil. Yazılım mühendisliğinin klavyede yazma kısmının küçülmeye devam edeceğini, hem de hızla küçüleceğini düşünüyorum. İşin tanımlama, inceleme, ölçme ve karar verme kısmının payı ise büyüyecek. Aynı miktarda yazılım üretmek için daha az kişi gerekebilir ve bir öğrenci olarak bunun beni endişelendirmediğini söylersem yalan olur. Giriş seviyesindeki işler, bir modele devretmesi en kolay olan kısım.',
+        },
+        {
+          type: 'p',
+          text: 'Bununla ilgili yaptıklarım şunlar: bir yapay zekadan kod istemeden önce "bitti"nin ne demek olduğunu yazıyorum, yaptığı değişiklikleri okuyorum ve iddiaları, kendi iddialarım dahil, inanmadan önce test ediyorum. Bir yapay zeka asistanıyla yaptığım projelerde en yavaş ve en değerli adım hâlâ sonucun doğru olup olmadığına karar vermek. Bu bir gün doğru olmaktan çıkarsa, burada yazacağım.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'did-ai-break-encryption',
     date: '2026-12-08',
     readingMinutes: 6,
