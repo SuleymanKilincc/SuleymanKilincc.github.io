@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { SectionHeading, links } from '@/components/ui'
+import { ArrowDownIcon, SectionHeading, links } from '@/components/ui'
 import { STATIONS, TIMELINE, type StationId } from './HalcyonScene'
 
 function Loading() {
@@ -68,6 +68,9 @@ export default function HalcyonExplore() {
   const cursor = useRef<HTMLDivElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
   const phase = useRef<HTMLSpanElement>(null)
+  const phaseHelp = useRef<HTMLParagraphElement>(null)
+  const phaseTexts = useRef(h.phaseText)
+  phaseTexts.current = h.phaseText
   const phaseNames = useRef(h.phases)
   phaseNames.current = h.phases
   const doneText = useRef(h.done)
@@ -137,6 +140,7 @@ export default function HalcyonExplore() {
             : stopped
               ? interruptedText.current
               : phaseNames.current[phaseAt(ms)]
+        if (phaseHelp.current) phaseHelp.current.textContent = idle || done || stopped ? '' : phaseTexts.current[phaseAt(ms)]
       }
       frame = requestAnimationFrame(tick)
     }
@@ -164,11 +168,11 @@ export default function HalcyonExplore() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="surface flex flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
-            <div className="min-h-[540px] flex-1 sm:min-h-[420px]" aria-label={h.canvasLabel} role="group">
+            <div className="min-h-[560px] flex-1 sm:min-h-[460px]" aria-label={h.canvasLabel} role="group">
               {webgl === false ? (
                 <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
               ) : webgl ? (
-                <HalcyonScene timeRef={timeRef} interruptRef={interruptRef} selected={selected} onSelect={setSelected} names={names} reduced={reduced} />
+                <HalcyonScene timeRef={timeRef} interruptRef={interruptRef} selected={selected} onSelect={setSelected} names={names} counter={h.counter} reduced={reduced} />
               ) : (
                 <Loading />
               )}
@@ -218,6 +222,8 @@ export default function HalcyonExplore() {
                 </span>
               </div>
 
+              <p ref={phaseHelp} className="mt-1 min-h-[2.5rem] text-xs leading-relaxed text-zinc-400 sm:min-h-[1.25rem]" aria-live="off" />
+
               <div className="relative mt-2 h-3 w-full">
                 <div className="absolute inset-0 flex overflow-hidden rounded-full">
                   {SEGMENTS.map(segment => (
@@ -230,14 +236,19 @@ export default function HalcyonExplore() {
                   style={{ left: `${pct(1100)}%`, width: `${pct(1600) - pct(1100)}%` }}
                   title={h.measured}
                 />
+                {/* The model keeps writing while the first sentence is spoken */}
+                <div
+                  className="absolute left-0 top-[18px] h-1 rounded-full bg-emerald-300/45"
+                  style={{ left: `${pct(TIMELINE.firstToken)}%`, width: `${pct(TIMELINE.writingEnd) - pct(TIMELINE.firstToken)}%` }}
+                />
                 {interruptAt !== null && <div className="absolute -inset-y-1.5 w-0.5 bg-rose-400" style={{ left: `${pct(interruptAt)}%` }} />}
                 <div ref={cursor} className="absolute -inset-y-2 w-0.5 rounded-full bg-zinc-50 shadow-[0_0_6px_rgba(255,255,255,0.8)]" style={{ left: '0%' }} />
                 {/* 0 = the moment the speaker stops */}
-                <div className="font-geist-mono absolute top-5 -translate-x-1/2 text-[10px] text-zinc-400" style={{ left: `${pct(0)}%` }}>
+                <div className="font-geist-mono absolute top-6 -translate-x-1/2 text-[10px] text-zinc-400" style={{ left: `${pct(0)}%` }}>
                   0
                 </div>
               </div>
-              <p className="font-geist-mono mt-7 text-[11px] text-zinc-300">▭ {h.measured}</p>
+              <p className="font-geist-mono mt-9 text-[11px] text-zinc-300">▭ {h.measured}</p>
 
               <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-xs text-zinc-400 sm:grid-cols-2">
                 {SEGMENTS.map(segment => (
@@ -246,6 +257,10 @@ export default function HalcyonExplore() {
                     {h.legend[segment.key]}
                   </li>
                 ))}
+                <li className="flex items-center gap-2 sm:col-span-2">
+                  <span className="h-1 w-3 shrink-0 rounded-full bg-emerald-300/45" />
+                  {h.writing}
+                </li>
               </ul>
               <p className="mt-3 text-xs leading-relaxed text-zinc-400">{h.note}</p>
             </div>
@@ -269,17 +284,37 @@ export default function HalcyonExplore() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 min-h-[7rem] border-t border-white/[0.08] pt-4" aria-live="polite">
+              <div className="mt-5 min-h-[9rem] border-t border-white/[0.08] pt-4" aria-live="polite">
                 {selected ? (
                   <>
                     <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
                     <p className="font-geist-mono mt-1 text-[11px] text-emerald-300">{pipeline[index].detail}</p>
-                    {note && <p className="mt-2 text-sm leading-relaxed text-zinc-400">{note}</p>}
+                    <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{h.whatTitle}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>
+                    {note && (
+                      <>
+                        <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{h.detailTitle}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-zinc-400">{note}</p>
+                      </>
+                    )}
                   </>
                 ) : (
                   <p className="text-sm text-zinc-400">{h.pick}</p>
                 )}
               </div>
+            </div>
+
+            <div className="surface rounded-2xl border border-white/[0.08] p-5">
+              <h3 className="text-sm font-medium text-zinc-50">{h.modelsTitle}</h3>
+              <ol className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-400">
+                {h.modelsSteps.map((step, i) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="font-geist-mono mt-0.5 text-xs text-cyan-200">{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-400">{h.modelsNote}</p>
             </div>
 
             <div className="surface rounded-2xl border border-white/[0.08] p-5">
@@ -291,9 +326,22 @@ export default function HalcyonExplore() {
                   </div>
                 ))}
               </dl>
-              <a href={links.halcyonRepo} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm text-cyan-200 underline-offset-4 hover:underline">
-                {h.source} ↗
+              <a
+                href={links.halcyonDownload}
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-zinc-50 px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-cyan-100"
+              >
+                <ArrowDownIcon />
+                {t.featured.halcyon.download}
               </a>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-400">{t.featured.halcyon.downloadNote}</p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <a href={links.halcyonRepo} target="_blank" rel="noreferrer" className="text-cyan-200 underline-offset-4 hover:underline">
+                  {h.source} ↗
+                </a>
+                <a href={links.halcyonReleases} target="_blank" rel="noreferrer" className="text-cyan-200 underline-offset-4 hover:underline">
+                  {t.featured.halcyon.releaseNotes} ↗
+                </a>
+              </div>
             </div>
           </aside>
         </div>

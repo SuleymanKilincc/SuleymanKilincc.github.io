@@ -98,7 +98,11 @@
           "detail": "Piper · starts with the first finished sentence"
         }
       ],
-      "pipelineResult": "First audio after 1.1–1.6 s"
+      "pipelineResult": "First audio after 1.1–1.6 s",
+      "download": "Download for Windows",
+      "releaseNotes": "Release notes",
+      "explore3d": "Watch a turn in 3D",
+      "downloadNote": "Windows 10 or 11. The installer is under 1 MB; it then shows what your computer needs, about 5 to 25 GB of models, and asks before downloading. It is not code-signed, so Windows warns about an unknown publisher."
     },
     "paperLantern": {
       "name": "Paper Lantern",
@@ -412,7 +416,33 @@
         "llm": "Models are picked to fit the GPU's free memory, then checked: nothing may spill onto the CPU.",
         "tts": "It starts with the first finished sentence while the rest is still being generated, and can be interrupted mid-sentence."
       },
-      "source": "Source on GitHub"
+      "source": "Source on GitHub",
+      "counter": "silence {ms} / 480 ms",
+      "writing": "The model keeps writing while it speaks (how long is illustrative)",
+      "whatTitle": "What it does",
+      "detailTitle": "In Halcyon",
+      "stations": {
+        "mic": "Captures your voice as a steady stream of short audio frames. Nothing leaves your computer.",
+        "vad": "Tells speech from silence in every frame. It waits for 480 ms of quiet before deciding your turn is over, so a shorter pause does not end it.",
+        "stt": "Turns the finished utterance into text with faster-whisper, and detects whether it was Turkish or English.",
+        "llm": "A language model running on your own computer through Ollama reads the text and writes the answer one token at a time.",
+        "tts": "Piper turns the answer into speech. It starts as soon as the first sentence is finished and carries on while the model writes the rest."
+      },
+      "phaseText": {
+        "listening": "The microphone delivers short audio frames and voice detection tells speech from silence in each one.",
+        "silence": "Voice detection waits. Only after 480 ms of silence does it decide you have finished.",
+        "stt": "faster-whisper turns the audio into text and detects whether it is Turkish or English.",
+        "token": "The language model has the text and starts writing. Its first token arrives 114–134 ms later.",
+        "sentence": "It keeps writing until there is a whole sentence, so that speech can begin with it.",
+        "speaking": "Piper speaks the first sentence while the model writes the rest. You can interrupt at any moment."
+      },
+      "modelsTitle": "Before the first word: choosing models",
+      "modelsSteps": [
+        "Look at how much GPU memory is free.",
+        "Pick the largest models that fit in it.",
+        "Load them, then check that nothing spilled onto the CPU. If it did, step down."
+      ],
+      "modelsNote": "That check is why it also works on graphics cards it was never tested on."
     }
   }
 }

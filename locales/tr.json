@@ -98,7 +98,11 @@
           "detail": "Piper · ilk biten cümleyle başlar"
         }
       ],
-      "pipelineResult": "İlk ses 1,1–1,6 sn sonra"
+      "pipelineResult": "İlk ses 1,1–1,6 sn sonra",
+      "download": "Windows için indir",
+      "releaseNotes": "Sürüm notları",
+      "explore3d": "Bir turu 3D izle",
+      "downloadNote": "Windows 10 veya 11. Yükleyici 1 MB'tan küçük; ardından bilgisayarının neye ihtiyacı olduğunu, yaklaşık 5 ila 25 GB model olarak gösterir ve indirmeden önce sorar. Kod imzalı olmadığı için Windows bilinmeyen yayıncı uyarısı verir."
     },
     "paperLantern": {
       "name": "Paper Lantern",
@@ -412,7 +416,33 @@
         "llm": "Modeller GPU'nun boş belleğine sığacak şekilde seçilir, sonra kontrol edilir: hiçbir şey CPU'ya taşmamalı.",
         "tts": "İlk bitmiş cümleyle başlar, geri kalanı hâlâ üretilirken konuşur ve cümlenin ortasında kesilebilir."
       },
-      "source": "Kaynak kodu GitHub'da"
+      "source": "Kaynak kodu GitHub'da",
+      "counter": "sessizlik {ms} / 480 ms",
+      "writing": "Model konuşurken yazmaya devam eder (süre örnek amaçlı)",
+      "whatTitle": "Ne işe yarar",
+      "detailTitle": "Halcyon'da",
+      "stations": {
+        "mic": "Sesini kısa ses karelerinden oluşan sürekli bir akış olarak yakalar. Hiçbir şey bilgisayarından çıkmaz.",
+        "vad": "Her karede konuşmayı sessizlikten ayırır. Sıranın bittiğine karar vermeden önce 480 ms sessizlik bekler; bundan kısa bir duraklama sırayı bitirmez.",
+        "stt": "Biten cümleyi faster-whisper ile yazıya çevirir ve Türkçe mi İngilizce mi olduğunu algılar.",
+        "llm": "Kendi bilgisayarında Ollama üzerinden çalışan bir dil modeli yazıyı okur ve cevabı token token yazar.",
+        "tts": "Piper cevabı konuşmaya çevirir. İlk cümle biter bitmez başlar ve model gerisini yazarken devam eder."
+      },
+      "phaseText": {
+        "listening": "Mikrofon kısa ses kareleri verir, ses algılama her karede konuşmayı sessizlikten ayırır.",
+        "silence": "Ses algılama bekler. Ancak 480 ms sessizlikten sonra konuşmanı bitirdiğine karar verir.",
+        "stt": "faster-whisper sesi yazıya çevirir ve Türkçe mi İngilizce mi olduğunu algılar.",
+        "token": "Dil modeli yazıyı aldı ve yazmaya başlıyor. İlk token 114–134 ms sonra gelir.",
+        "sentence": "Konuşma onunla başlayabilsin diye tam bir cümle olana kadar yazmaya devam eder.",
+        "speaking": "Piper ilk cümleyi okurken model gerisini yazar. İstediğin an sözünü kesebilirsin."
+      },
+      "modelsTitle": "İlk sözden önce: model seçimi",
+      "modelsSteps": [
+        "Ekran kartının boş belleğine bakar.",
+        "Sığan en büyük modelleri seçer.",
+        "Onları yükler, sonra hiçbir şeyin işlemciye taşmadığını kontrol eder. Taştıysa küçüğe geçer."
+      ],
+      "modelsNote": "Bu kontrol sayesinde hiç denenmemiş ekran kartlarında da çalışır."
     }
   }
 }

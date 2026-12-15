@@ -317,11 +317,22 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
               metrics={f.halcyon.metrics}
               stack={['Python', 'Ollama', 'faster-whisper', 'Piper TTS', 'PyTorch · CUDA']}
               actions={
-                <ButtonLink href={links.halcyonRepo} variant="primary" external>
-                  <GitHubIcon />
-                  {f.source}
-                  <ArrowUpRightIcon />
-                </ButtonLink>
+                <>
+                  <ButtonLink href={links.halcyonDownload} variant="primary">
+                    <ArrowDownIcon />
+                    {f.halcyon.download}
+                  </ButtonLink>
+                  <ButtonLink href={links.halcyonRepo} external>
+                    <GitHubIcon />
+                    {f.source}
+                  </ButtonLink>
+                  <ButtonLink href={links.halcyonReleases} external>
+                    {f.halcyon.releaseNotes}
+                    <ArrowUpRightIcon />
+                  </ButtonLink>
+                  <ButtonLink href="/explore/halcyon">{f.halcyon.explore3d}</ButtonLink>
+                  <p className="mt-1 w-full max-w-xl text-xs leading-relaxed text-zinc-400">{f.halcyon.downloadNote}</p>
+                </>
               }
               media={<HalcyonPipeline />}
             />
