@@ -51,7 +51,8 @@
         "measurements": "kayıtlı benchmark sonucu",
         "error": "uydurulan ölçümlerde ortalama hata"
       },
-      "imageAlt": "PerfHub sonuç sayfası: Ryzen 5 7600 ve RTX 4070, 1440p"
+      "imageAlt": "PerfHub sonuç sayfası: Ryzen 5 7600 ve RTX 4070, 1440p",
+      "explore3d": "3D olarak parçalarına ayır"
     },
     "halcyon": {
       "name": "Halcyon",
@@ -261,58 +262,117 @@
     "built": "Next.js, kod ve kahveyle geliştirildi ☕"
   },
   "explore": {
-    "title": "PerfHub, parçalarına ayrılmış",
-    "subtitle": "Döndürmek için sürükle, ayırmak için kaydırıcıyı çek, bir parçaya tıklayıp PerfHub'ın onunla ne yaptığını gör.",
-    "back": "Tüm projeler",
-    "canvasLabel": "Parçalarına ayrılabilen bir ekran kartı ve işlemcinin 3D görünümü; PerfHub modelinin hangi parçaları kullandığını gösterir",
-    "explode": "Parçalara ayır",
-    "hint": "Döndürmek için sürükle",
+    "title": "Bir ekran kartının ve işlemcinin içi",
+    "subtitle": "İkisine birden bak ya da birini seç. Döndürmek için sürükle, parçalara ayırmak için kaydırıcıyı çek, bir parçaya tıklayıp ne işe yaradığını ve PerfHub'ın onunla ne yaptığını gör.",
+    "modeLabel": "Neye bakılsın",
+    "modes": {
+      "both": {
+        "tab": "İkisi",
+        "title": "Bir ekran kartı ve bir işlemci",
+        "blurb": "PerfHub'ın modellediği iki çip. Birlikte bir oyunun her karesini çizerler: işlemci işi hazırlar, ekran kartı çizer."
+      },
+      "gpu": {
+        "tab": "Ekran kartı",
+        "title": "Ekran kartı (GPU)",
+        "blurb": "Binlerce küçük çekirdekli bir grafik işlemcisi, kendi hızlı belleği, ona güç veren bir kart ve birkaç yüz watt ısıyı taşıyabilecek büyüklükte bir soğutucu."
+      },
+      "cpu": {
+        "tab": "İşlemci",
+        "title": "İşlemci (CPU)",
+        "blurb": "Küçük bir çip üzerinde birkaç güçlü çekirdek; üstünde metal bir kapak, altında anakarta takılan küçük bir kart. Burada soketi, kolu ve açık tutucu plakasıyla birlikte gösteriliyor."
+      }
+    },
+    "whatTitle": "Ne işe yarar",
+    "perfhubTitle": "PerfHub'da",
     "partsTitle": "Parçalar",
-    "pick": "Bir parça seç",
+    "pick": "Resimden ya da listeden bir parça seç.",
     "modelled": "Modelde kullanılıyor",
     "notModelled": "Modellenmiyor",
-    "notModelledText": "PerfHub tahmininde bu parçayı kullanmaz.",
-    "paceTitle": "Hızı kim belirler?",
-    "paceText": "PerfHub'ın kare süresi modeli, işlemci ile ekran kartından yavaş olanı alır. Çözünürlüğü değiştir, sınırın nasıl kaydığını gör.",
-    "paceNote": "Fikri anlatan bir çizim, ölçülmüş veri değil. Gerçek sayılar PerfHub sitesinde.",
+    "notModelledText": "PerfHub bu parçayı tahmininde kullanmıyor.",
+    "paceTitle": "Hızı kim belirliyor?",
+    "paceText": "PerfHub'ın kare süresi modeli, işlemci ile ekran kartından yavaş olanı alır. Çözünürlüğü değiştir ve sınırın yer değiştirdiğini izle.",
+    "paceNote": "Fikrin bir örneği, ölçülmüş veri değil. Gerçek sayılar PerfHub sitesinde.",
     "resolution": "Çözünürlük",
     "cpu": "İşlemci",
     "gpu": "Ekran kartı",
-    "paceCpu": "Hızı işlemci belirler",
-    "paceGpu": "Hızı ekran kartı belirler",
+    "paceCpu": "Hızı işlemci belirliyor",
+    "paceGpu": "Hızı ekran kartı belirliyor",
     "open": "PerfHub'ı aç",
+    "back": "Tüm projeler",
+    "canvasLabel": "Parçalarına ayrılabilen bir ekran kartı ve işlemcinin 3D görünümü; her parçanın ne yaptığını ve PerfHub modelinin hangilerini kullandığını gösteriyor",
+    "explode": "Parçalara ayır",
+    "hint": "Döndürmek için sürükle",
     "noWebgl": "Tarayıcın burada 3D gösteremiyor. Ana sayfadaki proje bölümü aynı hikâyeyi yazıyla anlatıyor.",
     "loading": "3D sahne yükleniyor…",
+    "compare": {
+      "title": "İşlemci mi, ekran kartı mı?",
+      "subtitle": "İkisi de hesap yapan çipler, ama zıt işler için yapılmışlar.",
+      "rows": [
+        [
+          "Yapısı",
+          "Birkaç hızlı, esnek çekirdek",
+          "Binlerce küçük, basit çekirdek"
+        ],
+        [
+          "En iyi olduğu iş",
+          "Kararlar ve adım adım ilerleyen işler",
+          "Çok büyük veri üzerinde aynı hesabı aynı anda yapmak"
+        ],
+        [
+          "Oyunda",
+          "Oyun mantığı, fizik, yapay zekâ ve ekran kartına neyin çizileceğini söylemek",
+          "Resmi çizmek: şekiller, dokular, ışık ve her piksel"
+        ],
+        [
+          "Belleği",
+          "Sistem RAM'i: büyük ve esnek",
+          "Kendi VRAM'i: çipe yakın ve çok hızlı"
+        ]
+      ],
+      "cpuOpen": "İşlemciyi parçalarına ayır",
+      "gpuOpen": "Ekran kartını parçalarına ayır",
+      "togetherTitle": "Birlikte nasıl çalışırlar",
+      "togetherText": "Her kare için işlemci ne olacağını hesaplar ve ekran kartına çizilecekleri bir liste olarak yollar. Ekran kartı onları çizer. İşlemci daha uzun sürerse ekran kartı bekler; ekran kartı daha uzun sürerse işlemci bekler. Yavaş olan kare süresini belirler ve PerfHub'ın modeli de tam olarak bunu tahmin eder."
+    },
     "parts": {
       "gpu": {
         "name": "Ekran kartı çipi",
-        "role": "Her karenin ekran kartı tarafı. Model, her ekran kartı için kayıtlı benchmark ölçümlerine uydurulmuş bir kare süresi tahmini yapar."
+        "what": "İşlemcinin kendisi: aynı türden işi birçok piksel ya da köşe noktası üzerinde aynı anda yapan binlerce küçük çekirdek. Bir karenin çizildiği yer burası.",
+        "role": "Her karenin ekran kartı tarafı. Model, kaydedilmiş benchmark sonuçlarına uydurularak her ekran kartı için bir kare süresi tahmin eder."
       },
       "vram": {
         "name": "Video belleği (VRAM)",
-        "role": "PerfHub, kare süresi modelinin yanına ayrı bir VRAM modeli oturtur, çünkü belleğin bitmesi ile yavaş olmak farklı sorunlardır."
+        "what": "Çipin hemen yanına lehimlenmiş hızlı bellek. Dokuları, geometriyi ve oluşturulmakta olan kareyi tutar. Sığmayan her şey sistem belleğinden getirilmek zorunda kalır, bu da çok daha yavaştır.",
+        "role": "PerfHub, kare süresi modelinin yanında ayrı bir VRAM modeli uydurur, çünkü belleğin yetmemesi yavaş olmaktan farklı bir sorundur."
+      },
+      "pcb": {
+        "name": "Devre kartı",
+        "what": "Çip, bellek ve anakart yuvasındaki konektör arasında güç ve veri taşır. Üzerindeki bobinler ve güç katları 12 V'luk beslemeyi çipin çalıştığı yaklaşık bir volta indirir."
+      },
+      "heatsink": {
+        "name": "Soğutucu blok",
+        "what": "Bakır bir taban ve ısı boruları, çipin ısısını ince alüminyum kanatlara taşır. Kanatlar, ısıyı havaya vermek için geniş bir yüzey sağlar."
+      },
+      "shroud": {
+        "name": "Kapak ve fanlar",
+        "what": "Fanları taşıyan ve havalarını kanatların arasından geçiren kapak. Birçok kart, yük hafifken fanları çok yavaşlatır ya da durdurur."
+      },
+      "backplate": {
+        "name": "Arka plaka",
+        "what": "Arkadaki sert metal plaka. Ağır kartın eğilmesini önler, kartı korur ve birçok kartta soğutmaya da yardım eder."
       },
       "cpuDie": {
         "name": "İşlemci çipi",
-        "role": "Her karenin işlemci tarafı. İşlemci ile ekran kartından yavaş olan hızı belirler, bu yüzden ikisi için ayrı tahmin yapılır."
-      },
-      "heatsink": {
-        "name": "Soğutucu blok"
-      },
-      "shroud": {
-        "name": "Kapak ve fanlar"
-      },
-      "pcb": {
-        "name": "Devre kartı"
-      },
-      "backplate": {
-        "name": "Arka plaka"
+        "what": "İşlemcinin kendisi: her biri tek bir komut akışını çok hızlı çalıştıran birkaç güçlü çekirdek. Bir oyunda mantığı, fiziği ve yapay zekâyı çalıştırır, ekran kartı için işi hazırlar.",
+        "role": "Her karenin işlemci tarafı. İşlemci ile ekran kartından yavaş olan hızı belirler, bu yüzden her birinin ayrı bir tahmini var."
       },
       "cpuLid": {
-        "name": "Isı dağıtıcı"
+        "name": "Isı dağıtıcı",
+        "what": "Çipin üstündeki metal kapak. Küçük ve kırılgan çipi korur, ısısını daha geniş bir alana yayar; böylece bir soğutucu onu alıp götürebilir."
       },
       "cpuBoard": {
-        "name": "İşlemci paketi"
+        "name": "İşlemci paketi",
+        "what": "Çipin üzerinde durduğu küçük kart. Altındaki kontaklar anakart soketinin pinlerine ya da pedlerine değer, çevresindeki kondansatörler gücü düzgünleştirir."
       }
     },
     "halcyon": {

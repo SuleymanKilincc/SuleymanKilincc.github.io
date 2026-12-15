@@ -1,10 +1,10 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { SectionHeading, links } from '@/components/ui'
-import type { Pace, PartId } from './XrayScene'
+import type { Mode, Pace, PartId } from './XrayScene'
 
 function Loading() {
   const { t } = useLanguage()
@@ -22,7 +22,11 @@ const CPU_TIME = 1
 const GPU_TIME: Record<Resolution, number> = { '1080p': 0.6, '1440p': 1.15, '4K': 2.2 }
 
 const MODELLED: PartId[] = ['gpu', 'cpuDie', 'vram']
-const ALL_PARTS: PartId[] = ['gpu', 'cpuDie', 'vram', 'heatsink', 'shroud', 'pcb', 'backplate', 'cpuLid', 'cpuBoard']
+const GPU_PARTS: PartId[] = ['gpu', 'vram', 'pcb', 'heatsink', 'shroud', 'backplate']
+const CPU_PARTS: PartId[] = ['cpuDie', 'cpuLid', 'cpuBoard']
+const ALL_PARTS: PartId[] = [...GPU_PARTS, ...CPU_PARTS]
+const PARTS_IN: Record<Mode, PartId[]> = { both: ['gpu', 'cpuDie', 'vram', 'heatsink', 'shroud', 'pcb', 'backplate', 'cpuLid', 'cpuBoard'], gpu: GPU_PARTS, cpu: CPU_PARTS }
+const MODES: Mode[] = ['both', 'gpu', 'cpu']
 
 function hasWebGL() {
   try {
@@ -38,6 +42,8 @@ export default function PerfHubExplore() {
   const e = t.explore
   const [explode, setExplode] = useState(0)
   const [selected, setSelected] = useState<PartId | null>(null)
+  const [mode, setMode] = useState<Mode>('both')
+  const stage = useRef<HTMLDivElement>(null)
   const [resolution, setResolution] = useState<Resolution>('1440p')
   const [reduced, setReduced] = useState(false)
   const [webgl, setWebgl] = useState<boolean | null>(null)
@@ -66,8 +72,17 @@ export default function PerfHubExplore() {
   const gpuTime = GPU_TIME[resolution]
   const pace: Pace = gpuTime >= CPU_TIME ? 'gpu' : 'cpu'
   const slowest = Math.max(gpuTime, CPU_TIME)
-  const role = selected ? (e.parts[selected] as { role?: string }).role : undefined
+  const info = selected ? (e.parts[selected] as { what: string; role?: string }) : null
   const modelled = selected !== null && MODELLED.includes(selected)
+  const visibleParts = PARTS_IN[mode]
+  const modeInfo = e.modes[mode]
+
+  const chooseMode = (next: Mode, scroll = false) => {
+    setMode(next)
+    // A part that is no longer on screen cannot stay selected.
+    setSelected(current => (current && PARTS_IN[next].includes(current) ? current : null))
+    if (scroll) stage.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+  }
 
   return (
     <section className="halo font-geist px-4 pb-24 pt-28 sm:px-6 sm:pt-36">
@@ -78,12 +93,27 @@ export default function PerfHubExplore() {
         <SectionHeading title={e.title} subtitle={e.subtitle} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="surface flex flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
+          <div ref={stage} className="surface flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-4 py-3" role="group" aria-label={e.modeLabel}>
+              {MODES.map(m => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => chooseMode(m)}
+                  aria-pressed={mode === m}
+                  className={`font-geist-mono rounded-md border px-3 py-1.5 text-xs transition-colors ${
+                    mode === m ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
+                  }`}
+                >
+                  {e.modes[m].tab}
+                </button>
+              ))}
+            </div>
             <div className="min-h-[400px] flex-1 sm:min-h-[540px]" aria-label={e.canvasLabel} role="group">
               {webgl === false ? (
                 <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
               ) : webgl ? (
-                <XrayScene explode={explode} selected={selected} onSelect={setSelected} pace={pace} reduced={reduced} names={names} />
+                <XrayScene explode={explode} selected={selected} onSelect={setSelected} pace={pace} mode={mode} reduced={reduced} names={names} />
               ) : (
                 <Loading />
               )}
@@ -108,9 +138,11 @@ export default function PerfHubExplore() {
 
           <aside className="flex flex-col gap-6">
             <div className="surface rounded-2xl border border-white/[0.08] p-5">
-              <h3 className="font-geist-mono mb-3 text-xs text-zinc-400">{e.partsTitle}</h3>
+              <h3 className="text-sm font-medium text-zinc-50">{modeInfo.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{modeInfo.blurb}</p>
+              <h3 className="font-geist-mono mb-3 mt-5 text-xs text-zinc-400">{e.partsTitle}</h3>
               <ul className="flex flex-wrap gap-2">
-                {ALL_PARTS.map(id => (
+                {visibleParts.map(id => (
                   <li key={id}>
                     <button
                       type="button"
@@ -127,16 +159,16 @@ export default function PerfHubExplore() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 min-h-[7.5rem] border-t border-white/[0.08] pt-4" aria-live="polite">
-                {selected ? (
+              <div className="mt-5 min-h-[11rem] border-t border-white/[0.08] pt-4" aria-live="polite">
+                {selected && info ? (
                   <>
                     <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                    <p className={`font-geist-mono mt-1 text-[11px] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
-                      {modelled ? e.modelled : e.notModelled}
+                    <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{e.whatTitle}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-300">{info.what}</p>
+                    <p className={`font-geist-mono mt-3 text-[11px] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
+                      {e.perfhubTitle} · {modelled ? e.modelled : e.notModelled}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                      {role ?? e.notModelledText}
-                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{info.role ?? e.notModelledText}</p>
                   </>
                 ) : (
                   <p className="text-sm text-zinc-400">{e.pick}</p>
@@ -196,6 +228,49 @@ export default function PerfHubExplore() {
               </a>
             </div>
           </aside>
+        </div>
+
+        <div className="mt-16">
+          <h2 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">{e.compare.title}</h2>
+          <p className="mt-2 text-sm text-zinc-400">{e.compare.subtitle}</p>
+          <div className="surface mt-6 overflow-hidden rounded-2xl border border-white/[0.08]">
+            <div className="grid grid-cols-[5rem_1fr_1fr] text-sm sm:grid-cols-[10rem_1fr_1fr]">
+              <div className="border-b border-white/[0.08] p-4" />
+              <div className="font-geist-mono border-b border-l border-white/[0.08] p-4 text-xs text-cyan-200">{e.cpu}</div>
+              <div className="font-geist-mono border-b border-l border-white/[0.08] p-4 text-xs text-cyan-200">{e.gpu}</div>
+              {e.compare.rows.map(([label, cpu, gpu], i) => {
+                const last = i === e.compare.rows.length - 1
+                const edge = last ? '' : 'border-b '
+                return (
+                  <div key={label} className="contents">
+                    <div className={`${edge}border-white/[0.08] p-4 text-xs text-zinc-400`}>{label}</div>
+                    <div className={`${edge}border-l border-white/[0.08] p-4 leading-relaxed text-zinc-300`}>{cpu}</div>
+                    <div className={`${edge}border-l border-white/[0.08] p-4 leading-relaxed text-zinc-300`}>{gpu}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => chooseMode('cpu', true)}
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+            >
+              {e.compare.cpuOpen}
+            </button>
+            <button
+              type="button"
+              onClick={() => chooseMode('gpu', true)}
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+            >
+              {e.compare.gpuOpen}
+            </button>
+          </div>
+          <div className="surface mt-6 rounded-2xl border border-white/[0.08] p-5">
+            <h3 className="text-sm font-medium text-zinc-50">{e.compare.togetherTitle}</h3>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-400">{e.compare.togetherText}</p>
+          </div>
         </div>
       </div>
     </section>

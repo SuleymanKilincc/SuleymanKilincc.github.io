@@ -78,6 +78,38 @@ export function plate(shape: THREE.Shape, thickness: number, bevel = 0.004) {
   return geometry
 }
 
+// One heatsink fin: a thin plate standing in the yz plane (z across the card, y up), with its top
+// corners cut and rows of slots through it so air can pass sideways. Its thickness runs along x.
+export function heatsinkFin(depth: number, height: number, thickness: number) {
+  const hw = depth / 2
+  const cut = 0.07
+  const shape = new THREE.Shape()
+  shape.moveTo(-hw, 0)
+  shape.lineTo(hw, 0)
+  shape.lineTo(hw, height - cut)
+  shape.lineTo(hw - cut, height)
+  shape.lineTo(-hw + cut, height)
+  shape.lineTo(-hw, height - cut)
+  shape.closePath()
+  for (const y of [0.1, 0.2, 0.3]) {
+    for (const z of [-0.42, 0, 0.42]) {
+      const slot = new THREE.Path()
+      const w = 0.24
+      const h = 0.035
+      slot.moveTo(z - w / 2, y - h / 2)
+      slot.lineTo(z - w / 2, y + h / 2)
+      slot.lineTo(z + w / 2, y + h / 2)
+      slot.lineTo(z + w / 2, y - h / 2)
+      slot.closePath()
+      shape.holes.push(slot)
+    }
+  }
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false })
+  geometry.rotateY(-Math.PI / 2) // shape x -> world z, extrusion -> world -x
+  geometry.translate(thickness / 2, 0, 0)
+  return geometry
+}
+
 // One fan blade, lying in the xz plane and pointing along +x, swept back and twisted.
 export function fanBlade(inner: number, outer: number) {
   const steps = 14

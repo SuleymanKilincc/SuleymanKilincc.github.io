@@ -6,11 +6,11 @@ import { LanguageProvider } from '@/contexts/LanguageContext'
 import { SOCIAL_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: 'PerfHub, taken apart · Süleyman Kılınç',
-  description: 'A graphics card and a processor in 3D: take them apart and see what PerfHub does with each part.',
+  title: 'Inside a graphics card and a processor · Süleyman Kılınç',
+  description: 'A graphics card and a processor in 3D: take them apart, see what every part does, and what the PerfHub model uses.',
   openGraph: {
-    title: 'PerfHub, taken apart · Süleyman Kılınç',
-    description: 'A graphics card and a processor in 3D: take them apart and see what PerfHub does with each part.',
+    title: 'Inside a graphics card and a processor · Süleyman Kılınç',
+    description: 'A graphics card and a processor in 3D: take them apart, see what every part does, and what the PerfHub model uses.',
     url: '/explore/perfhub',
     images: [SOCIAL_IMAGE],
   },

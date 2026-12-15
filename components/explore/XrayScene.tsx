@@ -23,6 +23,21 @@ export type PartId =
   | 'cpuLid'
 
 export type Pace = 'cpu' | 'gpu'
+// Which of the two to look at: both together, or one filling the view.
+export type Mode = 'both' | 'gpu' | 'cpu'
+
+type Registry = { current: Map<PartId, THREE.Object3D> }
+
+interface Placement {
+  position: [number, number, number]
+  scale: number
+}
+// Where each machine stands, and how big, in each mode. A scale of 0 hides it.
+const LAYOUT: Record<Mode, { card: Placement; cpu: Placement; targetY: number }> = {
+  both: { card: { position: [-2.34, 0, 0], scale: 0.96 }, cpu: { position: [1.6, 0, 0.19], scale: 0.96 }, targetY: 0.95 },
+  gpu: { card: { position: [0, 0, 0], scale: 1.2 }, cpu: { position: [3.5, 0, 0], scale: 0 }, targetY: 1.55 },
+  cpu: { card: { position: [-3.5, 0, 0], scale: 0 }, cpu: { position: [0, 0, 0], scale: 2.3 }, targetY: 1.05 },
+}
 
 const LABEL_STYLE = { pointerEvents: 'none' } as const
 
@@ -40,11 +55,12 @@ interface PartProps {
   showLabel: boolean
   onSelect: (id: PartId) => void
   onHover: (id: PartId | null) => void
+  registry: Registry
   children: ReactNode
 }
 
 function Part(props: PartProps) {
-  const { id, label, labelAt, base, lift, explode, selected, hovered, pacing, reduced, showLabel, onSelect, onHover, children } = props
+  const { id, label, labelAt, base, lift, explode, selected, hovered, pacing, reduced, showLabel, onSelect, onHover, registry, children } = props
   const group = useRef<THREE.Group>(null)
   const materials = useRef<THREE.MeshPhysicalMaterial[]>([])
 
@@ -59,7 +75,12 @@ function Part(props: PartProps) {
       for (const material of list) if ('emissiveIntensity' in material && 'emissive' in material) found.push(material as THREE.MeshPhysicalMaterial)
     })
     materials.current = found
-  }, [])
+    const map = registry.current
+    if (group.current) map.set(id, group.current)
+    return () => {
+      map.delete(id)
+    }
+  }, [id, registry])
 
   useFrame(({ clock }, delta) => {
     const g = group.current
@@ -109,11 +130,32 @@ export interface SceneProps {
   selected: PartId | null
   onSelect: (id: PartId | null) => void
   pace: Pace
+  mode: Mode
   reduced: boolean
   names: Record<PartId, string>
 }
 
-function Machine({ explode, selected, onSelect, pace, reduced, names }: SceneProps) {
+// One of the two machines. It slides and scales into place when the mode changes, and is hidden when it is not shown.
+function Stand({ placement, children }: { placement: Placement; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null)
+  useFrame((_, delta) => {
+    const g = group.current
+    if (!g) return
+    g.position.x = THREE.MathUtils.damp(g.position.x, placement.position[0], 5, delta)
+    g.position.y = THREE.MathUtils.damp(g.position.y, placement.position[1], 5, delta)
+    g.position.z = THREE.MathUtils.damp(g.position.z, placement.position[2], 5, delta)
+    const scale = THREE.MathUtils.damp(g.scale.x, placement.scale, 5, delta)
+    g.scale.setScalar(Math.max(scale, 0.0001))
+    g.visible = scale > 0.02
+  })
+  return (
+    <group ref={group} position={placement.position} scale={Math.max(placement.scale, 0.0001)}>
+      {children}
+    </group>
+  )
+}
+
+function Machine({ explode, selected, onSelect, pace, mode, reduced, names, registry }: SceneProps & { registry: Registry }) {
   const [hovered, setHovered] = useState<PartId | null>(null)
   // Too little room for labels on a phone; the parts list below does the same job.
   const compact = useThree(state => state.size.width) < 520
@@ -131,7 +173,8 @@ function Machine({ explode, selected, onSelect, pace, reduced, names }: ScenePro
     }
   }, [hovered])
 
-  const part = (id: PartId, base: number, lift: number, labelAt: [number, number, number]) => ({
+  const layout = LAYOUT[mode]
+  const part = (id: PartId, base: number, lift: number, labelAt: [number, number, number], shown: boolean) => ({
     id,
     label: names[id],
     labelAt,
@@ -142,61 +185,95 @@ function Machine({ explode, selected, onSelect, pace, reduced, names }: ScenePro
     hovered: hovered === id,
     pacing: (id === 'gpu' && pace === 'gpu') || (id === 'cpuDie' && pace === 'cpu'),
     reduced,
-    showLabel: labelsReady && explode > 0.25 && !compact,
+    showLabel: labelsReady && shown && explode > 0.25 && !compact,
     onSelect,
     onHover: setHovered,
+    registry,
   })
+  const cardShown = mode !== 'cpu'
+  const cpuShown = mode !== 'gpu'
 
   return (
-    <group position={[-0.9, 0, 0]} scale={0.96}>
+    <>
       {/* The graphics card, long side along x */}
-      <group position={[-1.5, 0, 0]}>
-        <Part {...part('backplate', 0, 0, [2.5, 0, 0])}>
+      <Stand placement={layout.card}>
+        <Part {...part('backplate', 0, 0, [2.5, 0, 0], cardShown)}>
           <Backplate />
         </Part>
-        <Part {...part('pcb', 0.07, 0.55, [2.5, 0, 0])}>
+        <Part {...part('pcb', 0.07, 0.55, [2.5, 0, 0], cardShown)}>
           <Pcb />
         </Part>
-        <Part {...part('vram', 0.14, 1.1, [2.5, 0, 0])}>
+        <Part {...part('vram', 0.14, 1.1, [2.5, 0, 0], cardShown)}>
           <Vram />
         </Part>
-        <Part {...part('gpu', 0.14, 1.7, [2.5, 0, 0])}>
+        <Part {...part('gpu', 0.14, 1.7, [2.5, 0, 0], cardShown)}>
           <GpuPackage />
         </Part>
-        <Part {...part('heatsink', 0.22, 2.4, [2.5, 0.2, 0])}>
+        <Part {...part('heatsink', 0.22, 2.4, [2.5, 0.2, 0], cardShown)}>
           <Heatsink />
         </Part>
-        <Part {...part('shroud', 0.68, 3.2, [2.5, 0.1, 0])}>
+        <Part {...part('shroud', 0.68, 3.2, [2.5, 0.1, 0], cardShown)}>
           <Shroud reduced={reduced} />
         </Part>
-      </group>
+      </Stand>
 
-      {/* The processor, smaller, beside it */}
-      <group position={[2.6, 0, 0.2]}>
-        <Part {...part('cpuBoard', 0, 0, [1.4, 0, 0])}>
+      {/* The processor, smaller */}
+      <Stand placement={layout.cpu}>
+        <Part {...part('cpuBoard', 0, 0, [1.4, 0, 0], cpuShown)}>
           <CpuBoard />
         </Part>
-        <Part {...part('cpuDie', 0.09, 0.9, [1.4, 0, 0])}>
+        <Part {...part('cpuDie', 0.09, 0.9, [1.4, 0, 0], cpuShown)}>
           <CpuDie />
         </Part>
-        <Part {...part('cpuLid', 0.105, 1.8, [1.4, 0, 0])}>
+        <Part {...part('cpuLid', 0.105, 1.8, [1.4, 0, 0], cpuShown)}>
           <CpuLid />
         </Part>
-      </group>
-    </group>
+      </Stand>
+    </>
   )
 }
 
-// The scene is wide: zoom out on narrow canvases so nothing is cut off.
-function FitToWidth() {
+// Frames the view: fits the scene to the canvas, and when a part is picked flies in to it.
+function CameraRig({ mode, selected, registry }: { mode: Mode; selected: PartId | null; registry: Registry }) {
   const { camera, size } = useThree()
+  const controls = useThree(state => state.controls) as unknown as { target: THREE.Vector3 } | null
+  const fit = useRef(1)
+  const aim = useRef(new THREE.Vector3(0.1, 0.95, 0))
+  const spot = useRef(new THREE.Vector3())
+
   useEffect(() => {
     // The view is set by the canvas height, so what matters is how wide the canvas is compared with it.
-    camera.zoom = Math.min((0.62 * size.width) / size.height, 1)
-    camera.updateProjectionMatrix()
-  }, [camera, size.width, size.height])
+    fit.current = Math.min((0.62 * size.width) / size.height, 1)
+  }, [size.width, size.height])
+
+  useFrame((_, delta) => {
+    const cam = camera as THREE.PerspectiveCamera
+    const layout = LAYOUT[mode]
+    let zoom = fit.current
+    const object = selected ? registry.current.get(selected) : undefined
+    if (object && object.parent?.visible !== false) {
+      object.getWorldPosition(spot.current)
+      aim.current.set(spot.current.x, spot.current.y, spot.current.z)
+      zoom *= SMALL_PARTS.has(selected as PartId) ? 1.5 : 1.25
+    } else {
+      aim.current.set(mode === 'both' ? 0.1 : 0, layout.targetY, 0)
+    }
+    if (controls) {
+      controls.target.x = THREE.MathUtils.damp(controls.target.x, aim.current.x, 4, delta)
+      controls.target.y = THREE.MathUtils.damp(controls.target.y, aim.current.y, 4, delta)
+      controls.target.z = THREE.MathUtils.damp(controls.target.z, aim.current.z, 4, delta)
+    }
+    const next = THREE.MathUtils.damp(cam.zoom, zoom, 4, delta)
+    if (Math.abs(next - cam.zoom) > 0.0005) {
+      cam.zoom = next
+      cam.updateProjectionMatrix()
+    }
+  })
   return null
 }
+
+// Parts that are small on screen, so the camera comes in closer for them.
+const SMALL_PARTS = new Set<PartId>(['gpu', 'cpuDie', 'cpuLid', 'vram'])
 
 // A small photo studio: big soft boxes above and to the sides, a cool rim light behind.
 function Studio() {
@@ -230,6 +307,7 @@ function Effects() {
 
 export default function XrayScene(props: SceneProps) {
   const [touched, setTouched] = useState(false)
+  const registry = useRef(new Map<PartId, THREE.Object3D>())
   return (
     <Canvas
       shadows="percentage"
@@ -253,8 +331,8 @@ export default function XrayScene(props: SceneProps) {
         <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 24]} />
       </directionalLight>
       <Studio />
-      <FitToWidth />
-      <Machine {...props} />
+      <CameraRig mode={props.mode} selected={props.selected} registry={registry} />
+      <Machine {...props} registry={registry} />
       {/* Catches the shadows on an otherwise empty floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.07, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />

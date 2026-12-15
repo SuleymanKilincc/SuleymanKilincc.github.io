@@ -7,7 +7,7 @@ import { ReactNode, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { backplateTextures, brushed, chipLabel, dieTexture, lidTextures, pcbTextures } from './textures'
-import { chamferedRect, fanBlade, hole, plate, roundedRect, slotHole } from './geometry'
+import { chamferedRect, fanBlade, heatsinkFin, hole, plate, roundedRect, slotHole } from './geometry'
 
 export const GLOW = '#22d3ee'
 // Brighter than white so the bloom picks it up
@@ -177,6 +177,47 @@ export function Pcb() {
         <boxGeometry args={[0.034, 0.012, 0.02]} />
         <M color="#ffffff" roughness={0.5} metalness={0.3} />
       </Instanced>
+      <IoBracket />
+    </group>
+  )
+}
+
+// The metal bracket at the end of the card, with its video outputs and a vent grille.
+function IoBracket() {
+  const ports: { z: number; width: number }[] = [
+    { z: -0.52, width: 0.17 },
+    { z: -0.27, width: 0.17 },
+    { z: -0.02, width: 0.17 },
+    { z: 0.25, width: 0.2 },
+  ]
+  return (
+    <group position={[-2.145, 0, 0]}>
+      <mesh position={[0, 0.27, 0]}>
+        <boxGeometry args={[0.03, 0.6, 1.5]} />
+        <M color="#c9cdd4" metalness={1} roughness={0.38} />
+      </mesh>
+      {ports.map(({ z, width }) => (
+        <group key={z} position={[-0.008, 0.16, z]}>
+          <mesh>
+            <boxGeometry args={[0.02, 0.07, width]} />
+            <M color="#060607" roughness={0.6} />
+          </mesh>
+          <mesh position={[0.004, 0, 0]}>
+            <boxGeometry args={[0.022, 0.02, width * 0.7]} />
+            <M color="#2a2c33" metalness={0.6} roughness={0.45} />
+          </mesh>
+        </group>
+      ))}
+      {Array.from({ length: 11 }, (_, i) => (
+        <mesh key={i} position={[-0.008, 0.44, -0.6 + i * 0.12]}>
+          <boxGeometry args={[0.02, 0.2, 0.035]} />
+          <M color="#060607" roughness={0.6} />
+        </mesh>
+      ))}
+      <mesh position={[0.02, 0.6, 0]}>
+        <boxGeometry args={[0.04, 0.012, 1.5]} />
+        <M color="#c9cdd4" metalness={1} roughness={0.38} />
+      </mesh>
     </group>
   )
 }
@@ -267,8 +308,8 @@ export function GpuPackage() {
 }
 
 export function Heatsink() {
-  const { base, fins, pipes } = useMemo(() => {
-    const fins: Item[] = Array.from({ length: 28 }, (_, i) => ({ p: [-1.82 + i * 0.1347, 0.25, 0] as [number, number, number] }))
+  const { base, fins, pipes, finGeometry } = useMemo(() => {
+    const fins: Item[] = Array.from({ length: 28 }, (_, i) => ({ p: [-1.82 + i * 0.1347, 0.05, 0] as [number, number, number] }))
     const pipes: THREE.TubeGeometry[] = []
     for (let k = 0; k < 5; k++) {
       const z0 = (k - 2) * 0.17
@@ -278,7 +319,7 @@ export function Heatsink() {
         pipes.push(new THREE.TubeGeometry(curve, 40, 0.045, 14, false))
       }
     }
-    return { base: plate(roundedRect(1.25, 1.25, 0.06), 0.05, 0.004), fins, pipes }
+    return { base: plate(roundedRect(1.25, 1.25, 0.06), 0.05, 0.004), fins, pipes, finGeometry: heatsinkFin(1.34, 0.4, 0.02) }
   }, [])
   const brush = useMemo(() => brushed(8, [2, 1]), [])
   return (
@@ -292,8 +333,8 @@ export function Heatsink() {
         </mesh>
       ))}
       <Instanced items={fins}>
-        <boxGeometry args={[0.02, 0.4, 1.34]} />
-        <M color="#eef0f4" metalness={0.92} roughness={1} roughnessMap={brush} />
+        <primitive object={finGeometry} attach="geometry" />
+        <M color="#eef0f4" metalness={0.92} roughness={1} roughnessMap={brush} side={THREE.DoubleSide} />
       </Instanced>
       {[-1.87, 1.87].map(x => (
         <mesh key={x} position={[x, 0.25, 0]}>
@@ -377,7 +418,7 @@ export function Shroud({ reduced }: { reduced: boolean }) {
 // Processor
 
 export function CpuBoard() {
-  const { socket, substrate, textures, caps } = useMemo(() => {
+  const { socket, substrate, textures, caps, loadPlate } = useMemo(() => {
     const frame = roundedRect(1.78, 1.78, 0.06)
     const opening = new THREE.Path()
     const s = 0.62
@@ -392,7 +433,16 @@ export function CpuBoard() {
       const t = -0.6 + (i / 13) * 1.2
       caps.push({ p: [t, 0.096, -0.64] }, { p: [t, 0.096, 0.64] }, { p: [-0.64, 0.096, t], r: Math.PI / 2 }, { p: [0.64, 0.096, t], r: Math.PI / 2 })
     }
-    return { socket: plate(frame, 0.05, 0.005), substrate: plate(roundedRect(1.42, 1.42, 0.03), 0.04, 0.003), textures: pcbTextures(1.42, 1.42, [0, 0], [], 1024), caps }
+    const retention = roundedRect(1.7, 1.76, 0.04)
+    const window = new THREE.Path()
+    const w = 0.68
+    window.moveTo(-w, -w)
+    window.lineTo(-w, w)
+    window.lineTo(w, w)
+    window.lineTo(w, -w)
+    window.closePath()
+    retention.holes.push(window)
+    return { loadPlate: plate(retention, 0.018, 0.002), socket: plate(frame, 0.05, 0.005), substrate: plate(roundedRect(1.42, 1.42, 0.03), 0.04, 0.003), textures: pcbTextures(1.42, 1.42, [0, 0], [], 1024), caps }
   }, [])
   return (
     <group>
@@ -408,6 +458,21 @@ export function CpuBoard() {
         <boxGeometry args={[0.05, 0.022, 0.03]} />
         <M color="#b08d57" metalness={0.4} roughness={0.45} />
       </Instanced>
+      {/* The retention plate, swung open on its hinge, and the lever that locks it */}
+      <group position={[0, 0.098, -0.9]} rotation={[-2.45, 0, 0]}>
+        <mesh geometry={loadPlate} position={[0, 0, 0.88]}>
+          <M attach="material-0" color="#4a4e57" metalness={0.85} roughness={0.55} envMapIntensity={0.45} />
+          <M attach="material-1" color="#3d4048" metalness={0.85} roughness={0.6} envMapIntensity={0.45} />
+        </mesh>
+      </group>
+      <mesh position={[0.93, 0.07, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.018, 0.018, 1.5, 12]} />
+        <M color="#a7adb8" metalness={1} roughness={0.35} />
+      </mesh>
+      <mesh position={[0.93, 0.07, 0.85]}>
+        <sphereGeometry args={[0.03, 12, 12]} />
+        <M color="#a7adb8" metalness={1} roughness={0.35} />
+      </mesh>
     </group>
   )
 }
@@ -426,7 +491,18 @@ export function CpuDie() {
 }
 
 export function CpuLid() {
-  const { geometry, textures } = useMemo(() => ({ geometry: plate(chamferedRect(1.12, 1.12, 0.1), 0.08, 0.012), textures: lidTextures() }), [])
+  const { geometry, textures, rim } = useMemo(() => {
+    const ring = chamferedRect(1.12, 1.12, 0.1)
+    const inner = new THREE.Path()
+    const s = 0.5
+    inner.moveTo(-s, -s)
+    inner.lineTo(-s, s)
+    inner.lineTo(s, s)
+    inner.lineTo(s, -s)
+    inner.closePath()
+    ring.holes.push(inner)
+    return { geometry: plate(chamferedRect(1.12, 1.12, 0.1), 0.08, 0.012), textures: lidTextures(), rim: plate(ring, 0.012, 0.002) }
+  }, [])
   const mark = useMemo(() => {
     const shape = new THREE.Shape()
     shape.moveTo(0, 0)
@@ -440,6 +516,9 @@ export function CpuLid() {
       <mesh geometry={geometry}>
         <M attach="material-0" color="#ffffff" map={textures.map} bumpMap={textures.bumpMap} bumpScale={2} roughnessMap={textures.roughnessMap} roughness={1} metalness={1} />
         <M attach="material-1" color="#bfc4ce" metalness={1} roughness={0.3} />
+      </mesh>
+      <mesh geometry={rim} position={[0, 0.0805, 0]}>
+        <M color="#d3d7df" metalness={1} roughness={0.28} />
       </mesh>
       <mesh geometry={mark} position={[-0.5, 0.0815, 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <M color="#d8b24a" metalness={1} roughness={0.3} polygonOffset polygonOffsetFactor={-2} />
