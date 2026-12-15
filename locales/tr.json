@@ -314,6 +314,45 @@
       "cpuBoard": {
         "name": "İşlemci paketi"
       }
+    },
+    "halcyon": {
+      "title": "Halcyon, tek bir konuşma turu",
+      "subtitle": "Oynat'a basıp bir cümleyi hat boyunca izle; süreler RTX 4060 Laptop GPU üzerinde ölçüldü.",
+      "canvasLabel": "Halcyon'un ses hattının 3D görünümü: mikrofon, ses algılama, konuşmadan metne, dil modeli ve ses çıkışı; bir konuşma turu geçerken sırayla yanar",
+      "play": "Bir tur oynat",
+      "replay": "Yeniden oynat",
+      "interrupt": "Sözünü kes",
+      "speedNormal": "Gerçek zaman",
+      "speedSlow": "Ağır çekim",
+      "timeTitle": "Konuşmayı bitirdiğinden beri geçen süre",
+      "idle": "Hazır",
+      "done": "Bitti",
+      "interrupted": "Cümlenin ortasında kesildi",
+      "phases": {
+        "listening": "Sen konuşuyorsun",
+        "silence": "480 ms sessizlik bekleniyor",
+        "stt": "Konuşmadan metne",
+        "token": "İlk token bekleniyor",
+        "sentence": "İlk cümle yazılıyor",
+        "speaking": "Konuşuyor"
+      },
+      "legend": {
+        "listening": "Sen konuşuyorsun",
+        "silence": "480 ms sessizlik turu bitirir",
+        "stt": "Konuşmadan metne, 234–377 ms",
+        "token": "İlk token, 114–134 ms",
+        "sentence": "İlk cümle bitene kadar",
+        "speaking": "Ses başlar ve devam eder"
+      },
+      "measured": "Ölçülen: sen bitirdikten 1,1–1,6 sn sonra ilk ses",
+      "note": "Ölçülen aralıklardan çizilmiş tek bir örnek tur. Gerçek turlar değişir, bu yüzden toplam bir aralık.",
+      "pick": "Bir istasyona tıkla",
+      "stationNotes": {
+        "stt": "Dil, Türkçe ya da İngilizce, her cümle için ayrı algılanır.",
+        "llm": "Modeller GPU'nun boş belleğine sığacak şekilde seçilir, sonra kontrol edilir: hiçbir şey CPU'ya taşmamalı.",
+        "tts": "İlk bitmiş cümleyle başlar, geri kalanı hâlâ üretilirken konuşur ve cümlenin ortasında kesilebilir."
+      },
+      "source": "Kaynak kodu GitHub'da"
     }
   }
 }

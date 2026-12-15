@@ -22,6 +22,7 @@ export type PartId =
 export type Pace = 'cpu' | 'gpu'
 
 const GLOW = '#22d3ee'
+const LABEL_STYLE = { pointerEvents: 'none' } as const
 
 // One material component, so every part can glow the same way when picked.
 function Mat({ color, metal = 0.2, rough = 0.5 }: { color: string; metal?: number; rough?: number }) {
@@ -88,7 +89,7 @@ function Part(props: PartProps) {
     >
       {children}
       {showLabel && (
-        <Html position={labelAt} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+        <Html position={labelAt} center zIndexRange={[20, 0]} style={LABEL_STYLE}>
           <span
             className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[10px] ${
               selected ? 'border-cyan-300/60 bg-black/70 text-cyan-200' : 'border-white/15 bg-black/75 text-zinc-300'

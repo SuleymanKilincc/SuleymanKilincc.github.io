@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import PerfHubExplore from '@/components/xray/PerfHubExplore'
+import PerfHubExplore from '@/components/explore/PerfHubExplore'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { SOCIAL_IMAGE } from '@/lib/seo'
 

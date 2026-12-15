@@ -314,6 +314,45 @@
       "cpuBoard": {
         "name": "CPU package"
       }
+    },
+    "halcyon": {
+      "title": "Halcyon, one spoken turn",
+      "subtitle": "Press play to follow one sentence through the pipeline, with the timings measured on an RTX 4060 Laptop GPU.",
+      "canvasLabel": "3D view of Halcyon's speech pipeline: microphone, voice detection, speech to text, language model and speech output, lighting up as one spoken turn passes through",
+      "play": "Play a turn",
+      "replay": "Play again",
+      "interrupt": "Interrupt it",
+      "speedNormal": "Real time",
+      "speedSlow": "Slow motion",
+      "timeTitle": "Time since you stopped talking",
+      "idle": "Ready",
+      "done": "Done",
+      "interrupted": "Interrupted mid-sentence",
+      "phases": {
+        "listening": "You are speaking",
+        "silence": "Waiting for 480 ms of silence",
+        "stt": "Speech to text",
+        "token": "Waiting for the first token",
+        "sentence": "Writing the first sentence",
+        "speaking": "Speaking"
+      },
+      "legend": {
+        "listening": "You speak",
+        "silence": "480 ms of silence ends the turn",
+        "stt": "Speech to text, 234–377 ms",
+        "token": "First token, 114–134 ms",
+        "sentence": "Until the first sentence is finished",
+        "speaking": "Speech starts, and carries on"
+      },
+      "measured": "Measured: first sound 1.1–1.6 s after you stop",
+      "note": "One illustrative turn drawn from the measured ranges. Real turns vary, which is why the total is a range.",
+      "pick": "Click a station",
+      "stationNotes": {
+        "stt": "The language, Turkish or English, is detected for each utterance.",
+        "llm": "Models are picked to fit the GPU's free memory, then checked: nothing may spill onto the CPU.",
+        "tts": "It starts with the first finished sentence while the rest is still being generated, and can be interrupted mid-sentence."
+      },
+      "source": "Source on GitHub"
     }
   }
 }
