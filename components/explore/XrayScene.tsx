@@ -1,12 +1,15 @@
 'use client'
 
-// A graphics card and a processor built from plain boxes and cylinders (no model files),
-// that pull apart along their stacking axis. Every part is clickable.
+// A graphics card and a processor that pull apart along their stacking axis. Every part is
+// clickable. The bodies are drawn in code (see ./hardware): no model files are downloaded.
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
+import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
+import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { Backplate, CpuBoard, CpuDie, CpuLid, GpuPackage, Heatsink, Pcb, Shroud, Vram } from './hardware/parts'
 
 export type PartId =
   | 'backplate'
@@ -21,13 +24,7 @@ export type PartId =
 
 export type Pace = 'cpu' | 'gpu'
 
-const GLOW = '#22d3ee'
 const LABEL_STYLE = { pointerEvents: 'none' } as const
-
-// One material component, so every part can glow the same way when picked.
-function Mat({ color, metal = 0.2, rough = 0.5 }: { color: string; metal?: number; rough?: number }) {
-  return <meshStandardMaterial color={color} metalness={metal} roughness={rough} emissive={GLOW} emissiveIntensity={0} />
-}
 
 interface PartProps {
   id: PartId
@@ -49,13 +46,17 @@ interface PartProps {
 function Part(props: PartProps) {
   const { id, label, labelAt, base, lift, explode, selected, hovered, pacing, reduced, showLabel, onSelect, onHover, children } = props
   const group = useRef<THREE.Group>(null)
-  const materials = useRef<THREE.MeshStandardMaterial[]>([])
+  const materials = useRef<THREE.MeshPhysicalMaterial[]>([])
 
   useEffect(() => {
-    const found: THREE.MeshStandardMaterial[] = []
+    const found: THREE.MeshPhysicalMaterial[] = []
     group.current?.traverse(object => {
-      const material = (object as THREE.Mesh).material
-      if (material && !Array.isArray(material) && 'emissive' in material) found.push(material as THREE.MeshStandardMaterial)
+      const mesh = object as THREE.Mesh
+      if (!mesh.isMesh) return
+      mesh.castShadow = true
+      mesh.receiveShadow = true
+      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      for (const material of list) if ('emissiveIntensity' in material && 'emissive' in material) found.push(material as THREE.MeshPhysicalMaterial)
     })
     materials.current = found
   }, [])
@@ -65,9 +66,9 @@ function Part(props: PartProps) {
     if (!g) return
     g.position.y = THREE.MathUtils.damp(g.position.y, base + lift * explode, 6, delta)
     let glow = 0
-    if (selected) glow = 0.6
-    else if (hovered) glow = 0.3
-    else if (pacing) glow = reduced ? 0.25 : 0.2 + 0.12 * Math.sin(clock.elapsedTime * 3)
+    if (selected) glow = 0.45
+    else if (hovered) glow = 0.22
+    else if (pacing) glow = reduced ? 0.2 : 0.15 + 0.09 * Math.sin(clock.elapsedTime * 3)
     for (const material of materials.current) {
       material.emissiveIntensity = THREE.MathUtils.damp(material.emissiveIntensity, glow, 10, delta)
     }
@@ -103,42 +104,6 @@ function Part(props: PartProps) {
   )
 }
 
-function Fan({ x, reduced }: { x: number; reduced: boolean }) {
-  const blades = useRef<THREE.Group>(null)
-  useFrame((_, delta) => {
-    if (!reduced && blades.current) blades.current.rotation.y -= delta * 5
-  })
-  return (
-    <group position={[x, 0.06, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.6, 0.03, 8, 48]} />
-        <Mat color="#1c1e25" metal={0.5} rough={0.5} />
-      </mesh>
-      <group ref={blades}>
-        <mesh>
-          <cylinderGeometry args={[0.17, 0.17, 0.07, 24]} />
-          <Mat color="#23262e" metal={0.6} rough={0.4} />
-        </mesh>
-        {Array.from({ length: 9 }, (_, i) => (
-          <group key={i} rotation={[0, (i * Math.PI * 2) / 9, 0]}>
-            <mesh position={[0.37, 0, 0]} rotation={[0, 0, 0.35]}>
-              <boxGeometry args={[0.36, 0.012, 0.13]} />
-              <Mat color="#2a2d36" metal={0.4} rough={0.55} />
-            </mesh>
-          </group>
-        ))}
-      </group>
-    </group>
-  )
-}
-
-// Memory chips sit in a ring around the GPU chip.
-const VRAM_AT: [number, number][] = [
-  [-0.78, -0.6], [-0.78, 0], [-0.78, 0.6],
-  [0, -0.78], [0, 0.78],
-  [0.78, -0.6], [0.78, 0], [0.78, 0.6],
-]
-
 export interface SceneProps {
   explode: number
   selected: PartId | null
@@ -152,6 +117,12 @@ function Machine({ explode, selected, onSelect, pace, reduced, names }: ScenePro
   const [hovered, setHovered] = useState<PartId | null>(null)
   // Too little room for labels on a phone; the parts list below does the same job.
   const compact = useThree(state => state.size.width) < 520
+  // Labels join after the first frame: drei's Html trips over React's double effects when it is there from the start.
+  const [labelsReady, setLabelsReady] = useState(false)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setLabelsReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   useEffect(() => {
     document.body.style.cursor = hovered ? 'pointer' : ''
@@ -171,134 +142,45 @@ function Machine({ explode, selected, onSelect, pace, reduced, names }: ScenePro
     hovered: hovered === id,
     pacing: (id === 'gpu' && pace === 'gpu') || (id === 'cpuDie' && pace === 'cpu'),
     reduced,
-    showLabel: explode > 0.25 && !compact,
+    showLabel: labelsReady && explode > 0.25 && !compact,
     onSelect,
     onHover: setHovered,
   })
 
   return (
-    <group position={[-0.6, 0, 0]} scale={0.68}>
+    <group position={[-0.9, 0, 0]} scale={0.96}>
       {/* The graphics card, long side along x */}
       <group position={[-1.5, 0, 0]}>
         <Part {...part('backplate', 0, 0, [2.5, 0, 0])}>
-          <mesh>
-            <boxGeometry args={[4.2, 0.05, 1.7]} />
-            <Mat color="#30343f" metal={0.8} rough={0.35} />
-          </mesh>
+          <Backplate />
         </Part>
-
         <Part {...part('pcb', 0.07, 0.55, [2.5, 0, 0])}>
-          <mesh>
-            <boxGeometry args={[4, 0.07, 1.55]} />
-            <Mat color="#0f2a24" metal={0.1} rough={0.6} />
-          </mesh>
-          <mesh position={[-0.8, 0, 0.72]}>
-            <boxGeometry args={[1.6, 0.075, 0.18]} />
-            <Mat color="#d4af37" metal={1} rough={0.3} />
-          </mesh>
-          {[0.9, 1.15, 1.4, 1.65, 1.9].map(x => (
-            <mesh key={x} position={[x, 0.095, -0.5]}>
-              <boxGeometry args={[0.2, 0.12, 0.18]} />
-              <Mat color="#16181d" metal={0.3} rough={0.5} />
-            </mesh>
-          ))}
-          {[-1.7, -1.4, -1.1, 1.0, 1.3, 1.6].map(x => (
-            <mesh key={x} position={[x, 0.085, 0.45]}>
-              <cylinderGeometry args={[0.05, 0.05, 0.1, 14]} />
-              <Mat color="#9aa0aa" metal={0.9} rough={0.35} />
-            </mesh>
-          ))}
+          <Pcb />
         </Part>
-
-        <Part {...part('vram', 0.105, 1.1, [2.5, 0, 0])}>
-          <group position={[0.2, 0, 0]}>
-            {VRAM_AT.map(([x, z], i) => (
-              <mesh key={i} position={[x, 0.025, z]}>
-                <boxGeometry args={[0.3, 0.05, 0.3]} />
-                <Mat color="#0b0b0d" metal={0.4} rough={0.35} />
-              </mesh>
-            ))}
-          </group>
+        <Part {...part('vram', 0.14, 1.1, [2.5, 0, 0])}>
+          <Vram />
         </Part>
-
-        <Part {...part('gpu', 0.105, 1.7, [2.5, 0, 0])}>
-          <group position={[0.2, 0, 0]}>
-            <mesh position={[0, 0.015, 0]}>
-              <boxGeometry args={[1, 0.03, 1]} />
-              <Mat color="#1d3a2f" metal={0.2} rough={0.55} />
-            </mesh>
-            <mesh position={[0, 0.055, 0]}>
-              <boxGeometry args={[0.62, 0.05, 0.62]} />
-              <Mat color="#2b2f3a" metal={0.9} rough={0.25} />
-            </mesh>
-          </group>
+        <Part {...part('gpu', 0.14, 1.7, [2.5, 0, 0])}>
+          <GpuPackage />
         </Part>
-
-        <Part {...part('heatsink', 0.19, 2.4, [2.5, 0.2, 0])}>
-          <mesh position={[0.2, 0.025, 0]}>
-            <boxGeometry args={[1.2, 0.05, 1.2]} />
-            <Mat color="#c47a45" metal={1} rough={0.3} />
-          </mesh>
-          {Array.from({ length: 26 }, (_, i) => (
-            <mesh key={i} position={[-1.8 + i * 0.145, 0.24, 0]}>
-              <boxGeometry args={[0.025, 0.38, 1.35]} />
-              <Mat color="#aeb4c0" metal={0.9} rough={0.3} />
-            </mesh>
-          ))}
-          {[-0.4, 0, 0.4].map(z => (
-            <mesh key={z} position={[0, 0.07, z]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.05, 0.05, 3.4, 16]} />
-              <Mat color="#c47a45" metal={1} rough={0.3} />
-            </mesh>
-          ))}
+        <Part {...part('heatsink', 0.22, 2.4, [2.5, 0.2, 0])}>
+          <Heatsink />
         </Part>
-
-        <Part {...part('shroud', 0.62, 3.2, [2.5, 0.2, 0])}>
-          {[-0.75, 0.75].map(z => (
-            <mesh key={z} position={[0, 0.06, z]}>
-              <boxGeometry args={[4.1, 0.12, 0.12]} />
-              <Mat color="#1c1e25" metal={0.5} rough={0.5} />
-            </mesh>
-          ))}
-          {[-2.05, -0.68, 0.68, 2.05].map(x => (
-            <mesh key={x} position={[x, 0.06, 0]}>
-              <boxGeometry args={[0.12, 0.12, 1.62]} />
-              <Mat color="#1c1e25" metal={0.5} rough={0.5} />
-            </mesh>
-          ))}
-          <mesh position={[0, 0.125, 0.78]}>
-            <boxGeometry args={[4.1, 0.02, 0.03]} />
-            <meshBasicMaterial color={GLOW} />
-          </mesh>
-          {[-1.35, 0, 1.35].map(x => (
-            <Fan key={x} x={x} reduced={reduced} />
-          ))}
+        <Part {...part('shroud', 0.68, 3.2, [2.5, 0.1, 0])}>
+          <Shroud reduced={reduced} />
         </Part>
       </group>
 
       {/* The processor, smaller, beside it */}
       <group position={[2.6, 0, 0.2]}>
-        <Part {...part('cpuBoard', 0, 0, [1.2, 0, 0])}>
-          <mesh>
-            <boxGeometry args={[1.4, 0.04, 1.4]} />
-            <Mat color="#14342a" metal={0.2} rough={0.55} />
-          </mesh>
+        <Part {...part('cpuBoard', 0, 0, [1.4, 0, 0])}>
+          <CpuBoard />
         </Part>
-        <Part {...part('cpuDie', 0.04, 0.9, [1.2, 0, 0])}>
-          <mesh position={[0, 0.015, 0]}>
-            <boxGeometry args={[0.55, 0.03, 0.4]} />
-            <Mat color="#2b2f3a" metal={0.9} rough={0.25} />
-          </mesh>
+        <Part {...part('cpuDie', 0.09, 0.9, [1.4, 0, 0])}>
+          <CpuDie />
         </Part>
-        <Part {...part('cpuLid', 0.075, 1.8, [1.2, 0, 0])}>
-          <mesh position={[0, 0.04, 0]}>
-            <boxGeometry args={[1.1, 0.08, 1.1]} />
-            <Mat color="#c7ccd6" metal={1} rough={0.25} />
-          </mesh>
-          <mesh position={[0, 0.082, 0]}>
-            <boxGeometry args={[0.7, 0.004, 0.3]} />
-            <Mat color="#8a909c" metal={1} rough={0.45} />
-          </mesh>
+        <Part {...part('cpuLid', 0.105, 1.8, [1.4, 0, 0])}>
+          <CpuLid />
         </Part>
       </group>
     </group>
@@ -310,34 +192,75 @@ function FitToWidth() {
   const { camera, size } = useThree()
   useEffect(() => {
     // The view is set by the canvas height, so what matters is how wide the canvas is compared with it.
-    camera.zoom = Math.min(0.78 * size.width / size.height, 1)
+    camera.zoom = Math.min((0.62 * size.width) / size.height, 1)
     camera.updateProjectionMatrix()
   }, [camera, size.width, size.height])
   return null
+}
+
+// A small photo studio: big soft boxes above and to the sides, a cool rim light behind.
+function Studio() {
+  return (
+    <Environment resolution={512} environmentIntensity={0.85}>
+      <Lightformer form="rect" intensity={5} position={[0, 6, 1]} scale={[12, 4, 1]} rotation={[Math.PI / 2, 0, 0]} />
+      <Lightformer form="rect" intensity={3} position={[-7, 2.5, 1]} rotation={[0, Math.PI / 2, 0]} scale={[9, 3.5, 1]} />
+      <Lightformer form="rect" intensity={2.2} position={[7, 1.5, 2]} rotation={[0, -Math.PI / 2, 0]} scale={[9, 2.5, 1]} />
+      <Lightformer form="rect" intensity={4} color="#7dd3fc" position={[3, 2, -7]} scale={[10, 1.4, 1]} />
+      <Lightformer form="ring" intensity={1.5} color="#ffffff" position={[0, 4, 6]} scale={3} />
+    </Environment>
+  )
+}
+
+function Effects() {
+  const compact = useThree(state => state.size.width) < 520
+  // Ambient occlusion darkens the creases between parts; it is the most expensive effect, so phones go without.
+  return compact ? (
+    <EffectComposer multisampling={0}>
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.8} radius={0.7} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
+  ) : (
+    <EffectComposer multisampling={4}>
+      <N8AO aoRadius={0.5} distanceFalloff={1.5} intensity={2.4} quality="medium" halfRes />
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.8} radius={0.7} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+    </EffectComposer>
+  )
 }
 
 export default function XrayScene(props: SceneProps) {
   const [touched, setTouched] = useState(false)
   return (
     <Canvas
-      dpr={[1, 2]}
+      shadows="percentage"
+      dpr={[1, 1.75]}
       camera={{ position: [5.6, 3.8, 6.8], fov: 34 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => props.onSelect(null)}
       role="img"
       aria-label="3D"
     >
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[4, 7, 5]} intensity={2.2} />
-      <directionalLight position={[-5, 3, -4]} intensity={0.8} color="#9ec5ff" />
-      <Environment resolution={256}>
-        <Lightformer form="rect" intensity={4} position={[0, 5, 2]} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={2.2} position={[-6, 2, 0]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
-        <Lightformer form="rect" intensity={3} color="#7dd3fc" position={[6, 1, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 2, 1]} />
-      </Environment>
+      <ambientLight intensity={0.18} />
+      <directionalLight
+        position={[5, 9, 4]}
+        intensity={2.2}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.035}
+        shadow-radius={4}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 24]} />
+      </directionalLight>
+      <Studio />
       <FitToWidth />
       <Machine {...props} />
-      <ContactShadows position={[0, -0.06, 0]} opacity={0.35} blur={2.6} far={4} scale={14} />
+      {/* Catches the shadows on an otherwise empty floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.07, 0]} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+        <shadowMaterial opacity={0.4} />
+      </mesh>
+      <Effects />
       <OrbitControls
         makeDefault
         target={[0.1, 0.95, 0]}
