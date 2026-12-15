@@ -182,7 +182,7 @@ export function Pcb() {
 }
 
 export function Vram() {
-  const label = useMemo(() => chipLabel(['GDDR', 'A1 16Gb', '2549 · 7'], 256, 9), [])
+  const label = useMemo(() => chipLabel(['GDDR', 'A1', '0000 · 7'], 256, 9), [])
   return (
     <group>
       {VRAM_AT.map(([x, z], i) => (
