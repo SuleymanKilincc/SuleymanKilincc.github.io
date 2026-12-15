@@ -259,5 +259,61 @@
   "footer": {
     "rights": "Süleyman Kılınç",
     "built": "Built with Next.js, code and coffee ☕"
+  },
+  "explore": {
+    "title": "PerfHub, taken apart",
+    "subtitle": "Drag to turn it, pull the slider to take it apart, click a part to see what PerfHub does with it.",
+    "back": "All projects",
+    "canvasLabel": "3D view of a graphics card and a processor that can be taken apart, showing which parts PerfHub's model uses",
+    "explode": "Take apart",
+    "hint": "Drag to rotate",
+    "partsTitle": "Parts",
+    "pick": "Pick a part",
+    "modelled": "Used by the model",
+    "notModelled": "Not modelled",
+    "notModelledText": "PerfHub does not use this part in its estimate.",
+    "paceTitle": "Who sets the pace?",
+    "paceText": "PerfHub's frame-time model takes the slower of the CPU and the GPU. Change the resolution and watch the limit move.",
+    "paceNote": "An illustration of the idea, not measured data. The real numbers are on the PerfHub site.",
+    "resolution": "Resolution",
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "paceCpu": "The CPU sets the pace",
+    "paceGpu": "The GPU sets the pace",
+    "open": "Open PerfHub",
+    "noWebgl": "Your browser can't show 3D here. The project section on the home page tells the same story in text.",
+    "loading": "Loading the 3D scene…",
+    "parts": {
+      "gpu": {
+        "name": "GPU chip",
+        "role": "The GPU's side of every frame. The model estimates a frame time for each graphics card, fitted to recorded benchmark runs."
+      },
+      "vram": {
+        "name": "Video memory (VRAM)",
+        "role": "PerfHub fits a separate VRAM model next to the frame-time model, because running out of memory is a different problem from being slow."
+      },
+      "cpuDie": {
+        "name": "CPU chip",
+        "role": "The CPU's side of every frame. The slower of the CPU and the GPU sets the pace, so each gets its own estimate."
+      },
+      "heatsink": {
+        "name": "Heatsink"
+      },
+      "shroud": {
+        "name": "Shroud and fans"
+      },
+      "pcb": {
+        "name": "Circuit board"
+      },
+      "backplate": {
+        "name": "Backplate"
+      },
+      "cpuLid": {
+        "name": "Heat spreader"
+      },
+      "cpuBoard": {
+        "name": "CPU package"
+      }
+    }
   }
 }

@@ -259,5 +259,61 @@
   "footer": {
     "rights": "Süleyman Kılınç",
     "built": "Next.js, kod ve kahveyle geliştirildi ☕"
+  },
+  "explore": {
+    "title": "PerfHub, parçalarına ayrılmış",
+    "subtitle": "Döndürmek için sürükle, ayırmak için kaydırıcıyı çek, bir parçaya tıklayıp PerfHub'ın onunla ne yaptığını gör.",
+    "back": "Tüm projeler",
+    "canvasLabel": "Parçalarına ayrılabilen bir ekran kartı ve işlemcinin 3D görünümü; PerfHub modelinin hangi parçaları kullandığını gösterir",
+    "explode": "Parçalara ayır",
+    "hint": "Döndürmek için sürükle",
+    "partsTitle": "Parçalar",
+    "pick": "Bir parça seç",
+    "modelled": "Modelde kullanılıyor",
+    "notModelled": "Modellenmiyor",
+    "notModelledText": "PerfHub tahmininde bu parçayı kullanmaz.",
+    "paceTitle": "Hızı kim belirler?",
+    "paceText": "PerfHub'ın kare süresi modeli, işlemci ile ekran kartından yavaş olanı alır. Çözünürlüğü değiştir, sınırın nasıl kaydığını gör.",
+    "paceNote": "Fikri anlatan bir çizim, ölçülmüş veri değil. Gerçek sayılar PerfHub sitesinde.",
+    "resolution": "Çözünürlük",
+    "cpu": "İşlemci",
+    "gpu": "Ekran kartı",
+    "paceCpu": "Hızı işlemci belirler",
+    "paceGpu": "Hızı ekran kartı belirler",
+    "open": "PerfHub'ı aç",
+    "noWebgl": "Tarayıcın burada 3D gösteremiyor. Ana sayfadaki proje bölümü aynı hikâyeyi yazıyla anlatıyor.",
+    "loading": "3D sahne yükleniyor…",
+    "parts": {
+      "gpu": {
+        "name": "Ekran kartı çipi",
+        "role": "Her karenin ekran kartı tarafı. Model, her ekran kartı için kayıtlı benchmark ölçümlerine uydurulmuş bir kare süresi tahmini yapar."
+      },
+      "vram": {
+        "name": "Video belleği (VRAM)",
+        "role": "PerfHub, kare süresi modelinin yanına ayrı bir VRAM modeli oturtur, çünkü belleğin bitmesi ile yavaş olmak farklı sorunlardır."
+      },
+      "cpuDie": {
+        "name": "İşlemci çipi",
+        "role": "Her karenin işlemci tarafı. İşlemci ile ekran kartından yavaş olan hızı belirler, bu yüzden ikisi için ayrı tahmin yapılır."
+      },
+      "heatsink": {
+        "name": "Soğutucu blok"
+      },
+      "shroud": {
+        "name": "Kapak ve fanlar"
+      },
+      "pcb": {
+        "name": "Devre kartı"
+      },
+      "backplate": {
+        "name": "Arka plaka"
+      },
+      "cpuLid": {
+        "name": "Isı dağıtıcı"
+      },
+      "cpuBoard": {
+        "name": "İşlemci paketi"
+      }
+    }
   }
 }
