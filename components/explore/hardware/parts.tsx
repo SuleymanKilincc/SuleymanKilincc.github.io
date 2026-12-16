@@ -232,7 +232,7 @@ export function Vram() {
             <boxGeometry args={[0.34, 0.016, 0.34]} />
             <M color="#16352b" roughness={0.6} />
           </mesh>
-          <mesh position={[0, 0.033, 0]} rotation={[0, i % 2 ? Math.PI : 0, 0]}>
+          <mesh position={[0, 0.033, 0]}>
             <boxGeometry args={[0.32, 0.034, 0.32]} />
             <M attach="material-2" color="#ffffff" map={label} roughness={0.45} metalness={0.15} />
             <M attach="material-0" color="#101013" roughness={0.5} />

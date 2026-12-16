@@ -42,7 +42,7 @@ export function pcbTextures(width: number, depth: number, die: [number, number],
   const rough = makeCanvas(w, h)
   const rand = rng(7)
   const px = (x: number) => ((x + width / 2) / width) * w
-  const py = (z: number) => (1 - (z + depth / 2) / depth) * h // canvas y runs opposite to z
+  const py = (z: number) => ((z + depth / 2) / depth) * h // canvas y runs the same way as z
 
   colour.g.fillStyle = '#0b3a2d'
   colour.g.fillRect(0, 0, w, h)
@@ -296,9 +296,9 @@ export function backplateTextures(width: number, depth: number) {
     target.fillStyle = ink
     target.font = `bold ${Math.round(h * 0.2)}px monospace`
     target.textAlign = 'left'
-    target.fillText('PERFHUB', w * 0.08, h * 0.52)
+    target.fillText('PERFHUB', w * 0.08, h * 0.36)
     target.font = `${Math.round(h * 0.06)}px monospace`
-    target.fillText('FRAME-TIME MODEL · X-RAY', w * 0.08, h * 0.64)
+    target.fillText('FRAME-TIME MODEL · X-RAY', w * 0.08, h * 0.76)
   }
   return {
     map: toTexture(colour.canvas, true),
