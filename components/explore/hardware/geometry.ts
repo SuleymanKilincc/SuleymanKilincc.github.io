@@ -55,7 +55,8 @@ export function slotHole(shape: THREE.Shape, x: number, z: number, length: numbe
 }
 
 // Extrudes a shape into a flat plate lying in the xz plane, with its underside at y = 0
-// and a texture coordinate that runs 0-1 across the top.
+// and a texture coordinate that runs 0-1 across the top, so that the top of the drawing is at the
+// back (-z) and writing reads the right way round.
 export function plate(shape: THREE.Shape, thickness: number, bevel = 0.004) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(thickness - bevel * 2, 0.001),
@@ -72,7 +73,7 @@ export function plate(shape: THREE.Shape, thickness: number, bevel = 0.004) {
   const position = geometry.attributes.position
   const uv = geometry.attributes.uv
   for (let i = 0; i < position.count; i++) {
-    uv.setXY(i, (position.getX(i) - box.min.x) / (box.max.x - box.min.x), (position.getZ(i) - box.min.z) / (box.max.z - box.min.z))
+    uv.setXY(i, (position.getX(i) - box.min.x) / (box.max.x - box.min.x), (box.max.z - position.getZ(i)) / (box.max.z - box.min.z))
   }
   uv.needsUpdate = true
   return geometry
