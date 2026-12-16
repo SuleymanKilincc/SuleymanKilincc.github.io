@@ -109,7 +109,7 @@ export default function PerfHubExplore() {
                 </button>
               ))}
             </div>
-            <div className="min-h-[400px] flex-1 sm:min-h-[540px]" aria-label={e.canvasLabel} role="group">
+            <div className="min-h-[52svh] flex-1 sm:min-h-[min(540px,80svh)]" aria-label={e.canvasLabel} role="group">
               {webgl === false ? (
                 <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
               ) : webgl ? (
@@ -134,6 +134,13 @@ export default function PerfHubExplore() {
               />
               <span className="font-geist-mono hidden shrink-0 text-xs text-zinc-400 sm:block">{e.hint}</span>
             </div>
+            {/* On a phone the details are far below, so say what the picked part does right here */}
+            {selected && info && (
+              <div className="border-t border-white/[0.08] px-4 py-3 lg:hidden">
+                <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-300">{info.what}</p>
+              </div>
+            )}
           </div>
 
           <aside className="flex flex-col gap-6">
