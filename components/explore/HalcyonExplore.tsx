@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { ArrowDownIcon, SectionHeading, links } from '@/components/ui'
-import { STATIONS, TIMELINE, type StationId } from './HalcyonScene'
+import { STATIONS, TIMELINE, stationAt, type StationId } from './HalcyonScene'
 
 function Loading() {
   const { t } = useLanguage()
@@ -52,6 +52,9 @@ export default function HalcyonExplore() {
   const [selected, setSelected] = useState<StationId | null>(null)
   const [playing, setPlaying] = useState(false)
   const [started, setStarted] = useState(false)
+  // The station the clock is at, so the phone's station buttons can follow the turn.
+  const [current, setCurrent] = useState(0)
+  const currentRef = useRef(0)
   const [slow, setSlow] = useState(false)
   const [interruptAt, setInterruptAt] = useState<number | null>(null)
   const [canInterrupt, setCanInterrupt] = useState(false)
@@ -85,6 +88,8 @@ export default function HalcyonExplore() {
   const play = useCallback(() => {
     timeRef.current = TIMELINE.start
     interruptRef.current = null
+    // Let the camera follow the turn again.
+    setSelected(null)
     setInterruptAt(null)
     playingRef.current = true
     setPlaying(true)
@@ -122,6 +127,10 @@ export default function HalcyonExplore() {
         }
       }
       const ms = timeRef.current
+      if (stationAt(ms) !== currentRef.current) {
+        currentRef.current = stationAt(ms)
+        setCurrent(currentRef.current)
+      }
       const allowed = playingRef.current && interruptRef.current === null && ms >= TIMELINE.firstAudio
       if (allowed !== allowedRef.current) {
         allowedRef.current = allowed
@@ -168,7 +177,7 @@ export default function HalcyonExplore() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="surface flex flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
-            <div className="min-h-[560px] flex-1 sm:min-h-[460px]" aria-label={h.canvasLabel} role="group">
+            <div className="min-h-[50svh] flex-1 sm:min-h-[min(460px,80svh)]" aria-label={h.canvasLabel} role="group">
               {webgl === false ? (
                 <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
               ) : webgl ? (
@@ -176,6 +185,27 @@ export default function HalcyonExplore() {
               ) : (
                 <Loading />
               )}
+            </div>
+
+            {/* On a phone the stations and what the picked one does sit right under the picture */}
+            <div className="border-t border-white/[0.08] px-4 py-3 lg:hidden">
+              <ul className="flex flex-wrap gap-1.5">
+                {STATIONS.map((id, i) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelected(selected === id ? null : id)}
+                      aria-pressed={selected === id}
+                      className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                        (selected ? selected === id : current === i) ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300'
+                      }`}
+                    >
+                      {names[id]}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {selected && <p className="mt-2 text-xs leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>}
             </div>
 
             <div className="border-t border-white/[0.08] px-5 py-4">

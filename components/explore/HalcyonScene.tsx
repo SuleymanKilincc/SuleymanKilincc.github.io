@@ -1,6 +1,7 @@
 'use client'
 
-// Halcyon's speech pipeline as five stations in a row (or a column on a phone).
+// Halcyon's speech pipeline as five stations in a row. A phone is too narrow for all five,
+// so there the camera follows whichever station is working.
 // One spoken turn is played back against a clock in milliseconds, relative to the
 // moment the speaker stops talking, using the timings measured for the real pipeline.
 // Everything is drawn in code: nothing is downloaded besides this script.
@@ -11,6 +12,7 @@ import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postproce
 import { ToneMappingMode } from 'postprocessing'
 import { MutableRefObject, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import TouchScroll from './TouchScroll'
 
 export type StationId = 'mic' | 'vad' | 'stt' | 'llm' | 'tts'
 export const STATIONS: StationId[] = ['mic', 'vad', 'stt', 'llm', 'tts']
@@ -71,6 +73,15 @@ function activity(id: StationId, t: number, stop: number | null) {
     case 'llm': return within(t, TIMELINE.sttEnd, Math.min(TIMELINE.writingEnd, speakingEnd + 200))
     case 'tts': return within(t, TIMELINE.firstAudio, speakingEnd)
   }
+}
+
+// Which station the clock is at.
+export function stationAt(t: number) {
+  if (t < 0) return 0
+  if (t < TIMELINE.silenceEnd) return 1
+  if (t < TIMELINE.sttEnd) return 2
+  if (t < TIMELINE.firstAudio) return 3
+  return 4
 }
 
 function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
@@ -634,10 +645,9 @@ function Rig(props: HalcyonSceneProps) {
   }, [])
 
   const spacing = 2.35
-  const at = (i: number): THREE.Vector3 =>
-    compact ? new THREE.Vector3(-0.3, (2 - i) * 2.1, 0) : new THREE.Vector3((i - 2) * spacing, 0, 0)
-  // Row: labels alternate in height so neighbours do not touch. Column: labels go to the side.
-  const labelFor = (i: number): [number, number, number] => (compact ? [1.5, -0.5, 0] : [0, i % 2 ? -1.95 : -1.45, 0.9])
+  const at = (i: number): THREE.Vector3 => new THREE.Vector3((i - 2) * spacing, 0, 0)
+  // Labels alternate in height so neighbours do not touch.
+  const labelFor = (i: number): [number, number, number] => [0, i % 2 ? -1.95 : -1.45, 0.9]
   const common = (id: StationId, i: number) => ({
     id,
     position: at(i).toArray() as [number, number, number],
@@ -646,30 +656,42 @@ function Rig(props: HalcyonSceneProps) {
     timeRef,
     interruptRef,
     glowColour: GLOW[id],
-    showLabel: labelsReady,
+    // On a phone the buttons under the picture name the stations; labels would be cut off at the edges.
+    showLabel: labelsReady && !compact,
     selected: selected === id,
     onSelect,
   })
 
-  // Flying in on the picked station, and back out when nothing is picked.
+  // On a phone, look down a little more so the plates read as plates.
+  useEffect(() => {
+    if (compact) camera.position.set((controls?.target.x ?? 0) + 1.4, 3.9, 8.9)
+    else camera.position.set(2.8, 2.4, 9.3)
+    // Only when the layout changes, not every time the target moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [camera, compact, controls])
+
+  // Desktop: the whole row, flying in on a picked station. Phone: one station at a time,
+  // the picked one or else the one the clock is at.
   const aim = useRef(new THREE.Vector3(0, 0.2, 0))
   useFrame((_, delta) => {
     const cam = camera as THREE.PerspectiveCamera
-    const index = selected ? STATIONS.indexOf(selected) : -1
-    const base = compact
-      ? Math.max(Math.min(6.2 / 11.6, ((size.width / size.height) * 6.2) / 4.4), 0.3)
-      : Math.max(Math.min(((size.width / size.height) * 6.2) / 14, 1), 0.3)
-    let zoom = base
+    const picked = selected ? STATIONS.indexOf(selected) : -1
+    const index = picked >= 0 ? picked : compact ? stationAt(timeRef.current) : -1
+    const aspect = size.width / size.height
+    let zoom = compact ? Math.min(Math.max((aspect * 6.2) / 4.5, 0.55), 1.4) : Math.max(Math.min((aspect * 6.2) / 14, 1), 0.3)
     if (index >= 0) {
       const p = at(index)
-      aim.current.set(p.x, p.y + 0.15, 0)
-      zoom = base * (compact ? 1.5 : 1.9)
+      aim.current.set(p.x, p.y + (compact ? 0 : 0.15), 0)
+      if (!compact) zoom *= 1.9
     } else {
-      aim.current.set(compact ? 0 : 0.7, compact ? 0.15 : 0.2, 0)
+      aim.current.set(0.7, 0.2, 0)
     }
     if (controls) {
-      controls.target.x = THREE.MathUtils.damp(controls.target.x, aim.current.x, 4, delta)
+      const x = controls.target.x
+      controls.target.x = THREE.MathUtils.damp(x, aim.current.x, 4, delta)
       controls.target.y = THREE.MathUtils.damp(controls.target.y, aim.current.y, 4, delta)
+      // On a phone the camera travels along the row with its target, so the viewing angle stays put.
+      if (compact) cam.position.x += controls.target.x - x
     }
     const next = THREE.MathUtils.damp(cam.zoom, zoom, 4, delta)
     if (Math.abs(next - cam.zoom) > 0.0005) {
@@ -720,8 +742,8 @@ function Rig(props: HalcyonSceneProps) {
 
       <Station {...common('mic', 0)}>
         <Microphone timeRef={timeRef} />
-        <group position={compact ? [0.95, 0.9, 0] : [0, 1.6, 0]}>
-          <Bars count={14} width={compact ? 0.8 : 1.1} level={micLevel} color={HOT.cyan} />
+        <group position={[0, 1.6, 0]}>
+          <Bars count={14} width={1.1} level={micLevel} color={HOT.cyan} />
         </group>
       </Station>
       <Station {...common('vad', 1)}>
@@ -737,8 +759,8 @@ function Rig(props: HalcyonSceneProps) {
         <Speaker timeRef={timeRef} interruptRef={interruptRef} reduced={reduced} />
       </Station>
       {/* The sound that comes back */}
-      <group position={compact ? [speakerAt.x - 1.0, speakerAt.y + 0.3, 0] : [speakerAt.x, speakerAt.y + 1.4, 0]}>
-        <Bars count={12} width={compact ? 0.7 : 1} level={() => activity('tts', timeRef.current, interruptRef.current)} color={HOT.amber} />
+      <group position={[speakerAt.x, speakerAt.y + 1.4, 0]}>
+        <Bars count={12} width={1} level={() => activity('tts', timeRef.current, interruptRef.current)} color={HOT.amber} />
       </group>
     </group>
   )
@@ -806,6 +828,7 @@ export default function HalcyonScene(props: HalcyonSceneProps) {
         minPolarAngle={0.9}
         maxPolarAngle={Math.PI / 2 + 0.1}
       />
+      <TouchScroll />
     </Canvas>
   )
 }

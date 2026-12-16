@@ -9,6 +9,7 @@ import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postproce
 import { ToneMappingMode } from 'postprocessing'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import TouchScroll from './TouchScroll'
 import { Backplate, CpuBoard, CpuDie, CpuLid, GpuPackage, Heatsink, Pcb, Shroud, Vram } from './hardware/parts'
 
 export type PartId =
@@ -37,6 +38,13 @@ const LAYOUT: Record<Mode, { card: Placement; cpu: Placement; targetY: number }>
   both: { card: { position: [-2.34, 0, 0], scale: 0.96 }, cpu: { position: [1.6, 0, 0.19], scale: 0.96 }, targetY: 0.95 },
   gpu: { card: { position: [0, 0, 0], scale: 1.2 }, cpu: { position: [3.5, 0, 0], scale: 0 }, targetY: 1.55 },
   cpu: { card: { position: [-3.5, 0, 0], scale: 0 }, cpu: { position: [0, 0, 0], scale: 2.3 }, targetY: 1.05 },
+}
+
+// A phone is tall and narrow: the processor goes in front of the card instead of beside it.
+const NARROW: typeof LAYOUT = {
+  both: { card: { position: [0, 0, -1.3], scale: 0.9 }, cpu: { position: [0.3, 0, 2.3], scale: 1 }, targetY: 0.8 },
+  gpu: { card: { position: [0, 0, 0], scale: 1.02 }, cpu: { position: [3.5, 0, 0], scale: 0 }, targetY: 1.45 },
+  cpu: { card: { position: [-3.5, 0, 0], scale: 0 }, cpu: { position: [0, 0, 0], scale: 1.6 }, targetY: 0.95 },
 }
 
 const LABEL_STYLE = { pointerEvents: 'none' } as const
@@ -173,7 +181,8 @@ function Machine({ explode, selected, onSelect, pace, mode, reduced, names, regi
     }
   }, [hovered])
 
-  const layout = LAYOUT[mode]
+  const narrow = useThree(state => state.size.width) < 640
+  const layout = (narrow ? NARROW : LAYOUT)[mode]
   const part = (id: PartId, base: number, lift: number, labelAt: [number, number, number], shown: boolean) => ({
     id,
     label: names[id],
@@ -241,14 +250,23 @@ function CameraRig({ mode, selected, registry }: { mode: Mode; selected: PartId 
   const aim = useRef(new THREE.Vector3(0.1, 0.95, 0))
   const spot = useRef(new THREE.Vector3())
 
+  const narrow = size.width < 640
+
   useEffect(() => {
     // The view is set by the canvas height, so what matters is how wide the canvas is compared with it.
-    fit.current = Math.min((0.62 * size.width) / size.height, 1)
-  }, [size.width, size.height])
+    const aspect = size.width / size.height
+    fit.current = narrow ? Math.min(Math.max(aspect / 0.95, 0.55), 1.05) : Math.min(0.62 * aspect, 1)
+  }, [narrow, size.width, size.height])
+
+  // On a phone look from the front, so the long side of the card lies across the screen.
+  useEffect(() => {
+    if (narrow) camera.position.set(1.8, 5.6, 8.2)
+    else camera.position.set(5.6, 3.8, 6.8)
+  }, [camera, narrow])
 
   useFrame((_, delta) => {
     const cam = camera as THREE.PerspectiveCamera
-    const layout = LAYOUT[mode]
+    const layout = (narrow ? NARROW : LAYOUT)[mode]
     let zoom = fit.current
     const object = selected ? registry.current.get(selected) : undefined
     if (object && object.parent?.visible !== false) {
@@ -256,7 +274,7 @@ function CameraRig({ mode, selected, registry }: { mode: Mode; selected: PartId 
       aim.current.set(spot.current.x, spot.current.y, spot.current.z)
       zoom *= SMALL_PARTS.has(selected as PartId) ? 1.5 : 1.25
     } else {
-      aim.current.set(mode === 'both' ? 0.1 : 0, layout.targetY, 0)
+      aim.current.set(mode === 'both' && !narrow ? 0.1 : 0, layout.targetY, 0)
     }
     if (controls) {
       controls.target.x = THREE.MathUtils.damp(controls.target.x, aim.current.x, 4, delta)
@@ -305,8 +323,30 @@ function Effects() {
   )
 }
 
-export default function XrayScene(props: SceneProps) {
+// Turns the model slowly until the visitor takes over. Not on a phone, where turning would push it off screen.
+function Controls({ reduced }: { reduced: boolean }) {
   const [touched, setTouched] = useState(false)
+  const narrow = useThree(state => state.size.width) < 640
+  return (
+    <>
+      <OrbitControls
+        makeDefault
+        target={[0.1, 0.95, 0]}
+        enablePan={false}
+        enableZoom={false}
+        enableDamping
+        minPolarAngle={0.35}
+        maxPolarAngle={Math.PI / 2 - 0.05}
+        autoRotate={!reduced && !touched && !narrow}
+        autoRotateSpeed={0.6}
+        onStart={() => setTouched(true)}
+      />
+      <TouchScroll />
+    </>
+  )
+}
+
+export default function XrayScene(props: SceneProps) {
   const registry = useRef(new Map<PartId, THREE.Object3D>())
   return (
     <Canvas
@@ -339,18 +379,7 @@ export default function XrayScene(props: SceneProps) {
         <shadowMaterial opacity={0.4} />
       </mesh>
       <Effects />
-      <OrbitControls
-        makeDefault
-        target={[0.1, 0.95, 0]}
-        enablePan={false}
-        enableZoom={false}
-        enableDamping
-        minPolarAngle={0.35}
-        maxPolarAngle={Math.PI / 2 - 0.05}
-        autoRotate={!props.reduced && !touched}
-        autoRotateSpeed={0.6}
-        onStart={() => setTouched(true)}
-      />
+      <Controls reduced={props.reduced} />
     </Canvas>
   )
 }
