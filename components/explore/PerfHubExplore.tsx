@@ -1,9 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { SectionHeading, links } from '@/components/ui'
+import { links } from '@/components/ui'
 import type { Mode, Pace, PartId } from './XrayScene'
 
 function Loading() {
@@ -37,6 +37,12 @@ function hasWebGL() {
   }
 }
 
+// Fades the edges of the picture, and fades it away under the text that covers its right side.
+function fade(inset: number): CSSProperties {
+  const image = `linear-gradient(to right, black calc(100% - ${inset + 90}px), transparent calc(100% - ${inset - 50}px)), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent)`
+  return { maskImage: image, WebkitMaskImage: image, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }
+}
+
 export default function PerfHubExplore() {
   const { t } = useLanguage()
   const e = t.explore
@@ -44,6 +50,9 @@ export default function PerfHubExplore() {
   const [selected, setSelected] = useState<PartId | null>(null)
   const [mode, setMode] = useState<Mode>('both')
   const stage = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  // How much of the picture the text on the right covers, so the camera can frame the rest.
+  const [inset, setInset] = useState(0)
   const [resolution, setResolution] = useState<Resolution>('1440p')
   const [reduced, setReduced] = useState(false)
   const [webgl, setWebgl] = useState<boolean | null>(null)
@@ -68,6 +77,20 @@ export default function PerfHubExplore() {
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  useEffect(() => {
+    const box = stage.current
+    const side = panel.current
+    if (!box || !side) return
+    const measure = () => {
+      const over = getComputedStyle(side).position === 'absolute'
+      setInset(over ? Math.round(box.getBoundingClientRect().right - side.getBoundingClientRect().left) : 0)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [])
+
   const names = Object.fromEntries(ALL_PARTS.map(id => [id, e.parts[id].name])) as Record<PartId, string>
   const gpuTime = GPU_TIME[resolution]
   const pace: Pace = gpuTime >= CPU_TIME ? 'gpu' : 'cpu'
@@ -84,108 +107,131 @@ export default function PerfHubExplore() {
     if (scroll) stage.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
   }
 
+  // The hardware sits straight on the page: no box around it, the full width of the window.
+  // On wide screens the controls and the text lie over the picture; on a phone they follow it.
+  const edge = 'lg:absolute lg:z-10 lg:mx-0 lg:p-0'
+
   return (
-    <section className="halo font-geist px-4 pb-24 pt-28 sm:px-6 sm:pt-36">
+    <section className="halo font-geist px-4 pb-24 pt-24 sm:px-6 lg:pt-20">
       <div className="mx-auto max-w-6xl">
-        <a href="/#projects" className="font-geist-mono mb-6 inline-block text-xs text-zinc-400 hover:text-cyan-200">
+        <a href="/#projects" className="font-geist-mono mb-2 inline-block text-xs text-zinc-400 hover:text-cyan-200">
           ← {e.back}
         </a>
-        <SectionHeading title={e.title} subtitle={e.subtitle} />
+        <h2 className="text-3xl font-semibold tracking-tight text-zinc-50">{e.title}</h2>
+        <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{e.subtitle}</p>
+      </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div ref={stage} className="surface flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-4 py-3" role="group" aria-label={e.modeLabel}>
-              {MODES.map(m => (
+      <div ref={stage} className="relative -mx-4 scroll-mt-20 sm:-mx-6 lg:h-[calc(100svh-12rem)] lg:max-h-[900px] lg:min-h-[520px]">
+        <div
+          className={`mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-2 sm:px-6 lg:left-[max(1.5rem,calc(50%-36rem))] lg:top-0 ${edge}`}
+          role="group"
+          aria-label={e.modeLabel}
+        >
+          {MODES.map(m => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => chooseMode(m)}
+              aria-pressed={mode === m}
+              className={`font-geist-mono rounded-md border px-3 py-1.5 text-xs backdrop-blur-md transition-colors ${
+                mode === m ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
+              }`}
+            >
+              {e.modes[m].tab}
+            </button>
+          ))}
+        </div>
+
+        <div
+          className="h-[52svh] sm:h-[min(540px,80svh)] lg:absolute lg:inset-0 lg:h-auto"
+          style={inset ? fade(inset) : undefined}
+          aria-label={e.canvasLabel}
+          role="group"
+        >
+          {webgl === false ? (
+            <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
+          ) : webgl ? (
+            <XrayScene explode={explode} selected={selected} onSelect={setSelected} pace={pace} mode={mode} reduced={reduced} names={names} inset={inset} />
+          ) : (
+            <Loading />
+          )}
+        </div>
+
+        <div className={`mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6 lg:bottom-0 lg:left-[max(1.5rem,calc(50%-36rem))] lg:w-[38rem] ${edge}`}>
+          <label htmlFor="explode" className="font-geist-mono shrink-0 text-xs text-zinc-300">
+            {e.explode}
+          </label>
+          <input
+            id="explode"
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={explode}
+            onChange={event => setExplode(Number(event.target.value))}
+            className="h-1 w-full cursor-pointer accent-cyan-300"
+          />
+          <span className="font-geist-mono hidden shrink-0 text-xs text-zinc-400 sm:block">{e.hint}</span>
+        </div>
+
+        {/* On a phone the details are further down, so say what the picked part does right here */}
+        {selected && info && (
+          <div className="px-4 pb-2 sm:px-6 lg:hidden">
+            <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-300">{info.what}</p>
+          </div>
+        )}
+
+        <aside
+          ref={panel}
+          className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:bottom-0 lg:right-[max(1.5rem,calc(50%-36rem))] lg:top-0 lg:w-[320px] lg:overflow-y-auto ${edge}`}
+        >
+          <h3 className="text-sm font-medium text-zinc-50">{modeInfo.title}</h3>
+          <p className={`mt-2 text-sm leading-relaxed text-zinc-400 ${selected ? 'lg:hidden' : ''}`}>{modeInfo.blurb}</p>
+          <h3 className="font-geist-mono mb-3 mt-5 text-xs text-zinc-400">{e.partsTitle}</h3>
+          <ul className="flex flex-wrap gap-2">
+            {visibleParts.map(id => (
+              <li key={id}>
                 <button
-                  key={m}
                   type="button"
-                  onClick={() => chooseMode(m)}
-                  aria-pressed={mode === m}
-                  className={`font-geist-mono rounded-md border px-3 py-1.5 text-xs transition-colors ${
-                    mode === m ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
+                  onClick={() => setSelected(selected === id ? null : id)}
+                  aria-pressed={selected === id}
+                  className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                    selected === id
+                      ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200'
+                      : 'border-white/10 text-zinc-300 hover:border-white/25'
                   }`}
                 >
-                  {e.modes[m].tab}
+                  {names[id]}
                 </button>
-              ))}
-            </div>
-            <div className="min-h-[52svh] flex-1 sm:min-h-[min(540px,80svh)]" aria-label={e.canvasLabel} role="group">
-              {webgl === false ? (
-                <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
-              ) : webgl ? (
-                <XrayScene explode={explode} selected={selected} onSelect={setSelected} pace={pace} mode={mode} reduced={reduced} names={names} />
-              ) : (
-                <Loading />
-              )}
-            </div>
-            <div className="flex items-center gap-4 border-t border-white/[0.08] px-5 py-4">
-              <label htmlFor="explode" className="font-geist-mono shrink-0 text-xs text-zinc-300">
-                {e.explode}
-              </label>
-              <input
-                id="explode"
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={explode}
-                onChange={event => setExplode(Number(event.target.value))}
-                className="h-1 w-full cursor-pointer accent-cyan-300"
-              />
-              <span className="font-geist-mono hidden shrink-0 text-xs text-zinc-400 sm:block">{e.hint}</span>
-            </div>
-            {/* On a phone the details are far below, so say what the picked part does right here */}
-            {selected && info && (
-              <div className="border-t border-white/[0.08] px-4 py-3 lg:hidden">
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 border-t border-white/[0.08] pt-4" aria-live="polite">
+            {selected && info ? (
+              <>
                 <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-300">{info.what}</p>
-              </div>
+                <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{e.whatTitle}</p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-300">{info.what}</p>
+                <p className={`font-geist-mono mt-3 text-[11px] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
+                  {e.perfhubTitle} · {modelled ? e.modelled : e.notModelled}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-400">{info.role ?? e.notModelledText}</p>
+              </>
+            ) : (
+              <p className="text-sm text-zinc-400">{e.pick}</p>
             )}
           </div>
+        </aside>
+      </div>
 
-          <aside className="flex flex-col gap-6">
-            <div className="surface rounded-2xl border border-white/[0.08] p-5">
-              <h3 className="text-sm font-medium text-zinc-50">{modeInfo.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{modeInfo.blurb}</p>
-              <h3 className="font-geist-mono mb-3 mt-5 text-xs text-zinc-400">{e.partsTitle}</h3>
-              <ul className="flex flex-wrap gap-2">
-                {visibleParts.map(id => (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(selected === id ? null : id)}
-                      aria-pressed={selected === id}
-                      className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                        selected === id
-                          ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200'
-                          : 'border-white/10 text-zinc-300 hover:border-white/25'
-                      }`}
-                    >
-                      {names[id]}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 min-h-[11rem] border-t border-white/[0.08] pt-4" aria-live="polite">
-                {selected && info ? (
-                  <>
-                    <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                    <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{e.whatTitle}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-300">{info.what}</p>
-                    <p className={`font-geist-mono mt-3 text-[11px] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
-                      {e.perfhubTitle} · {modelled ? e.modelled : e.notModelled}
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{info.role ?? e.notModelledText}</p>
-                  </>
-                ) : (
-                  <p className="text-sm text-zinc-400">{e.pick}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="surface rounded-2xl border border-white/[0.08] p-5">
-              <h3 className="text-sm font-medium text-zinc-50">{e.paceTitle}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{e.paceText}</p>
+      <div className="mx-auto max-w-6xl">
+        <div className="surface mt-12 grid gap-x-10 rounded-2xl border border-white/[0.08] p-5 lg:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-medium text-zinc-50">{e.paceTitle}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{e.paceText}</p>
+          </div>
+          <div>
               <div className="mt-4 flex gap-2" role="group" aria-label={e.resolution}>
                 {(Object.keys(GPU_TIME) as Resolution[]).map(r => (
                   <button
@@ -233,8 +279,7 @@ export default function PerfHubExplore() {
               >
                 {e.open} ↗
               </a>
-            </div>
-          </aside>
+          </div>
         </div>
 
         <div className="mt-16">

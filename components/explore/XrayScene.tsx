@@ -119,7 +119,7 @@ function Part(props: PartProps) {
     >
       {children}
       {showLabel && (
-        <Html position={labelAt} center zIndexRange={[20, 0]} style={LABEL_STYLE}>
+        <Html position={labelAt} center zIndexRange={[5, 0]} style={LABEL_STYLE}>
           <span
             className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[10px] ${
               selected ? 'border-cyan-300/60 bg-black/70 text-cyan-200' : 'border-white/15 bg-black/75 text-zinc-300'
@@ -140,6 +140,7 @@ export interface SceneProps {
   pace: Pace
   mode: Mode
   reduced: boolean
+  inset: number
   names: Record<PartId, string>
 }
 
@@ -243,7 +244,7 @@ function Machine({ explode, selected, onSelect, pace, mode, reduced, names, regi
 }
 
 // Frames the view: fits the scene to the canvas, and when a part is picked flies in to it.
-function CameraRig({ mode, selected, registry }: { mode: Mode; selected: PartId | null; registry: Registry }) {
+function CameraRig({ mode, selected, registry, inset }: { mode: Mode; selected: PartId | null; registry: Registry; inset: number }) {
   const { camera, size } = useThree()
   const controls = useThree(state => state.controls) as unknown as { target: THREE.Vector3 } | null
   const fit = useRef(1)
@@ -254,9 +255,16 @@ function CameraRig({ mode, selected, registry }: { mode: Mode; selected: PartId 
 
   useEffect(() => {
     // The view is set by the canvas height, so what matters is how wide the canvas is compared with it.
-    const aspect = size.width / size.height
+    const aspect = (size.width - inset) / size.height
     fit.current = narrow ? Math.min(Math.max(aspect / 0.95, 0.55), 1.05) : Math.min(0.62 * aspect, 1)
-  }, [narrow, size.width, size.height])
+  }, [narrow, inset, size.width, size.height])
+
+  // Text covers the right of the picture, so centre the model in what is left.
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera
+    if (inset > 0) cam.setViewOffset(size.width, size.height, inset / 2, 0, size.width, size.height)
+    else cam.clearViewOffset()
+  }, [camera, inset, size.width, size.height])
 
   // On a phone look from the front, so the long side of the card lies across the screen.
   useEffect(() => {
@@ -371,7 +379,7 @@ export default function XrayScene(props: SceneProps) {
         <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 24]} />
       </directionalLight>
       <Studio />
-      <CameraRig mode={props.mode} selected={props.selected} registry={registry} />
+      <CameraRig mode={props.mode} selected={props.selected} registry={registry} inset={props.inset} />
       <Machine {...props} registry={registry} />
       {/* Catches the shadows on an otherwise empty floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.07, 0]} receiveShadow>
