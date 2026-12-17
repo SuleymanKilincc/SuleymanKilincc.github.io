@@ -5,6 +5,7 @@ import { ReactNode, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Reveal, SectionHeading, ButtonLink, GitHubIcon, ArrowUpRightIcon, ArrowDownIcon, links } from '@/components/ui'
 import type { PerfHubFigures } from '@/lib/perfhubFigures'
+import type { PaperLanternFigures } from '@/lib/paperLanternFigures'
 
 type Metric = { value: string; label: string }
 
@@ -240,7 +241,7 @@ function PaperLanternPreview() {
   )
 }
 
-export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures }) {
+export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: PerfHubFigures; paperLantern: PaperLanternFigures }) {
   const { t, language } = useLanguage()
   const f = t.featured
   const percent = (value: string) => (language === 'tr' ? `%${value.replace('.', ',')}` : `${value}%`)
@@ -250,7 +251,9 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
     within10: percent(perfhub.within10),
     measurements: perfhub.measurements,
     games: perfhub.games,
+    gameplayError: percent(perfhub.gameplayError),
   }
+  const paperLanternValues = { written: paperLantern.written, planned: paperLantern.planned }
 
   // To add another project, append a <CaseStudy> here and its text to both locale files.
   return (
@@ -348,7 +351,7 @@ export default function FeaturedProjects({ perfhub }: { perfhub: PerfHubFigures 
               built={f.paperLantern.built}
               measured={f.paperLantern.measured}
               measuredLabel={f.paperLantern.measuredLabel}
-              metrics={f.paperLantern.metrics}
+              metrics={f.paperLantern.metrics.map(metric => ({ value: fill(metric.value, paperLanternValues), label: fill(metric.label, paperLanternValues) }))}
               stack={['PostgreSQL', 'PGlite · WebAssembly', 'React', 'TypeScript', 'Docker']}
               actions={
                 <>

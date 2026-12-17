@@ -44,8 +44,8 @@
       "name": "PerfHub",
       "tag": "Web app · Performance model",
       "problem": "Before buying a part, people want to know what frame rate they'll get. Published benchmarks cover only a few CPU and GPU pairs, and online calculators rarely say how wrong they can be.",
-      "built": "A frame-time model in which the slower of the CPU and GPU sets the pace, plus a separate VRAM model, fitted to recorded benchmarks and running entirely in the browser. A desktop app in the same repository detects your hardware automatically and is being moved onto the same engine.",
-      "measured": "{fittedError} mean error on {measurements} recorded benchmark runs, with {within10} of predictions within 10%. Games that were never measured are tested by holding them out (about {derivedError} off) and are labelled as estimates. Every figure is regenerated from the data, and CI fails if one goes stale.",
+      "built": "A frame-time model in which the slower of the CPU and GPU sets the pace, plus a separate VRAM model, fitted to recorded benchmarks and running entirely in the browser. New measurements come from benchmark videos: an AI model reads each video into rows with a timestamp, and no row is loaded until a person has checked it against the video. Games with plenty of free-gameplay footage but few benchmark runs are now fitted from that footage. A Windows desktop app in the same repository detects your hardware automatically and calls the same engine, though its downloadable build is older than the website.",
+      "measured": "{fittedError} mean error on {measurements} recorded benchmark runs, with {within10} of predictions within 10%. Free play runs slower than a benchmark loop, so the engine adjusts for it; holding each game out in turn, free-play predictions are about {gameplayError} off. Games that were never measured are tested the same way (about {derivedError} off) and are labelled as estimates. Every figure is regenerated from the data, and CI fails if one goes stale.",
       "metrics": {
         "games": "PC games covered",
         "measurements": "recorded benchmarks",
@@ -59,8 +59,8 @@
       "formerly": "formerly Jarvis",
       "tag": "Desktop · Local AI",
       "problem": "Voice assistants usually send your audio to the cloud, and local ones tend to feel slow, because you wait for the whole answer before hearing anything.",
-      "built": "A streaming pipeline: voice activity detection, faster-whisper, a local qwen3.5 model through Ollama, and Piper speech synthesis. It speaks the first sentence while the rest is still being generated, can be interrupted mid-sentence, and picks models that fit the GPU's free memory, then checks that nothing spilled onto the CPU. Version 0.3 adds its own window with saved chats, memory that it keeps only after a yes, cards that ask before it changes a file or runs a command, and a one-file Windows installer.",
-      "measured": "1.1–1.6 s from the end of your sentence to the first sound back, on an RTX 4060 Laptop GPU. It's measured with a benchmark that feeds synthesised speech through the real pipeline; making that benchmark reproducible meant pinning three hidden sources of randomness.",
+      "built": "A streaming pipeline: voice activity detection, faster-whisper, a local qwen3.5 model through Ollama, and Piper speech synthesis. It speaks the first sentence while the rest is still being generated, can be interrupted mid-sentence, and picks models that fit the GPU's free memory, then checks that nothing spilled onto the CPU. Version 0.3 adds its own window with saved chats, memory that it keeps only after a yes, cards that ask before it changes a file or runs a command, and a one-file Windows installer. Since that release, the main branch has added projects (a folder with its own chats and instructions) and an optional \"Hey Halcyon\" wake word; neither is in the installer yet.",
+      "measured": "1.1–1.6 s from the end of your sentence to the first sound back, on an RTX 4060 Laptop GPU. It's measured with a benchmark that feeds synthesised speech through the real pipeline; making that benchmark reproducible meant pinning three hidden sources of randomness. The wake word was tested with spoken calls and other sentences: other speech woke it 0 times in 84, but in Turkish it still misses most calls made from across a room.",
       "metrics": [
         {
           "value": "1.1–1.6 s",
@@ -109,13 +109,13 @@
       "note": "Learn databases in 30 days",
       "tag": "Course · PostgreSQL · In progress",
       "problem": "Database tutorials usually teach syntax and skip the reasons: why a table is split in two, which mistake a constraint prevents, what an index costs. And most make you install a server before you can try anything.",
-      "built": "A free course that follows a small game studio as it grows. Each day starts with a problem the studio really has, explains the idea behind it, and shows only the SQL it needs. The SQL runs on a real PostgreSQL inside the page, with a live panel that shows the tables and rows change. The lessons are Markdown files in a public repository, in English and Turkish, shown on GitHub and on the site from the same source.",
+      "built": "A free course that follows a small game studio as it grows. Each day starts with a problem the studio really has, explains the idea behind it, and shows only the SQL it needs. The SQL runs on a real PostgreSQL inside the page, with a live panel that shows the tables and rows change and draws the relationship diagram from the foreign keys. Challenges have a \"Check my work\" button that tells you whether your changes are right. The lessons are Markdown files in a public repository, in English and Turkish, shown on GitHub and on the site from the same source.",
       "measuredLabel": "What I checked",
       "measured": "The build fails if a code block in a lesson differs from its SQL file. Every day's SQL is run both in the browser and on a real PostgreSQL 16 in Docker before it ships.",
       "metrics": [
         {
-          "value": "31",
-          "label": "days planned, Week 0 to Week 4"
+          "value": "{written} / {planned}",
+          "label": "days written so far"
         },
         {
           "value": "EN · TR",

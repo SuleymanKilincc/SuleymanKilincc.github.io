@@ -8,17 +8,19 @@ export type PerfHubFigures = {
   fittedError: string
   derivedError: string
   within10: string
+  gameplayError: string
 }
 
 const README_URL = 'https://raw.githubusercontent.com/SuleymanKilincc/perfhub-ai/main/README.md'
 
-// Values as of October 2026, used only if the README can't be fetched at build time.
+// Values as of December 2026, used only if the README can't be fetched at build time.
 const FALLBACK: PerfHubFigures = {
   games: '176',
-  measurements: '741',
-  fittedError: '6.7',
-  derivedError: '52',
+  measurements: '948',
+  fittedError: '6.8',
+  derivedError: '50',
   within10: '78',
+  gameplayError: '20.4',
 }
 
 function readMarker(readme: string, key: string): string | undefined {
@@ -37,6 +39,7 @@ export async function getPerfHubFigures(): Promise<PerfHubFigures> {
       fittedError: readMarker(readme, 'fitted_err'),
       derivedError: readMarker(readme, 'derived_err'),
       within10: readMarker(readme, 'within10'),
+      gameplayError: readMarker(readme, 'gameplay_logo_err'),
     }
     // All or nothing: a half-parsed README would mix fresh and stale numbers.
     if (Object.values(figures).some(value => !value)) return FALLBACK
