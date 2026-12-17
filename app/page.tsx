@@ -8,10 +8,11 @@ import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { getPerfHubFigures } from '@/lib/perfhubFigures'
+import { getPaperLanternFigures } from '@/lib/paperLanternFigures'
 import { getCvLinks } from '@/lib/cv'
 
 export default async function Home() {
-  const perfhub = await getPerfHubFigures()
+  const [perfhub, paperLantern] = await Promise.all([getPerfHubFigures(), getPaperLanternFigures()])
   const cv = getCvLinks()
 
   return (
@@ -19,7 +20,7 @@ export default async function Home() {
       <main className="relative">
         <Navbar />
         <Hero cv={cv} />
-        <FeaturedProjects perfhub={perfhub} />
+        <FeaturedProjects perfhub={perfhub} paperLantern={paperLantern} />
         <About />
         <Skills />
         <HowIUseAI />
