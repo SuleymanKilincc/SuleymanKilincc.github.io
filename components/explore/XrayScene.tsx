@@ -256,7 +256,7 @@ function CameraRig({ mode, selected, registry, inset }: { mode: Mode; selected: 
   useEffect(() => {
     // The view is set by the canvas height, so what matters is how wide the canvas is compared with it.
     const aspect = (size.width - inset) / size.height
-    fit.current = narrow ? Math.min(Math.max(aspect / 0.95, 0.55), 1.05) : Math.min(0.62 * aspect, 1)
+    fit.current = narrow ? Math.min(Math.max(aspect / 0.95, 0.55), 1.05) : Math.min(0.55 * aspect, 1)
   }, [narrow, inset, size.width, size.height])
 
   // Text covers the right of the picture, so centre the model in what is left.

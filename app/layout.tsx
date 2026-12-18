@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import SpaceWaves from '@/components/SpaceWaves'
 import CardGlow from '@/components/CardGlow'
+import Wormhole from '@/components/Wormhole'
 import { Chakra_Petch, Geist, Geist_Mono } from 'next/font/google'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' })
@@ -51,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${geist.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         {/* Runs before the first paint, so a saved light theme never flashes dark */}
         <script
@@ -63,6 +64,7 @@ export default function RootLayout({
       <body>
         <SpaceWaves />
         <CardGlow />
+        <Wormhole />
         {children}
         {ANALYTICS_TOKEN && (
           <Script
