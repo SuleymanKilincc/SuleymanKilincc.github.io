@@ -7,7 +7,8 @@
     "theme": "Açık ve koyu tema arasında geçiş",
     "language": "Dil",
     "ai": "Yapay zeka",
-    "blog": "Blog"
+    "blog": "Blog",
+    "threeD": "3D"
   },
   "hero": {
     "status": "Staja açığım · 2027",
@@ -450,6 +451,23 @@
         "Bellek: hatırlamasını istediğin bilgiler yalnızca bilgisayarında kalır, ayarlar bunları listeler ve siler.",
         "Her indirmeyi önce boyutuyla gösteren tek dosyalık bir yükleyici. Güncelleme, onarım ve kaldırma da yapar."
       ]
+    }
+  },
+  "worlds": {
+    "title": "Girmek istediğin dünyayı seç",
+    "subtitle": "Buradaki her projenin etrafına bakabileceğin bir 3D sayfası var. Birini seç, site seni oraya götürsün.",
+    "close": "Kapat",
+    "enter": "Gir",
+    "entering": "{name} projesinin 3D sayfasına giriliyor",
+    "perfhub": {
+      "name": "PerfHub",
+      "tag": "Ekran kartı ve işlemci",
+      "text": "Bir ekran kartını ve bir işlemciyi parçalarına ayır, her parçanın ne yaptığını gör."
+    },
+    "halcyon": {
+      "name": "Halcyon",
+      "tag": "Sesli asistan",
+      "text": "Söylenen tek bir cümleyi sesli asistanın beş istasyonu boyunca takip et."
     }
   }
 }

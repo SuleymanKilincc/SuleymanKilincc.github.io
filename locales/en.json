@@ -7,7 +7,8 @@
     "theme": "Switch between light and dark",
     "language": "Language",
     "ai": "AI",
-    "blog": "Blog"
+    "blog": "Blog",
+    "threeD": "3D"
   },
   "hero": {
     "status": "Open to internships · 2027",
@@ -450,6 +451,23 @@
         "Memory: facts you ask it to remember stay on your computer only, and the settings list and delete them.",
         "A one-file installer that shows every download with its size first. It also updates, repairs and uninstalls."
       ]
+    }
+  },
+  "worlds": {
+    "title": "Choose a world to enter",
+    "subtitle": "Every project here has a 3D page you can look around in. Pick one and the site takes you there.",
+    "close": "Close",
+    "enter": "Enter",
+    "entering": "Entering the 3D page of {name}",
+    "perfhub": {
+      "name": "PerfHub",
+      "tag": "Graphics card and processor",
+      "text": "Take a graphics card and a processor apart and see what every part does."
+    },
+    "halcyon": {
+      "name": "Halcyon",
+      "tag": "Voice assistant",
+      "text": "Follow one spoken sentence through the five stations of the voice pipeline."
     }
   }
 }

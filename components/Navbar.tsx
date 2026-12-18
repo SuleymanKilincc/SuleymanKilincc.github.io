@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLanguage, Language } from '@/contexts/LanguageContext'
 import ThemeSwitch from '@/components/ThemeSwitch'
+import WorldPicker from '@/components/WorldPicker'
+import { WORMHOLE_EVENT } from '@/components/Wormhole'
 
 function LanguageSwitch() {
   const { language, setLanguage, t } = useLanguage()
@@ -28,9 +30,20 @@ function LanguageSwitch() {
   )
 }
 
+// The cube that marks the 3D entry
+function CubeIcon() {
+  return (
+    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+      <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+    </svg>
+  )
+}
+
 export default function Navbar() {
   const { t } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
+  const [worldsOpen, setWorldsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -41,7 +54,8 @@ export default function Navbar() {
   }, [])
 
   // On the blog pages, section links have to go back to the home page first
-  const onHome = usePathname() === '/'
+  const pathname = usePathname()
+  const onHome = pathname === '/'
   const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
   const items = [
     { href: section('projects'), label: t.nav.projects },
@@ -52,7 +66,30 @@ export default function Navbar() {
     { href: section('contact'), label: t.nav.contact },
   ]
 
+  const closeWorlds = useCallback(() => setWorldsOpen(false), [])
+  const enter = (href: string, name: string) => {
+    setWorldsOpen(false)
+    // Already there: nothing to travel to
+    if (pathname.replace(/\/$/, '') === href) return
+    window.dispatchEvent(new CustomEvent(WORMHOLE_EVENT, { detail: { href, label: t.worlds.entering.replace('{name}', name) } }))
+  }
+  const worldsButton = (extra: string, afterClick?: () => void) => (
+    <button
+      type="button"
+      onClick={() => {
+        afterClick?.()
+        setWorldsOpen(true)
+      }}
+      aria-haspopup="dialog"
+      className={`font-geist-mono inline-flex items-center gap-1.5 rounded-md border border-cyan-300/40 bg-cyan-300/10 px-2.5 py-1 text-xs text-cyan-200 transition-colors hover:bg-cyan-300/20 ${extra}`}
+    >
+      <CubeIcon />
+      {t.nav.threeD}
+    </button>
+  )
+
   return (
+    <>
     <nav
       className={`font-geist fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled || isOpen ? 'border-b border-white/[0.06] bg-page/80 backdrop-blur-xl' : 'border-b border-transparent'
@@ -69,6 +106,7 @@ export default function Navbar() {
               {item.label}
             </a>
           ))}
+          {worldsButton('')}
           <div className="flex items-center gap-2">
             <ThemeSwitch />
             <LanguageSwitch />
@@ -114,10 +152,13 @@ export default function Navbar() {
                   {item.label}
                 </a>
               ))}
+              {worldsButton('mt-2', () => setIsOpen(false))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </nav>
+    <WorldPicker open={worldsOpen} onClose={closeWorlds} onPick={enter} />
+    </>
   )
 }
