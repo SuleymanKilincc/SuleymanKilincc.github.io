@@ -78,7 +78,34 @@ body {
 @layer components {
   .surface {
     background-color: rgb(var(--card) / var(--card-alpha));
+    position: relative;
+    isolation: isolate;
   }
+}
+
+/* Where the mouse is near a card, a faint light lies inside it and a brighter one along its edge.
+   components/CardGlow.tsx sets --mx, --my and --glow; without it (touch, reduced motion) nothing shows. */
+.surface::before,
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glow, 0);
+  transition: opacity 0.35s ease-out;
+}
+.surface::before {
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--cyan-400) / 0.13), transparent 70%);
+}
+.surface::after {
+  padding: 1px;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--cyan-400) / 0.75), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 
 /* Text that sits straight on the page, with no card: a soft halo in the page colour keeps the
@@ -162,6 +189,10 @@ h3 {
   nav,
   footer {
     display: none !important;
+  }
+  .surface::before,
+  .surface::after {
+    display: none;
   }
   .post-article {
     padding: 0 !important;
