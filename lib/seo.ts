@@ -6,3 +6,15 @@ export const SOCIAL_IMAGE = {
   height: 630,
   alt: 'Süleyman Kılınç, software engineering student, open to internships in 2027',
 }
+
+export const SITE_URL = 'https://suleymankilinc.com'
+
+// A page that sets `alternates` replaces the root layout's, so the blog feed link is listed
+// again here along with the page's own address, which tells search engines which URL is the
+// real one for it.
+export function alternatesFor(path: string) {
+  return {
+    canonical: path,
+    types: { 'application/rss+xml': [{ url: '/blog/rss.xml', title: 'Süleyman Kılınç · Blog' }] },
+  }
+}

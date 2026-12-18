@@ -10,6 +10,25 @@ import { LanguageProvider } from '@/contexts/LanguageContext'
 import { getPerfHubFigures } from '@/lib/perfhubFigures'
 import { getPaperLanternFigures } from '@/lib/paperLanternFigures'
 import { getCvLinks } from '@/lib/cv'
+import { links } from '@/lib/links'
+import { SITE_URL, alternatesFor } from '@/lib/seo'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { alternates: alternatesFor('/') }
+
+// Tells search engines who this site is about, and which other pages are the same person, so a
+// search for the name is more likely to land here than on someone with a similar name.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Süleyman Kılınç',
+  url: SITE_URL,
+  jobTitle: 'Software engineering student',
+  description: 'Software engineering student at Fırat University, creator of PerfHub and Halcyon.',
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Fırat University' },
+  knowsAbout: ['Software engineering', 'Machine learning', 'On-device speech recognition'],
+  sameAs: [links.github, links.linkedin],
+}
 
 export default async function Home() {
   const [perfhub, paperLantern] = await Promise.all([getPerfHubFigures(), getPaperLanternFigures()])
@@ -18,6 +37,7 @@ export default async function Home() {
   return (
     <LanguageProvider>
       <main className="relative">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
         <Navbar />
         <Hero cv={cv} />
         <FeaturedProjects perfhub={perfhub} paperLantern={paperLantern} />
