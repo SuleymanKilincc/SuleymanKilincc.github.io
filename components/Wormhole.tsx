@@ -17,11 +17,13 @@ const PUSH_AT = 0.8
 
 type Phase = 'idle' | 'in' | 'hold' | 'out'
 interface Star {
-  angle: number
-  depth: number
+  // distance from the middle as a share of the screen's half-diagonal, and the angle round it
+  r: number
+  a: number
   speed: number
   weight: number
   hue: number
+  age: number
 }
 
 const clamp = (x: number) => Math.min(Math.max(x, 0), 1)
@@ -29,17 +31,27 @@ const smooth = (x: number) => {
   const t = clamp(x)
   return t * t * (3 - 2 * t)
 }
-const wrap = (x: number) => x - Math.floor(x)
+
+function spawn(star: Star, outer: boolean) {
+  star.r = outer ? 0.95 + Math.random() * 0.15 : 0.1 + 1.05 * Math.pow(Math.random(), 1.2)
+  star.a = Math.random() * Math.PI * 2
+  star.age = outer ? 0 : 1
+}
 
 function makeStars(count: number): Star[] {
-  return Array.from({ length: count }, () => ({
-    angle: Math.random() * Math.PI * 2,
-    depth: Math.pow(Math.random(), 0.8),
-    speed: 0.7 + Math.random() * 0.6,
-    weight: 0.5 + Math.random(),
-    // mostly cyan to violet, a few warm ones
-    hue: Math.random() < 0.1 ? 38 : 180 + Math.random() * 90,
-  }))
+  return Array.from({ length: count }, () => {
+    const star: Star = {
+      r: 0,
+      a: 0,
+      age: 1,
+      speed: 0.75 + Math.random() * 0.5,
+      weight: 0.6 + Math.random() * 0.9,
+      // mostly cyan to violet, a few warm ones
+      hue: Math.random() < 0.1 ? 38 : 180 + Math.random() * 90,
+    }
+    spawn(star, false)
+    return star
+  })
 }
 
 // A bright ring that turns, as the disc of gas around a black hole would.
@@ -69,43 +81,73 @@ function ring(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: num
   ctx.restore()
 }
 
-function drawIn(ctx: CanvasRenderingContext2D, w: number, h: number, stars: Star[], t: number) {
+// Matter falling into the hole: every speck drifts inward while it swings round the middle, the
+// nearer ones faster, so each leaves a long curved trail instead of a straight stroke. The trail is
+// kept on its own canvas and dims a little every frame, which is what makes it look blurred.
+function drawIn(
+  ctx: CanvasRenderingContext2D,
+  trail: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  stars: Star[],
+  t: number,
+  dt: number,
+) {
   const cx = w / 2
   const cy = h / 2
   const R = Math.hypot(cx, cy)
-  ctx.clearRect(0, 0, w, h)
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.fillStyle = `rgba(2,4,10,${smooth((t - 0.04) / 0.55) * 0.88})`
-  ctx.fillRect(0, 0, w, h)
+  const seconds = dt / 1000
 
   // The hole: small at first, then it swallows the screen.
   let hole = R * 0.17 * smooth((t - 0.12) / 0.58)
   if (t > 0.72) hole = R * (0.17 + 1.25 * Math.pow(smooth((t - 0.72) / 0.28), 1.6))
 
-  // Streaks of light spiralling in, getting longer and faster.
+  // Everything eases into motion and never jerks: the pace follows a gentle curve.
+  const pace = 0.5 + 0.5 * smooth(t / 0.55)
+
+  trail.globalCompositeOperation = 'destination-out'
+  trail.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt / 240)})`
+  trail.fillRect(0, 0, w, h)
+  trail.globalCompositeOperation = 'lighter'
+  // flat ends: round ones overlap where one frame's piece meets the next and show as beads
+  trail.lineCap = 'butt'
   const fade = smooth(t / 0.18)
-  const travel = Math.pow(t, 2.1) * 16
-  const swirl = 3.2 * smooth(t / 0.9)
-  const length = 0.02 + 0.07 * t
-  ctx.globalCompositeOperation = 'lighter'
-  ctx.lineCap = 'round'
   for (const star of stars) {
-    const z = wrap(star.depth - travel * star.speed)
-    const z2 = Math.min(z + length * star.speed, 1)
-    const r1 = (R * 0.025) / (z + 0.025)
-    const r2 = (R * 0.025) / (z2 + 0.025)
-    if (r1 < hole) continue
-    const a1 = star.angle + swirl * (1 - Math.min(r1 / R, 1))
-    const a2 = star.angle + swirl * (1 - Math.min(r2 / R, 1))
-    // Faint and fine near the middle, bright and bold toward the edges, as if rushing past
-    const near = Math.min(r1 / R, 1)
-    ctx.strokeStyle = `hsla(${star.hue},90%,${68 + 18 * near}%,${(0.2 + 0.8 * near) * fade})`
-    ctx.lineWidth = (0.4 + 2.6 * near) * star.weight
-    ctx.beginPath()
-    ctx.moveTo(cx + Math.cos(a2) * r2, cy + Math.sin(a2) * r2)
-    ctx.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1)
-    ctx.stroke()
+    const x0 = cx + Math.cos(star.a) * star.r * R
+    const y0 = cy + Math.sin(star.a) * star.r * R
+    star.r -= (0.2 + 0.32 * (1 - Math.min(star.r, 1))) * star.speed * pace * seconds
+    star.a += (1.5 / (star.r * 3 + 0.35)) * star.speed * pace * seconds
+    star.age += seconds / 0.45
+    if (star.r * R < hole * 1.03 || star.r < 0.05) {
+      // swallowed: new matter keeps arriving until the screen is about to go dark
+      if (t < 0.7) spawn(star, true)
+      else star.r = 9
+      continue
+    }
+    if (star.r > 2) continue
+    const x1 = cx + Math.cos(star.a) * star.r * R
+    const y1 = cy + Math.sin(star.a) * star.r * R
+    const near = Math.min(star.r, 1)
+    const alpha = (0.28 + 0.72 * near) * fade * smooth(star.age)
+    const colour = `hsla(${star.hue},90%,${72 + 14 * near}%,`
+    const width = (0.6 + 1.5 * near) * star.weight
+    trail.beginPath()
+    trail.moveTo(x0, y0)
+    trail.lineTo(x1, y1)
+    trail.strokeStyle = `${colour}${alpha * 0.12})`
+    trail.lineWidth = width * 4
+    trail.stroke()
+    trail.strokeStyle = `${colour}${alpha * 0.55})`
+    trail.lineWidth = width
+    trail.stroke()
   }
+
+  ctx.clearRect(0, 0, w, h)
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.fillStyle = `rgba(2,4,10,${smooth((t - 0.04) / 0.55) * 0.88})`
+  ctx.fillRect(0, 0, w, h)
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.drawImage(trail.canvas, 0, 0, w, h)
 
   if (hole > 1) {
     ring(ctx, cx, cy, hole * 1.1, hole * 0.28, t * 9, 1)
@@ -187,15 +229,25 @@ export default function Wormhole() {
     element.width = Math.round(w * dpr)
     element.height = Math.round(h * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    if (!stars.current.length) stars.current = makeStars(Math.min(Math.max(Math.round((w * h) / 1500), 500), 1500))
+    if (phase === 'in') stars.current = makeStars(Math.min(Math.max(Math.round((w * h) / 1800), 450), 1000))
+
+    // The light left behind by the stars lives on its own canvas
+    const layer = document.createElement('canvas')
+    layer.width = element.width
+    layer.height = element.height
+    const trail = layer.getContext('2d')
+    trail?.setTransform(dpr, 0, 0, dpr, 0, 0)
 
     const total = phase === 'in' ? IN_MS : OUT_MS
     const start = performance.now()
     let frame = 0
+    let last = start
     const tick = (now: number) => {
       const t = clamp((now - start) / total)
-      if (phase === 'in') {
-        drawIn(ctx, w, h, stars.current, t)
+      const dt = Math.min(now - last, 100)
+      last = now
+      if (phase === 'in' && trail) {
+        drawIn(ctx, trail, w, h, stars.current, t, dt)
         if (t >= PUSH_AT && !pushed.current) {
           pushed.current = true
           router.push(target.current)
