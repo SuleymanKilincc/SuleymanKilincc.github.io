@@ -2,6 +2,7 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import SpaceWaves from '@/components/SpaceWaves'
+import CardGlow from '@/components/CardGlow'
 import { Chakra_Petch, Geist, Geist_Mono } from 'next/font/google'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist' })
@@ -61,6 +62,7 @@ export default function RootLayout({
       </head>
       <body>
         <SpaceWaves />
+        <CardGlow />
         {children}
         {ANALYTICS_TOKEN && (
           <Script
