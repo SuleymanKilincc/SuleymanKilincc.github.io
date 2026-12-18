@@ -3,25 +3,13 @@
 import { motion } from 'framer-motion'
 import { ReactNode } from 'react'
 import type { CvLinks } from '@/lib/cv'
+import { links } from '@/lib/links'
 
 export function cvFor(cv: CvLinks, language: 'en' | 'tr'): string | undefined {
   return cv[language] ?? cv.en
 }
 
-export const links = {
-  email: 'mailto:kilincsuleyman.dev@gmail.com',
-  emailAddress: 'kilincsuleyman.dev@gmail.com',
-  github: 'https://github.com/SuleymanKilincc',
-  linkedin: 'https://www.linkedin.com/in/suleyman-kilinc-software-dev',
-  perfhubSite: 'https://perfhub.suleymankilinc.com',
-  perfhubRepo: 'https://github.com/SuleymanKilincc/perfhub-ai',
-  halcyonRepo: 'https://github.com/SuleymanKilincc/Halcyon',
-  // Always the newest release, so these do not go stale when a new version is published.
-  halcyonReleases: 'https://github.com/SuleymanKilincc/Halcyon/releases/latest',
-  halcyonDownload: 'https://github.com/SuleymanKilincc/Halcyon/releases/latest/download/HalcyonSetup.exe',
-  paperLanternSite: 'https://database.suleymankilinc.com',
-  paperLanternRepo: 'https://github.com/SuleymanKilincc/paper-lantern-studio-db',
-}
+export { links }
 
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   return (
