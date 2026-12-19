@@ -17,9 +17,9 @@ const policy = [
   "frame-ancestors 'none'",
 ].join('; ')
 
-// Start with 'Content-Security-Policy-Report-Only' to see what would break without breaking it,
-// then switch to 'Content-Security-Policy' once the browser console shows no violations.
-const POLICY_HEADER = 'Content-Security-Policy-Report-Only'
+// Enforcing since the live site showed no violations. To try a stricter change first, set this to
+// 'Content-Security-Policy-Report-Only': it only logs to the browser console and blocks nothing.
+const POLICY_HEADER = 'Content-Security-Policy'
 
 const securityHeaders = [
   { key: POLICY_HEADER, value: policy },
