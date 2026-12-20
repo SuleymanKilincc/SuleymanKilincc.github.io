@@ -78,10 +78,16 @@ export default function PinToPrompt() {
     setActivePinId(current => (current === id ? null : current))
   }
 
-  // Read from the live elements each time a pin or note changes
+  // Computed styles are read again once the pointer has left the preview, so a pin dropped while
+  // its element showed :hover styles ends up with its resting ones
+  const [styleVersion, setStyleVersion] = useState(0)
+  const restyle = useCallback(() => setStyleVersion(version => version + 1), [])
+
+  // Read from the live elements each time a pin, a note or the styles change
   const snapshots = useMemo(
     () => (root ? pins.filter(pin => pin.element.isConnected).map(pin => ({ id: pin.id, ...snapshotPin(pin.element, root, pin.note) })) : []),
-    [pins, root],
+    // styleVersion is only a trigger to read the elements again
+    [pins, root, styleVersion],
   )
   const prompt = useMemo(() => buildPrompt(snapshots, language), [snapshots, language])
   const tokens = useMemo(() => estimateTokens(prompt), [prompt])
@@ -179,6 +185,7 @@ export default function PinToPrompt() {
               onSelectPin={setActivePinId}
               onNoteChange={setNote}
               onRemovePin={removePin}
+              onPointerLeave={restyle}
             />
             <p className="font-geist-mono mt-2 text-[11px] text-zinc-500">{pinMode ? p.pinHint : p.browseHint}</p>
           </div>

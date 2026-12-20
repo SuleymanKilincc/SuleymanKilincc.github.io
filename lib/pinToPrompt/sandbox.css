@@ -11,3 +11,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Pin mode: every element in the preview is a target, so the cursor says so */
+:host([data-pin-mode]) * {
+  cursor: crosshair !important;
+  user-select: none;
+}
