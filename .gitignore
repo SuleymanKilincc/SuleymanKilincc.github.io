@@ -13,6 +13,9 @@
 # production
 /build
 
+# built by `npm run sandbox:css` before dev and build
+/public/tools/sandbox.css
+
 # misc
 .DS_Store
 *.pem

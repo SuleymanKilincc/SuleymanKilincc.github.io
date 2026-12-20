@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
+    { url: `${SITE_URL}/tools`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/explore/perfhub`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/explore/halcyon`, changeFrequency: 'monthly', priority: 0.6 },
   ]

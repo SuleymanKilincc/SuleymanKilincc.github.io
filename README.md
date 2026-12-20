@@ -26,6 +26,7 @@ npm run typecheck
 │   ├── layout.tsx            fonts, metadata
 │   ├── page.tsx              section order; fetches PerfHub figures at build time
 │   ├── blog/                 blog index, post pages and rss.xml
+│   ├── tools/                developer tools page (Pin-to-Prompt)
 │   └── globals.css
 ├── components/
 │   ├── Navbar.tsx            navigation and EN/TR switch
@@ -37,14 +38,22 @@ npm run typecheck
 │   ├── Contact.tsx
 │   ├── Blog.tsx              blog index and post renderer
 │   ├── Footer.tsx
+│   ├── tools/                tools index, Pin-to-Prompt, its preview and prompt panel
 │   └── ui.tsx                shared links, buttons, icons
 ├── content/posts.ts          blog posts (EN and TR)
 ├── contexts/LanguageContext.tsx
 ├── lib/
 │   ├── perfhubFigures.ts     reads PerfHub's README figures (with a fallback)
-│   └── cv.ts                 shows the CV buttons only when the PDF exists
+│   ├── cv.ts                 shows the CV buttons only when the PDF exists
+│   └── pinToPrompt/          Pin-to-Prompt core: selectors, styles, prompt, tokens, templates
 └── locales/                  en.json, tr.json
 ```
+
+## Developer tools
+
+`/tools` lists small tools that run entirely in the browser; the first is Visual Pin-to-Prompt. Its core (`lib/pinToPrompt/`) is plain DOM code with no React, so it can move into the pinpoint-ui package unchanged.
+
+The preview renders markup inside a shadow root with its own Tailwind stylesheet, built from `tailwind.sandbox.config.js` into `public/tools/sandbox.css` by `npm run sandbox:css` (it runs before `dev` and `build`). Pasted code is only known in the browser, so that config lists common utilities ahead of time; arbitrary values like `w-[37px]` are not included. To add a template, add its markup to `lib/pinToPrompt/templates.ts` and its name under `tools.pin.templates` in both locale files.
 
 ## Adding the CV
 

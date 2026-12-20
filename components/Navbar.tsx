@@ -53,7 +53,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // On the blog pages, section links have to go back to the home page first
+  // On the blog and tools pages, section links have to go back to the home page first
   const pathname = usePathname()
   const onHome = pathname === '/'
   const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
@@ -63,6 +63,7 @@ export default function Navbar() {
     { href: section('skills'), label: t.nav.skills },
     { href: section('ai'), label: t.nav.ai },
     { href: '/blog', label: t.nav.blog },
+    { href: '/tools', label: t.nav.tools },
     { href: section('contact'), label: t.nav.contact },
   ]
 
