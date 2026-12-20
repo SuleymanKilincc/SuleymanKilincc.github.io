@@ -27,6 +27,7 @@ function sides(style: CSSStyleDeclaration, property: 'margin' | 'padding'): stri
   if ([top, right, bottom, left].every(value => value === '0px')) return ''
   if (top === right && right === bottom && bottom === left) return top
   if (top === bottom && right === left) return `${top} ${right}`
+  if (right === left) return `${top} ${right} ${bottom}`
   return `${top} ${right} ${bottom} ${left}`
 }
 
