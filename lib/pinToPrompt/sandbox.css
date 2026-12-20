@@ -1,0 +1,19 @@
+/* The preview's own stylesheet, built into public/tools/sandbox.css by `npm run sandbox:css`.
+   It only applies inside the preview's shadow root, so it never touches the site.
+   The reset comes first: Tailwind's base then sets the font and line height on :host again. */
+:host {
+  all: initial;
+  display: block;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Pin mode: every element in the preview is a target, so the cursor says so */
+:host([data-pin-mode]) * {
+  cursor: crosshair !important;
+  user-select: none;
+}

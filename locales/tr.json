@@ -8,6 +8,7 @@
     "language": "Dil",
     "ai": "Yapay zeka",
     "blog": "Blog",
+    "tools": "Araçlar",
     "threeD": "3D"
   },
   "hero": {
@@ -468,6 +469,61 @@
       "name": "Halcyon",
       "tag": "Sesli asistan",
       "text": "Söylenen tek bir cümleyi sesli asistanın beş istasyonu boyunca takip et."
+    }
+  },
+  "tools": {
+    "title": "Geliştirici araçları",
+    "subtitle": "Kendi iş akışım için yaptığım küçük, açık kaynak araçlar. Tamamen tarayıcında çalışırlar; buraya yapıştırdığın hiçbir şey bu sayfadan çıkmaz.",
+    "badges": [
+      "Açık kaynak",
+      "Tarayıcında çalışır"
+    ],
+    "open": "Aracı aç",
+    "pin": {
+      "name": "Visual Pin-to-Prompt",
+      "tag": "Arayüz → kodlama asistanı için prompt",
+      "card": "Canlı önizlemede herhangi bir öğeye tıkla, neyin değişmesi gerektiğini yaz ve Claude Code ya da Cursor için yapılandırılmış bir prompt kopyala.",
+      "summary": "Canlı önizlemedeki herhangi bir öğeye pin bırak ve neyin değişmesi gerektiğini yaz. Prompt, asistana öğenin tam CSS seçicisini, DOM yolunu ve şu anki hesaplanmış stillerini verir; böylece asistan bütün sayfayı okumadan doğru yeri düzenler.",
+      "steps": [
+        "Bir şablon seç ya da kendi HTML ve Tailwind kodunu yapıştır",
+        "Bir öğeye tıklayıp pin bırak ve notunu yaz",
+        "Promptu Claude Code ya da Cursor'a yapıştır"
+      ],
+      "templates": {
+        "label": "Şablon",
+        "dashboard": "Dashboard",
+        "product": "Ürün kartı",
+        "form": "Form",
+        "custom": "Kendi kodun"
+      },
+      "codeLabel": "HTML kodun",
+      "codePlaceholder": "<div class=\"p-6\">…</div>",
+      "codeHint": "Yaygın Tailwind sınıfları ve satır içi stiller burada görünür; w-[37px] gibi özel değerler görünmez. Script'ler kaldırılır.",
+      "render": "Göster",
+      "pinModeOn": "Pin modu açık",
+      "pinModeOff": "Pin modu kapalı",
+      "pinHint": "Pin bırakmak için önizlemedeki herhangi bir öğeye tıkla.",
+      "browseHint": "Pin modu kapalı: önizleme normal bir sayfa gibi çalışır.",
+      "clear": "Pinleri temizle",
+      "note": "Pin notu",
+      "notePlaceholder": "Ne değişmeli? Örn. Bunu sağa hizala ve rengini koyu mavi yap",
+      "done": "Tamam",
+      "remove": "Kaldır",
+      "pinLabel": "Pin {n}",
+      "panel": {
+        "pins": "Pinler",
+        "noPins": "Henüz pin yok. Eklemek için önizlemedeki bir öğeye tıkla.",
+        "noNote": "Henüz not yok",
+        "prompt": "Prompt",
+        "promptEmpty": "Bir öğeye pin bıraktığında prompt burada görünür.",
+        "tokens": "≈ {count} token",
+        "savings": "Bütün kodu yapıştırmaktan %{percent} daha az (≈ {raw})",
+        "estimate": "Token sayıları tahminidir.",
+        "copy": "Promptu kopyala",
+        "copied": "Kopyalandı",
+        "copyFailed": "Kopyalanamadı",
+        "remove": "Pini kaldır"
+      }
     }
   }
 }

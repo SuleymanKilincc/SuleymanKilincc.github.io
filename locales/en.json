@@ -8,6 +8,7 @@
     "language": "Language",
     "ai": "AI",
     "blog": "Blog",
+    "tools": "Tools",
     "threeD": "3D"
   },
   "hero": {
@@ -468,6 +469,61 @@
       "name": "Halcyon",
       "tag": "Voice assistant",
       "text": "Follow one spoken sentence through the five stations of the voice pipeline."
+    }
+  },
+  "tools": {
+    "title": "Developer tools",
+    "subtitle": "Small open-source tools I build for my own workflow. They run entirely in your browser, so nothing you paste here leaves this page.",
+    "badges": [
+      "Open source",
+      "Runs in your browser"
+    ],
+    "open": "Open tool",
+    "pin": {
+      "name": "Visual Pin-to-Prompt",
+      "tag": "UI → prompt for coding agents",
+      "card": "Click any element in a live preview, say what should change, and copy a structured prompt for Claude Code or Cursor.",
+      "summary": "Pin any element in a live preview and write what should change. The prompt gives the agent the element's exact CSS selector, DOM path and current computed styles, so it edits the right thing without reading the whole page.",
+      "steps": [
+        "Pick a template or paste your HTML and Tailwind",
+        "Click an element to pin it and write your note",
+        "Copy the prompt into Claude Code or Cursor"
+      ],
+      "templates": {
+        "label": "Template",
+        "dashboard": "Dashboard",
+        "product": "Product card",
+        "form": "Form",
+        "custom": "Your code"
+      },
+      "codeLabel": "Your HTML",
+      "codePlaceholder": "<div class=\"p-6\">…</div>",
+      "codeHint": "Common Tailwind utilities and inline styles render here; arbitrary values like w-[37px] don't. Scripts are removed.",
+      "render": "Render",
+      "pinModeOn": "Pin mode on",
+      "pinModeOff": "Pin mode off",
+      "pinHint": "Click any element in the preview to drop a pin.",
+      "browseHint": "Pin mode is off: the preview works as a normal page.",
+      "clear": "Clear pins",
+      "note": "Note for pin",
+      "notePlaceholder": "What should change? e.g. Align it right and make it dark blue",
+      "done": "Done",
+      "remove": "Remove",
+      "pinLabel": "Pin {n}",
+      "panel": {
+        "pins": "Pins",
+        "noPins": "No pins yet. Click an element in the preview to add one.",
+        "noNote": "No note yet",
+        "prompt": "Prompt",
+        "promptEmpty": "The prompt appears here once you pin an element.",
+        "tokens": "≈ {count} tokens",
+        "savings": "{percent}% fewer than pasting the whole markup (≈ {raw})",
+        "estimate": "Token counts are estimates.",
+        "copy": "Copy prompt",
+        "copied": "Copied",
+        "copyFailed": "Couldn't copy",
+        "remove": "Remove pin"
+      }
     }
   }
 }
