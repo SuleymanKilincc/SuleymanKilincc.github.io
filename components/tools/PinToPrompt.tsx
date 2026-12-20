@@ -85,7 +85,7 @@ export default function PinToPrompt() {
 
   // Read from the live elements each time a pin, a note or the styles change
   const snapshots = useMemo(
-    () => (root ? pins.filter(pin => pin.element.isConnected).map(pin => ({ id: pin.id, ...snapshotPin(pin.element, root, pin.note) })) : []),
+    () => (root ? pins.filter(pin => pin.element.isConnected).map(pin => ({ id: pin.id, ...snapshotPin(pin.element, root, pin.note, null) })) : []),
     // styleVersion is only a trigger to read the elements again
     [pins, root, styleVersion],
   )

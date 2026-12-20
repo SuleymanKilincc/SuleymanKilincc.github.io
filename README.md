@@ -19,6 +19,16 @@ npm run build      # production build
 npm run typecheck
 ```
 
+## pinpoint-ui
+
+The /tools page uses [pinpoint-ui](https://github.com/SuleymanKilincc/pinpoint-ui) for its click-to-prompt core. Until the package is on npm, it is installed from `vendor/pinpoint-ui-<version>.tgz`, the exact file `npm pack` makes, so Netlify needs no access to another repository. To update it from a local clone:
+
+```bash
+scripts/update-pinpoint.sh ../pinpoint-ui
+```
+
+Once it is on npm, replace the `file:vendor/...` dependency with a version range and delete `vendor/` and the script.
+
 ## Structure
 
 ```
