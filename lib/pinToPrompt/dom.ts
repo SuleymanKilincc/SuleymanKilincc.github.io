@@ -57,9 +57,21 @@ function uniqueId(el: Element, root: ParentNode): string | undefined {
   return findsOnly(root, selector, el) ? selector : undefined
 }
 
+function withClasses(el: Element, alwaysNth: boolean): string {
+  const classes = Array.from(el.classList)
+    .slice(0, 2)
+    .map(name => `.${cssEscape(name)}`)
+    .join('')
+  const { index, count } = positionAmongSameTag(el)
+  const nth = count > 1 && alwaysNth ? `:nth-of-type(${index})` : ''
+  return `${tagOf(el)}${classes}${nth}`
+}
+
 /**
  * The shortest selector, built from the element upwards, that matches only this element inside
- * `root`. A unique id wins; otherwise tag names with naming attributes, then :nth-of-type.
+ * `root`. A unique id wins; otherwise tag names with naming attributes, then :nth-of-type, and at
+ * the top level the outermost element's first classes. If nothing shorter is unique, the chain is
+ * anchored to the preview's root with :scope.
  */
 export function uniqueSelector(el: Element, root: Element): string {
   const own = uniqueId(el, root)
@@ -75,11 +87,15 @@ export function uniqueSelector(el: Element, root: Element): string {
       if (findsOnly(root, selector, el)) return selector
       // A unique ancestor id that still does not single the element out: try numbering every level
       if (anchor) break
+      if (current.parentElement === root) {
+        // At the top: name the outermost element by its classes as well
+        const named = [withClasses(current, alwaysNth), ...parts.slice(1)].join(' > ')
+        if (findsOnly(root, named, el)) return named
+      }
       current = current.parentElement
     }
   }
-  // Every level numbered: unique from the root down, even if a shorter form is not
-  return fullChain(el, root)
+  return `:scope > ${fullChain(el, root)}`
 }
 
 function fullChain(el: Element, root: Element): string {

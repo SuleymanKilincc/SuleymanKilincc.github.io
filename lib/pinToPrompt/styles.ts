@@ -37,7 +37,9 @@ export function compactStyles(el: Element): StyleEntry[] {
   const s = view.getComputedStyle(el)
   const rect = el.getBoundingClientRect()
   const out: StyleEntry[] = []
-  const add = (name: string, value: string) => out.push([name, value])
+  const add = (name: string, value: string) => {
+    if (value.trim()) out.push([name, value])
+  }
 
   add('display', s.display)
   if (s.position !== 'static') add('position', s.position)

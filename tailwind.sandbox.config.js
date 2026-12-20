@@ -5,6 +5,8 @@
 // arbitrary values such as w-[37px] cannot be, and inline styles cover those.
 
 const colors = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose'
+// Gradients, rings and dividers keep to the palettes most code uses, so the file stays small
+const mainColors = 'slate|gray|neutral|red|amber|emerald|sky|blue|indigo|violet|rose'
 const shades = '50|100|200|300|400|500|600|700|800|900|950'
 const spacing = '0|px|0\\.5|1|1\\.5|2|2\\.5|3|3\\.5|4|5|6|7|8|9|10|11|12|14|16|20|24|28|32|36|40|44|48|52|56|60|64|72|80|96'
 const fractions = '1/2|1/3|2/3|1/4|3/4|full|auto|screen|fit|min|max'
@@ -15,8 +17,10 @@ module.exports = {
   darkMode: 'class',
   safelist: [
     // Colour
-    { pattern: new RegExp(`^(bg|text|border|ring|divide|from|via|to|accent)-(${colors})-(${shades})$`), variants: ['hover', 'focus'] },
-    { pattern: /^(bg|text|border|ring|divide|from|via|to)-(white|black|transparent|current)$/, variants: ['hover', 'focus'] },
+    { pattern: new RegExp(`^(bg|text)-(${colors})-(${shades})$`), variants: ['hover'] },
+    { pattern: new RegExp(`^border-(${colors})-(${shades})$`) },
+    { pattern: new RegExp(`^(divide|ring|from|to)-(${mainColors})-(${shades})$`) },
+    { pattern: /^(bg|text|border|divide|ring|from|to)-(white|black|transparent|current)$/, variants: ['hover'] },
     // Spacing and size
     { pattern: new RegExp(`^-?(m|mx|my|mt|mr|mb|ml)-(${spacing}|auto)$`) },
     { pattern: new RegExp(`^(p|px|py|pt|pr|pb|pl|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left)-(${spacing})$`) },
