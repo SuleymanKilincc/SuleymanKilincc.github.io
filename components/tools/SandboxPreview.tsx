@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { sanitizeMarkup } from '@/lib/pinToPrompt'
 
 // Built from lib/pinToPrompt/sandbox.css before `dev` and `build` (see package.json)
@@ -70,13 +70,9 @@ export default function SandboxPreview({
   // Bumped whenever the preview's layout may have moved, so pins are measured again
   const [, setLayoutVersion] = useState(0)
 
-  // The listeners are attached once and read the newest props through these refs
-  const pinModeRef = useRef(pinMode)
-  const onPinRef = useRef(onPin)
+  // The render effect runs only for new markup and reads the newest callback through this ref
   const onRenderedRef = useRef(onRendered)
   useEffect(() => {
-    pinModeRef.current = pinMode
-    onPinRef.current = onPin
     onRenderedRef.current = onRendered
   })
 
@@ -114,61 +110,45 @@ export default function SandboxPreview({
   }, [html])
 
   useEffect(() => {
-    const host = hostRef.current
-    if (!host) return
-    if (pinMode) host.setAttribute('data-pin-mode', '')
-    else host.removeAttribute('data-pin-mode')
     if (!pinMode) setHovered(null)
   }, [pinMode])
 
-  // Clicks, hovers and form submits inside the preview
+  // Outside pin mode the preview works as a page, but links and forms never leave this one
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
-
-    // An icon is pinned as a whole, not as one of the shapes it is drawn from
-    const targetOf = (event: Event): Element | null => {
-      const target = event.target
-      if (!(target instanceof Element) || target === root || !root.contains(target)) return null
-      return target.closest('svg') ?? target
-    }
-
-    const onMove = (event: PointerEvent) => {
-      if (pinModeRef.current) setHovered(targetOf(event))
-    }
-    const onLeave = () => setHovered(null)
-    const onDown = (event: MouseEvent) => {
-      // No focus or text selection while pinning
-      if (pinModeRef.current) event.preventDefault()
-    }
     const onClick = (event: MouseEvent) => {
-      // Links in the preview never navigate away from the page
       if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault()
-      if (!pinModeRef.current) return
-      const element = targetOf(event)
-      if (!element) return
-      event.preventDefault()
-      event.stopPropagation()
-      const rect = element.getBoundingClientRect()
-      const fx = rect.width ? clamp((event.clientX - rect.left) / rect.width, 0, 1) : 0.5
-      const fy = rect.height ? clamp((event.clientY - rect.top) / rect.height, 0, 1) : 0.5
-      onPinRef.current(element, fx, fy)
     }
     const onSubmit = (event: Event) => event.preventDefault()
-
-    root.addEventListener('pointermove', onMove)
-    root.addEventListener('pointerleave', onLeave)
-    root.addEventListener('mousedown', onDown, true)
     root.addEventListener('click', onClick, true)
     root.addEventListener('submit', onSubmit, true)
     return () => {
-      root.removeEventListener('pointermove', onMove)
-      root.removeEventListener('pointerleave', onLeave)
-      root.removeEventListener('mousedown', onDown, true)
       root.removeEventListener('click', onClick, true)
       root.removeEventListener('submit', onSubmit, true)
     }
   }, [])
+
+  // In pin mode a clear layer lies over the content and takes the pointer, so the preview's own
+  // :hover and :focus styles stay off and the computed styles read are the element's resting ones.
+  // The element under the pointer is found by position instead.
+  const elementAt = (x: number, y: number): Element | null => {
+    const root = rootRef.current
+    const shadow = hostRef.current?.shadowRoot
+    if (!root || !shadow) return null
+    const hit = shadow.elementsFromPoint(x, y).find(el => el !== root && root.contains(el))
+    // An icon is pinned as a whole, not as one of the shapes it is drawn from
+    return hit ? hit.closest('svg') ?? hit : null
+  }
+
+  const pinAt = (event: ReactMouseEvent) => {
+    const element = elementAt(event.clientX, event.clientY)
+    if (!element) return
+    const rect = element.getBoundingClientRect()
+    const fx = rect.width ? clamp((event.clientX - rect.left) / rect.width, 0, 1) : 0.5
+    const fy = rect.height ? clamp((event.clientY - rect.top) / rect.height, 0, 1) : 0.5
+    onPin(element, fx, fy)
+  }
 
   // Positions are measured against the scrolling frame, so pins scroll with the content
   const frame = frameRef.current
@@ -196,6 +176,8 @@ export default function SandboxPreview({
     .filter((item): item is NonNullable<typeof item> => item !== null)
   const active = placed.find(item => item.pin.id === activePinId)
   const frameWidth = frame?.clientWidth ?? 0
+  const host = hostRef.current
+  const contentSize = host ? { width: Math.max(host.scrollWidth, host.offsetWidth), height: host.offsetHeight } : undefined
 
   return (
     <div
@@ -203,6 +185,17 @@ export default function SandboxPreview({
       className="relative h-[480px] overflow-auto rounded-xl border border-white/[0.08] bg-[#f8fafc] sm:h-[560px]"
     >
       <div ref={hostRef} />
+
+      {pinMode && contentSize && (
+        <div
+          aria-hidden
+          className="absolute left-0 top-0 z-[5] cursor-crosshair"
+          style={contentSize}
+          onPointerMove={event => setHovered(elementAt(event.clientX, event.clientY))}
+          onPointerLeave={() => setHovered(null)}
+          onClick={pinAt}
+        />
+      )}
 
       {hoverBox && (
         <div
