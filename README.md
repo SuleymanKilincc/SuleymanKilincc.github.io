@@ -75,7 +75,7 @@ Posts live in `content/posts.ts`, each with an English and a Turkish version mad
 
 ## Visitor statistics
 
-Cloudflare Web Analytics counts page views per URL without cookies, so no consent banner is needed. The site token is in `app/layout.tsx` (it is public; every page ships it) and can be overridden with `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`. The script is only added to Netlify production builds (`CONTEXT=production`), so local runs and deploy previews don't count. The numbers are in the Cloudflare dashboard under Analytics & Logs → Web Analytics.
+Cloudflare Web Analytics counts page views per URL without cookies, so no consent banner is needed. The site token is in `app/layout.tsx` (it is public; every page ships it) and can be overridden with `NEXT_PUBLIC_CF_ANALYTICS_TOKEN`. The script is only added to production builds (Netlify `CONTEXT=production`, or the `main` branch on Cloudflare), so local runs and previews don't count. The numbers are in the Cloudflare dashboard under Analytics & Logs → Web Analytics.
 
 ## Adding the third project
 
@@ -87,3 +87,7 @@ Cloudflare Web Analytics counts page views per URL without cookies, so no consen
 - Links (email, LinkedIn, GitHub, project URLs) are in `components/ui.tsx`.
 - The PerfHub screenshot is loaded from the perfhub-ai repository (`screenshots/results.png`).
 - PerfHub's game count, benchmark count and error figures come from the `<!--v:...-->` markers in the perfhub-ai README, refreshed daily. If the fetch fails, the fallback values in `lib/perfhubFigures.ts` are used.
+
+## Hosting
+
+The site is built to plain files (`output: 'export'`, folder `out/`) and served as a static site, with no server code. `wrangler.jsonc` tells Cloudflare where the files are, `public/_headers` holds the security headers and the content policy, and `scripts/flatten-segments.mjs` runs after the build to add the dotted copies of the page-piece files that Next asks for. Note that the home page no longer refreshes its project figures by itself every day: they are read from the GitHub READMEs at build time, so a new build picks up changes.

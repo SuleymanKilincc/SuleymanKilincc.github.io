@@ -7,3 +7,5 @@ export const contentType = 'image/png'
 export default function TwitterImage() {
   return renderSocialImage()
 }
+
+export const dynamic = 'force-static'

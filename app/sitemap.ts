@@ -19,3 +19,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/explore/halcyon`, changeFrequency: 'monthly', priority: 0.6 },
   ]
 }
+
+export const dynamic = 'force-static'

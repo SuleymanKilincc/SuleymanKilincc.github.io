@@ -1,0 +1,9 @@
+{
+  // Cloudflare serves the built site (the `out` folder) as static files. No server code.
+  "name": "suleymankilinc",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
