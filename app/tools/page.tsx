@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ToolsIndex from '@/components/tools/ToolsIndex'
 import PinToPrompt from '@/components/tools/PinToPrompt'
+import PinpointInstall from '@/components/tools/PinpointInstall'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { SOCIAL_IMAGE, alternatesFor } from '@/lib/seo'
 
@@ -24,6 +25,7 @@ export default function ToolsPage() {
         <Navbar />
         <ToolsIndex />
         <PinToPrompt />
+        <PinpointInstall />
         <Footer />
       </main>
     </LanguageProvider>

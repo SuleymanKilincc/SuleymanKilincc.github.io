@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "sandbox:css": "tailwindcss -c tailwind.sandbox.config.js -i lib/pinToPrompt/sandbox.css -o public/tools/sandbox.css --minify",
-    "predev": "npm run sandbox:css",
+    "pinpoint:copy": "node scripts/copy-pinpoint.mjs",
+    "predev": "npm run sandbox:css && npm run pinpoint:copy",
     "dev": "next dev",
-    "prebuild": "npm run sandbox:css",
+    "prebuild": "npm run sandbox:css && npm run pinpoint:copy",
     "build": "next build && node scripts/flatten-segments.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit"
