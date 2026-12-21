@@ -11,7 +11,7 @@ const ROADMAP_URL = 'https://raw.githubusercontent.com/SuleymanKilincc/paper-lan
 
 // Values as of December 2026, used only if the roadmap can't be fetched at build time.
 const FALLBACK: PaperLanternFigures = {
-  written: '15',
+  written: '21',
   planned: '31',
 }
 
