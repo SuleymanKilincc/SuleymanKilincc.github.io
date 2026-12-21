@@ -1,9 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { ArrowDownIcon, SectionHeading, links } from '@/components/ui'
+import { ArrowDownIcon, links } from '@/components/ui'
 import { STATIONS, TIMELINE, stationAt, type StationId } from './HalcyonScene'
 
 function Loading() {
@@ -15,6 +15,14 @@ const HalcyonScene = dynamic(() => import('./HalcyonScene'), { ssr: false, loadi
 
 const SPAN = TIMELINE.end - TIMELINE.start
 const pct = (ms: number) => ((ms - TIMELINE.start) / SPAN) * 100
+
+// The scene sits straight on the page, so its edges fade into the background instead of ending in a box.
+const FADE: CSSProperties = {
+  maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent)',
+  WebkitMaskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent)',
+  maskComposite: 'intersect',
+  WebkitMaskComposite: 'source-in',
+}
 
 // Segments of the bar under the scene, in order.
 const SEGMENTS = [
@@ -168,47 +176,64 @@ export default function HalcyonExplore() {
   const note = selected ? (h.stationNotes as Record<string, string>)[selected] : undefined
 
   return (
-    <section className="halo font-geist px-4 pb-24 pt-28 sm:px-6 sm:pt-36">
+    <section className="halo font-geist px-4 pb-24 pt-24 sm:px-6 lg:pt-20">
       <div className="mx-auto max-w-6xl">
-        <a href="/#projects" className="font-geist-mono mb-6 inline-block text-xs text-zinc-400 hover:text-cyan-200">
+        <a href="/#projects" className="font-geist-mono mb-2 inline-block text-xs text-zinc-400 hover:text-cyan-200">
           ← {e.back}
         </a>
-        <SectionHeading title={h.title} subtitle={h.subtitle} />
+        <h2 className="text-3xl font-semibold tracking-tight text-zinc-50">{h.title}</h2>
+        <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{h.subtitle}</p>
+      </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="surface flex flex-col overflow-hidden rounded-2xl border border-white/[0.08]">
-            <div className="min-h-[50svh] flex-1 sm:min-h-[min(460px,80svh)]" aria-label={h.canvasLabel} role="group">
-              {webgl === false ? (
-                <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
-              ) : webgl ? (
-                <HalcyonScene timeRef={timeRef} interruptRef={interruptRef} selected={selected} onSelect={setSelected} names={names} counter={h.counter} reduced={reduced} />
+      {/* The scene sits straight on the page: no box around it, the full width of the window. */}
+      <div
+        className="-mx-4 h-[52svh] sm:-mx-6 sm:h-[min(520px,80svh)] lg:h-[calc(100svh-21rem)] lg:max-h-[600px] lg:min-h-[360px]"
+        style={FADE}
+        aria-label={h.canvasLabel}
+        role="group"
+      >
+        {webgl === false ? (
+          <p className="flex h-full items-center justify-center px-6 text-center text-sm text-zinc-400">{e.noWebgl}</p>
+        ) : webgl ? (
+          <HalcyonScene timeRef={timeRef} interruptRef={interruptRef} selected={selected} onSelect={setSelected} names={names} counter={h.counter} reduced={reduced} />
+        ) : (
+          <Loading />
+        )}
+      </div>
+
+      <div className="mx-auto mt-3 max-w-6xl">
+        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div>
+            <ul className="flex flex-wrap gap-2">
+              {STATIONS.map((id, i) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(selected === id ? null : id)}
+                    aria-pressed={selected === id}
+                    className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                      (selected ? selected === id : current === i) ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
+                    }`}
+                  >
+                    {names[id]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 min-h-[8.5rem] sm:min-h-[7rem]" aria-live="polite">
+              {selected ? (
+                <>
+                  <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
+                  <p className="font-geist-mono mt-1 text-[11px] text-emerald-300">{pipeline[index].detail}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>
+                  {note && <p className="mt-2 text-sm leading-relaxed text-zinc-400">{note}</p>}
+                </>
               ) : (
-                <Loading />
+                <p className="text-sm text-zinc-400">{h.pick}</p>
               )}
             </div>
 
-            {/* On a phone the stations and what the picked one does sit right under the picture */}
-            <div className="border-t border-white/[0.08] px-4 py-3 lg:hidden">
-              <ul className="flex flex-wrap gap-1.5">
-                {STATIONS.map((id, i) => (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(selected === id ? null : id)}
-                      aria-pressed={selected === id}
-                      className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
-                        (selected ? selected === id : current === i) ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300'
-                      }`}
-                    >
-                      {names[id]}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {selected && <p className="mt-2 text-xs leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>}
-            </div>
-
-            <div className="border-t border-white/[0.08] px-5 py-4">
+            <div className="mt-4 border-t border-white/[0.08] pt-4">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -297,43 +322,6 @@ export default function HalcyonExplore() {
           </div>
 
           <aside className="flex flex-col gap-6">
-            <div className="surface rounded-2xl border border-white/[0.08] p-5">
-              <ul className="flex flex-wrap gap-2">
-                {STATIONS.map(id => (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(selected === id ? null : id)}
-                      aria-pressed={selected === id}
-                      className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                        selected === id ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
-                      }`}
-                    >
-                      {names[id]}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 min-h-[9rem] border-t border-white/[0.08] pt-4" aria-live="polite">
-                {selected ? (
-                  <>
-                    <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                    <p className="font-geist-mono mt-1 text-[11px] text-emerald-300">{pipeline[index].detail}</p>
-                    <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{h.whatTitle}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>
-                    {note && (
-                      <>
-                        <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{h.detailTitle}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-zinc-400">{note}</p>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <p className="text-sm text-zinc-400">{h.pick}</p>
-                )}
-              </div>
-            </div>
-
             <div className="surface rounded-2xl border border-white/[0.08] p-5">
               <h3 className="text-sm font-medium text-zinc-50">{h.modelsTitle}</h3>
               <ol className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-400">
