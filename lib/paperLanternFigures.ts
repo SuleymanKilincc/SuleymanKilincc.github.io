@@ -17,7 +17,9 @@ const FALLBACK: PaperLanternFigures = {
 
 export async function getPaperLanternFigures(): Promise<PaperLanternFigures> {
   try {
-    const response = await fetch(ROADMAP_URL, { next: { revalidate: 86400 } })
+    // A new address on every build, so a roadmap saved by an earlier build is never reused.
+    // (`cache: 'no-store'` would make the page dynamic, which a static export can't build.)
+    const response = await fetch(`${ROADMAP_URL}?build=${Date.now()}`, { next: { revalidate: 86400 } })
     if (!response.ok) return FALLBACK
     const roadmap = await response.text()
     const days = roadmap.split('\n').filter(line => /^\|\s*\d+\s*\|/.test(line))
