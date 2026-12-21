@@ -9,9 +9,6 @@ const SANDBOX_CSS = '/tools/sandbox.css'
 export interface Pin {
   id: number
   element: Element
-  /** Where on the element it was clicked, as a fraction of its width and height */
-  fx: number
-  fy: number
   note: string
 }
 
@@ -37,7 +34,7 @@ interface Props {
   activePinId: number | null
   labels: PreviewLabels
   onRendered: (root: HTMLElement, markup: string) => void
-  onPin: (element: Element, fx: number, fy: number) => void
+  onPin: (element: Element) => void
   onSelectPin: (id: number | null) => void
   onNoteChange: (id: number, note: string) => void
   onRemovePin: (id: number) => void
@@ -152,10 +149,7 @@ export default function SandboxPreview({
       if (!element) return
       event.preventDefault()
       event.stopPropagation()
-      const rect = element.getBoundingClientRect()
-      const fx = rect.width ? clamp((event.clientX - rect.left) / rect.width, 0, 1) : 0.5
-      const fy = rect.height ? clamp((event.clientY - rect.top) / rect.height, 0, 1) : 0.5
-      onPinRef.current(element, fx, fy)
+      onPinRef.current(element)
     }
     const onSubmit = (event: Event) => event.preventDefault()
 
@@ -188,12 +182,15 @@ export default function SandboxPreview({
   }
 
   const hoverBox = pinMode && hovered ? boxOf(hovered) : null
+  const contentWidth = frame?.scrollWidth ?? 0
   const placed = pins
     .map((pin, index) => {
       const box = boxOf(pin.element)
       if (!box) return null
-      const x = box.left + pin.fx * box.width
-      const y = box.top + pin.fy * box.height
+      // On the element's top-right corner, half outside it, so the number never hides its text;
+      // kept inside the preview where the element touches its edge
+      const x = clamp(box.left + box.width, MARKER / 2 + 2, Math.max(MARKER / 2 + 2, contentWidth - MARKER / 2 - 2))
+      const y = Math.max(MARKER / 2 + 2, box.top)
       return { pin, index, box, x, y }
     })
     .filter((item): item is NonNullable<typeof item> => item !== null)
@@ -245,7 +242,7 @@ export default function SandboxPreview({
           note={active.pin.note}
           labels={labels}
           left={clamp(active.x - POPOVER_WIDTH / 2, 8, Math.max(8, frameWidth - POPOVER_WIDTH - 8))}
-          top={active.y + MARKER / 2 + 8}
+          top={active.box.top + active.box.height + 8}
           onChange={note => onNoteChange(active.pin.id, note)}
           onClose={() => onSelectPin(null)}
           onRemove={() => onRemovePin(active.pin.id)}
