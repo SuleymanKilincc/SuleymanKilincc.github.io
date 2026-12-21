@@ -59,14 +59,14 @@ export default function PinToPrompt() {
   }, [])
 
   // Clicking an element that already has a pin opens that pin again
-  const onPin = (element: Element, fx: number, fy: number) => {
+  const onPin = (element: Element) => {
     const existing = pins.find(pin => pin.element === element)
     if (existing) {
       setActivePinId(existing.id)
       return
     }
     const id = nextId.current++
-    setPins([...pins, { id, element, fx, fy, note: '' }])
+    setPins([...pins, { id, element, note: '' }])
     setActivePinId(id)
   }
 
