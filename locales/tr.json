@@ -548,7 +548,7 @@
       "notes": {
         "next": "Bileşeni app/layout.tsx'e bir kez ekle. Pages Router kullanıyorsan aynı useEffect'i pages/_app.tsx'e koy.",
         "vite": "React, Vue, Svelte ya da düz Vite projelerinde aynı. Giriş dosyana ekle.",
-        "html": "Başka bir altyapıda, sayfa üzerinde çalışırken etiketi ekle. data-lang=\"tr\" overlay'i Türkçe yapar."
+        "html": "Başka bir altyapıda, sayfa üzerinde çalışırken etiketi ekle ve yayına almadan önce çıkar. data-lang=\"tr\" overlay'i Türkçe yapar."
       },
       "claudeTitle": "Claude Code: kopyala yapıştırı atla",
       "claudeText": "MCP sunucusunu bir kez ekle. Sonra overlay'de Gönder'e bas ve Claude Code'a \"işaretlediğimi düzelt\" de.",

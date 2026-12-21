@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { GitHubIcon } from '@/components/ui'
 import { copyText } from '@/components/tools/PromptPanel'
@@ -93,14 +93,21 @@ export default function PinpointInstall() {
   const [framework, setFramework] = useState<Framework>('next')
   const [overlay, setOverlay] = useState<'off' | 'loading' | 'on' | 'failed'>('off')
 
+  // The script tag while it loads, so leaving /tools mid-load can cancel it
+  const pending = useRef<HTMLScriptElement | null>(null)
+  const mounted = useRef(true)
+
   // Leaving /tools removes the overlay, so it never follows the visitor to other pages
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      pending.current?.remove()
+      pending.current = null
       window.pinpoint?.destroy()
       delete window.pinpoint
-    },
-    [],
-  )
+    }
+  }, [])
 
   // Loads the overlay script, which mounts itself in pin mode, or turns pin mode back on after Esc
   // or ×. There is no "off" here: while pin mode is on, the overlay takes every click on the page,
@@ -119,12 +126,21 @@ export default function PinpointInstall() {
     script.dataset.agent = 'off'
     script.onload = () => {
       script.remove()
+      pending.current = null
+      // The visitor left /tools before the script ran: remove what it mounted
+      if (!mounted.current) {
+        window.pinpoint?.destroy()
+        delete window.pinpoint
+        return
+      }
       setOverlay(window.pinpoint ? 'on' : 'failed')
     }
     script.onerror = () => {
       script.remove()
-      setOverlay('failed')
+      pending.current = null
+      if (mounted.current) setOverlay('failed')
     }
+    pending.current = script
     document.body.appendChild(script)
   }
 

@@ -548,7 +548,7 @@
       "notes": {
         "next": "Add the component once to app/layout.tsx. With the Pages Router, put the same useEffect in pages/_app.tsx.",
         "vite": "Works the same for React, Vue, Svelte or plain Vite projects. Put it in your entry file.",
-        "html": "For any other stack, add the tag while you work on the page. data-lang=\"tr\" switches the overlay to Turkish."
+        "html": "For any other stack, add the tag while you work on the page and take it out before you deploy. data-lang=\"tr\" switches the overlay to Turkish."
       },
       "claudeTitle": "Claude Code: skip copy and paste",
       "claudeText": "Add the MCP server once. Then press Send in the overlay and tell Claude Code \"fix what I pinned\".",
