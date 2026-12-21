@@ -46,6 +46,7 @@ const NPM = 'https://www.npmjs.com/package/pinpoint-ui'
 const OVERLAY_SCRIPT = '/tools/pinpoint.global.js'
 
 interface OverlayHandle {
+  setActive(on: boolean): void
   destroy(): void
 }
 
@@ -101,12 +102,12 @@ export default function PinpointInstall() {
     [],
   )
 
-  // On: load the overlay script, which mounts itself in pin mode. Off: remove it from the page.
-  const toggleOverlay = () => {
+  // Loads the overlay script, which mounts itself in pin mode, or turns pin mode back on after Esc
+  // or ×. There is no "off" here: while pin mode is on, the overlay takes every click on the page,
+  // this button's too, so Esc and the panel's × are the way out.
+  const startOverlay = () => {
     if (window.pinpoint) {
-      window.pinpoint.destroy()
-      delete window.pinpoint
-      setOverlay('off')
+      window.pinpoint.setActive(true)
       return
     }
     setOverlay('loading')
@@ -142,11 +143,11 @@ export default function PinpointInstall() {
           <p className="text-sm leading-relaxed text-zinc-300">{overlay === 'failed' ? s.tryFailed : s.tryHint}</p>
           <button
             type="button"
-            onClick={toggleOverlay}
+            onClick={startOverlay}
             disabled={overlay === 'loading'}
             className="shrink-0 rounded-lg bg-zinc-50 px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-cyan-100 disabled:opacity-60"
           >
-            {overlay === 'loading' ? s.tryLoading : overlay === 'on' ? s.tryOn : s.tryLabel}
+            {overlay === 'loading' ? s.tryLoading : overlay === 'on' ? s.tryAgain : s.tryLabel}
           </button>
         </div>
 

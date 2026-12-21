@@ -530,8 +530,8 @@
       "title": "Kendi projende kullan",
       "summary": "Yukarıdaki demo yapıştırılan HTML üzerinde çalışıyor. Kendi uygulamanda pinpoint-ui küçük bir npm paketi: yalnızca geliştirirken çalışan bir katman. Bu sayfadan indirilecek bir şey yok ve kullanıcılarına hiçbir şey gitmiyor.",
       "tryLabel": "Gerçek overlay'i bu sayfada dene",
-      "tryHint": "Butona bas, sayfada herhangi bir şeye tıkla, notunu yaz ve prompt'u kopyala. Yüklendikten sonra Alt+Shift+P (Mac'te ⌥⇧P) işaretleme modunu açıp kapatır, Esc ile çıkılır.",
-      "tryOn": "Overlay'i kapat",
+      "tryHint": "Butona bas, sayfada herhangi bir şeye tıkla, notunu yaz ve prompt'u kopyala. Esc işaretleme modundan çıkar, × paneli kapatır; yüklendikten sonra Alt+Shift+P (Mac'te ⌥⇧P) geri getirir.",
+      "tryAgain": "İşaretleme modunu tekrar aç",
       "tryLoading": "Yükleniyor…",
       "tryFailed": "Overlay yüklenemedi. Sayfayı yenileyip tekrar dene.",
       "steps": [
