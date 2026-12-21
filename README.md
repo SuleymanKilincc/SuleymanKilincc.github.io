@@ -29,6 +29,8 @@ scripts/update-pinpoint.sh ../pinpoint-ui
 
 Once it is on npm, replace the `file:vendor/...` dependency with a version range and delete `vendor/` and the script.
 
+Below the demo, /tools has an install section and a button that loads the real overlay on the page. That button loads `public/tools/pinpoint.global.js`, which `npm run pinpoint:copy` copies from the installed package before every dev run and build (it is not committed).
+
 ## Structure
 
 ```
@@ -48,7 +50,7 @@ Once it is on npm, replace the `file:vendor/...` dependency with a version range
 │   ├── Contact.tsx
 │   ├── Blog.tsx              blog index and post renderer
 │   ├── Footer.tsx
-│   ├── tools/                tools index, Pin-to-Prompt, its preview and prompt panel
+│   ├── tools/                tools index, Pin-to-Prompt, its preview and prompt panel, install section
 │   └── ui.tsx                shared links, buttons, icons
 ├── content/posts.ts          blog posts (EN and TR)
 ├── contexts/LanguageContext.tsx

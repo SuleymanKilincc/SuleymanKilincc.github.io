@@ -524,6 +524,39 @@
         "copyFailed": "Kopyalanamadı",
         "remove": "Pini kaldır"
       }
+    },
+    "install": {
+      "tag": "Kurulum",
+      "title": "Kendi projende kullan",
+      "summary": "Yukarıdaki demo yapıştırılan HTML üzerinde çalışıyor. Kendi uygulamanda pinpoint-ui küçük bir npm paketi: yalnızca geliştirirken çalışan bir katman. Bu sayfadan indirilecek bir şey yok ve kullanıcılarına hiçbir şey gitmiyor.",
+      "tryLabel": "Gerçek overlay'i bu sayfada dene",
+      "tryHint": "Butona bas, sayfada herhangi bir şeye tıkla, notunu yaz ve prompt'u kopyala. Esc işaretleme modundan çıkar, × paneli kapatır; yüklendikten sonra Alt+Shift+P (Mac'te ⌥⇧P) geri getirir.",
+      "tryAgain": "İşaretleme modunu tekrar aç",
+      "tryLoading": "Yükleniyor…",
+      "tryFailed": "Overlay yüklenemedi. Sayfayı yenileyip tekrar dene.",
+      "steps": [
+        "Geliştirme bağımlılığı olarak kur",
+        "Overlay'i geliştirme modunda yükle",
+        "Çalışan uygulamanda Alt+Shift+P'ye bas, değişecek şeye tıkla, notunu yaz ve prompt'u kopyala"
+      ],
+      "setupLabel": "Kurulum",
+      "frameworks": {
+        "next": "Next.js",
+        "vite": "Vite",
+        "html": "Düz HTML"
+      },
+      "notes": {
+        "next": "Bileşeni app/layout.tsx'e bir kez ekle. Pages Router kullanıyorsan aynı useEffect'i pages/_app.tsx'e koy.",
+        "vite": "React, Vue, Svelte ya da düz Vite projelerinde aynı. Giriş dosyana ekle.",
+        "html": "Başka bir altyapıda, sayfa üzerinde çalışırken etiketi ekle ve yayına almadan önce çıkar. data-lang=\"tr\" overlay'i Türkçe yapar."
+      },
+      "claudeTitle": "Claude Code: kopyala yapıştırı atla",
+      "claudeText": "MCP sunucusunu bir kez ekle. Sonra overlay'de Gönder'e bas ve Claude Code'a \"işaretlediğimi düzelt\" de.",
+      "works": "Seçici, DOM yolu, stiller, notlar ve token sayısı her framework'te ya da hiçbirinde çalışır. React geliştirme sürümleri ayrıca bileşenin dosya ve satırını da alır.",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "github": "GitHub'da kaynak kod",
+      "npm": "npm'de paket"
     }
   }
 }

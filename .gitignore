@@ -13,8 +13,9 @@
 # production
 /build
 
-# built by `npm run sandbox:css` before dev and build
+# built by `npm run sandbox:css` and `npm run pinpoint:copy` before dev and build
 /public/tools/sandbox.css
+/public/tools/pinpoint.global.js
 
 # misc
 .DS_Store

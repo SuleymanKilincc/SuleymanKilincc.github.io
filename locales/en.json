@@ -524,6 +524,39 @@
         "copyFailed": "Couldn't copy",
         "remove": "Remove pin"
       }
+    },
+    "install": {
+      "tag": "Install",
+      "title": "Use it in your own project",
+      "summary": "The demo above works on pasted HTML. In your own app, pinpoint-ui is a small npm package: an overlay that runs only while you develop, so there is nothing to download from this page and nothing ships to your users.",
+      "tryLabel": "Try the real overlay on this page",
+      "tryHint": "Press the button, click anything on this page, write a note and copy the prompt. Esc leaves pin mode and × closes the panel; once it's loaded, Alt+Shift+P (⌥⇧P on a Mac) brings it back.",
+      "tryAgain": "Turn pin mode back on",
+      "tryLoading": "Loading…",
+      "tryFailed": "The overlay didn't load. Reload the page and try again.",
+      "steps": [
+        "Install it as a development dependency",
+        "Load the overlay in development",
+        "Press Alt+Shift+P in your running app, click what should change, write a note and copy the prompt"
+      ],
+      "setupLabel": "Setup",
+      "frameworks": {
+        "next": "Next.js",
+        "vite": "Vite",
+        "html": "Plain HTML"
+      },
+      "notes": {
+        "next": "Add the component once to app/layout.tsx. With the Pages Router, put the same useEffect in pages/_app.tsx.",
+        "vite": "Works the same for React, Vue, Svelte or plain Vite projects. Put it in your entry file.",
+        "html": "For any other stack, add the tag while you work on the page and take it out before you deploy. data-lang=\"tr\" switches the overlay to Turkish."
+      },
+      "claudeTitle": "Claude Code: skip copy and paste",
+      "claudeText": "Add the MCP server once. Then press Send in the overlay and tell Claude Code \"fix what I pinned\".",
+      "works": "Selector, DOM path, styles, notes and token count work with any framework or none. React development builds also get the component's file and line.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "github": "Source on GitHub",
+      "npm": "Package on npm"
     }
   }
 }
