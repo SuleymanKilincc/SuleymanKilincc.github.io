@@ -73,6 +73,9 @@ export default function Hero({ cv }: { cv: CvLinks }) {
         </ul>
 
         <div className="fade-up mt-10 flex flex-wrap items-center gap-3" style={delay(250)}>
+          <ButtonLink href="/game/" variant="primary">
+            ▶ {t.hero.cta.demo}
+          </ButtonLink>
           <ButtonLink href="#projects" variant="primary">
             {t.hero.cta.projects}
             <ArrowDownIcon />

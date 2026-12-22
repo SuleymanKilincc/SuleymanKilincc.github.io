@@ -64,6 +64,7 @@ export default function Navbar() {
     { href: section('ai'), label: t.nav.ai },
     { href: '/blog', label: t.nav.blog },
     { href: '/tools', label: t.nav.tools },
+    { href: '/game/', label: t.nav.game },
     { href: section('contact'), label: t.nav.contact },
   ]
 

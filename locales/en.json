@@ -9,6 +9,7 @@
     "ai": "AI",
     "blog": "Blog",
     "tools": "Tools",
+    "game": "Play demo",
     "threeD": "3D"
   },
   "hero": {
@@ -28,6 +29,7 @@
       "English · B2"
     ],
     "cta": {
+      "demo": "Play the demo",
       "projects": "View projects",
       "email": "Email me",
       "cv": "Download CV"

@@ -9,6 +9,7 @@
     "ai": "Yapay zeka",
     "blog": "Blog",
     "tools": "Araçlar",
+    "game": "Demoyu oyna",
     "threeD": "3D"
   },
   "hero": {
@@ -28,6 +29,7 @@
       "İngilizce · B2"
     ],
     "cta": {
+      "demo": "Demoyu oyna",
       "projects": "Projeleri gör",
       "email": "E-posta gönder",
       "cv": "CV indir"
