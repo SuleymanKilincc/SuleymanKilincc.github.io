@@ -558,5 +558,12 @@
       "github": "Source on GitHub",
       "npm": "Package on npm"
     }
+  },
+  "notFound": {
+    "title": "This page is not here",
+    "text": "The address may be mistyped, or the page has moved.",
+    "home": "Back to home",
+    "projects": "See projects",
+    "blog": "Read the blog"
   }
 }

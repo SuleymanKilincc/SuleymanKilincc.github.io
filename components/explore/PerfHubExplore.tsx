@@ -117,7 +117,7 @@ export default function PerfHubExplore() {
         <a href="/#projects" className="font-geist-mono mb-2 inline-block text-xs text-zinc-400 hover:text-cyan-200">
           ← {e.back}
         </a>
-        <h2 className="text-3xl font-semibold tracking-tight text-zinc-50">{e.title}</h2>
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-50">{e.title}</h1>
         <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{e.subtitle}</p>
       </div>
 

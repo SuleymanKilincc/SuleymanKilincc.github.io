@@ -11,7 +11,7 @@ export default function ToolsIndex() {
   return (
     <section className="halo font-geist px-4 pb-14 pt-32 sm:px-6 sm:pt-40">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading title={t.tools.title} subtitle={t.tools.subtitle} />
+        <SectionHeading as="h1" title={t.tools.title} subtitle={t.tools.subtitle} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map(tool => (
             <li key={tool.id}>

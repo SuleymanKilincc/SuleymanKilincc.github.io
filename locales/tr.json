@@ -558,5 +558,12 @@
       "github": "GitHub'da kaynak kod",
       "npm": "npm'de paket"
     }
+  },
+  "notFound": {
+    "title": "Bu sayfa burada yok",
+    "text": "Adres yanlış yazılmış ya da sayfa taşınmış olabilir.",
+    "home": "Ana sayfaya dön",
+    "projects": "Projeleri gör",
+    "blog": "Blogu oku"
   }
 }

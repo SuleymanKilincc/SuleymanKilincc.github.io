@@ -167,7 +167,7 @@ export default function PinpointInstall() {
           </button>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           <ol className="flex flex-col gap-4">
             <li className="surface rounded-2xl border border-white/[0.08] p-4">
               <p className="mb-3 flex gap-2.5 text-sm text-zinc-200">
