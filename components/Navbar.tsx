@@ -45,9 +45,22 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [worldsOpen, setWorldsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [reading, setReading] = useState('') // the home page section under the reader's eyes
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8)
+      // A section counts once its top has passed the upper third of the screen.
+      const line = window.innerHeight * 0.35
+      let current = ''
+      for (const id of ['projects', 'about', 'skills', 'ai', 'contact']) {
+        const element = document.getElementById(id)
+        if (element && element.getBoundingClientRect().top <= line) current = id
+      }
+      // The last section is too short to reach the line.
+      if (current && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = 'contact'
+      setReading(current)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -58,14 +71,15 @@ export default function Navbar() {
   const onHome = pathname === '/'
   const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
   const items = [
-    { href: section('projects'), label: t.nav.projects },
-    { href: section('about'), label: t.nav.about },
-    { href: section('skills'), label: t.nav.skills },
-    { href: section('ai'), label: t.nav.ai },
-    { href: '/blog', label: t.nav.blog },
-    { href: '/tools', label: t.nav.tools },
-    { href: section('contact'), label: t.nav.contact },
+    { id: 'projects', href: section('projects'), label: t.nav.projects },
+    { id: 'about', href: section('about'), label: t.nav.about },
+    { id: 'skills', href: section('skills'), label: t.nav.skills },
+    { id: 'ai', href: section('ai'), label: t.nav.ai },
+    { id: 'blog', href: '/blog', label: t.nav.blog },
+    { id: 'tools', href: '/tools', label: t.nav.tools },
+    { id: 'contact', href: section('contact'), label: t.nav.contact },
   ]
+  const active = onHome ? reading : (pathname.split('/')[1] ?? '')
 
   const closeWorlds = useCallback(() => setWorldsOpen(false), [])
   const enter = (href: string, name: string) => {
@@ -103,8 +117,16 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-6 lg:flex">
           {items.map(item => (
-            <a key={item.href} href={item.href} className="whitespace-nowrap text-sm text-zinc-400 transition-colors hover:text-zinc-50">
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={active === item.id ? 'true' : undefined}
+              className={`relative whitespace-nowrap text-sm transition-colors hover:text-zinc-50 ${active === item.id ? 'text-zinc-50' : 'text-zinc-400'}`}
+            >
               {item.label}
+              {active === item.id && (
+                <motion.span layoutId="nav-active" aria-hidden className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-cyan-300" />
+              )}
             </a>
           ))}
           {worldsButton('')}
@@ -148,7 +170,8 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="block rounded-lg px-2 py-2.5 text-zinc-300 hover:bg-white/[0.04] hover:text-zinc-50"
+                  aria-current={active === item.id ? 'true' : undefined}
+                  className={`block rounded-lg px-2 py-2.5 hover:bg-white/[0.04] hover:text-zinc-50 ${active === item.id ? 'bg-white/[0.05] text-zinc-50' : 'text-zinc-300'}`}
                 >
                   {item.label}
                 </a>

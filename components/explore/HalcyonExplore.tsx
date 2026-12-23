@@ -183,11 +183,47 @@ export default function HalcyonExplore() {
         </a>
         <h1 className="text-3xl font-semibold tracking-tight text-zinc-50">{h.title}</h1>
         <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{h.subtitle}</p>
+        {/* The playback controls sit above the picture, so Play is on the first screen */}
+        <div className="flex flex-wrap items-center gap-3 lg:max-w-xl">
+          <button
+            type="button"
+            onClick={play}
+            className="rounded-lg bg-zinc-50 px-3.5 py-1.5 text-sm font-medium text-page transition-opacity hover:opacity-90"
+          >
+            {started && !playing ? h.replay : h.play}
+          </button>
+          <button
+            type="button"
+            onClick={interrupt}
+            disabled={!canInterrupt}
+            className="rounded-lg border border-white/15 px-3.5 py-1.5 text-sm text-zinc-300 transition-colors enabled:hover:border-white/30 disabled:opacity-40"
+          >
+            {h.interrupt}
+          </button>
+          <div className="font-geist-mono ml-auto flex gap-1 text-xs" role="group" aria-label="Speed">
+            {[
+              [false, h.speedNormal],
+              [true, h.speedSlow],
+            ].map(([value, label]) => (
+              <button
+                key={String(label)}
+                type="button"
+                onClick={() => setSlow(value as boolean)}
+                aria-pressed={slow === value}
+                className={`rounded-md border px-2.5 py-1 transition-colors ${
+                  slow === value ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
+                }`}
+              >
+                {label as string}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* The scene sits straight on the page: no box around it, the full width of the window. */}
       <div
-        className="-mx-4 h-[52svh] sm:-mx-6 sm:h-[min(520px,80svh)] lg:h-[calc(100svh-21rem)] lg:max-h-[600px] lg:min-h-[360px]"
+        className="-mx-4 h-[52svh] sm:-mx-6 sm:h-[min(520px,80svh)] lg:h-[calc(100svh-23rem)] lg:max-h-[600px] lg:min-h-[360px]"
         style={FADE}
         aria-label={h.canvasLabel}
         role="group"
@@ -234,43 +270,7 @@ export default function HalcyonExplore() {
             </div>
 
             <div className="mt-4 border-t border-white/[0.08] pt-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={play}
-                  className="rounded-lg bg-zinc-50 px-3.5 py-1.5 text-sm font-medium text-page transition-opacity hover:opacity-90"
-                >
-                  {started && !playing ? h.replay : h.play}
-                </button>
-                <button
-                  type="button"
-                  onClick={interrupt}
-                  disabled={!canInterrupt}
-                  className="rounded-lg border border-white/15 px-3.5 py-1.5 text-sm text-zinc-300 transition-colors enabled:hover:border-white/30 disabled:opacity-40"
-                >
-                  {h.interrupt}
-                </button>
-                <div className="font-geist-mono ml-auto flex gap-1 text-xs" role="group" aria-label="Speed">
-                  {[
-                    [false, h.speedNormal],
-                    [true, h.speedSlow],
-                  ].map(([value, label]) => (
-                    <button
-                      key={String(label)}
-                      type="button"
-                      onClick={() => setSlow(value as boolean)}
-                      aria-pressed={slow === value}
-                      className={`rounded-md border px-2.5 py-1 transition-colors ${
-                        slow === value ? 'border-cyan-300/60 bg-cyan-300/10 text-cyan-200' : 'border-white/10 text-zinc-300 hover:border-white/25'
-                      }`}
-                    >
-                      {label as string}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="font-geist-mono mt-4 flex items-baseline justify-between gap-3 text-xs">
+              <div className="font-geist-mono flex items-baseline justify-between gap-3 text-xs">
                 <span className="text-zinc-400">{h.timeTitle}</span>
                 <span className="text-zinc-50" aria-live="off">
                   <span ref={readout} /> · <span ref={phase} className="text-cyan-200" />

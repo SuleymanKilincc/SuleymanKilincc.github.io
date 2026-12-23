@@ -39,7 +39,7 @@ export default async function Home() {
       <main className="relative">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
         <Navbar />
-        <Hero cv={cv} />
+        <Hero cv={cv} perfhub={perfhub} paperLantern={paperLantern} />
         <FeaturedProjects perfhub={perfhub} paperLantern={paperLantern} />
         <About />
         <Skills />

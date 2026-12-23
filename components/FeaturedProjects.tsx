@@ -1,9 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { ReactNode, useState } from 'react'
+import { CSSProperties, ReactNode, useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { Reveal, SectionHeading, ButtonLink, GitHubIcon, ArrowUpRightIcon, ArrowDownIcon, links } from '@/components/ui'
+import { Reveal, SectionHeading, ButtonLink, GitHubIcon, ArrowUpRightIcon, ArrowDownIcon, links, percent as asPercent } from '@/components/ui'
 import type { PerfHubFigures } from '@/lib/perfhubFigures'
 import type { PaperLanternFigures } from '@/lib/paperLanternFigures'
 
@@ -17,6 +17,7 @@ function fill(template: string, values: Record<string, string>) {
 
 function CaseStudy({
   id,
+  accent,
   tag,
   name,
   note,
@@ -30,6 +31,8 @@ function CaseStudy({
   media,
 }: {
   id: string
+  /** The project's own colour: an "r g b" CSS variable, used for its tag and the card's glow. */
+  accent: string
   tag: string
   name: string
   note?: string
@@ -48,13 +51,14 @@ function CaseStudy({
   const [expanded, setExpanded] = useState(false)
   const moreId = `${id}-more`
 
-  // Phones get header and metrics, then the picture, then the problem, with the rest
-  // behind "Read more". From lg up the text sits beside the media and is always open.
+  // Header and metrics, the picture and the problem are always there; the long parts wait
+  // behind "Read more" so a card can be read at a glance. From lg up the picture sits beside
+  // the text and stays in view while an opened card is scrolled.
   // The id doubles as an anchor, so old links to /#perfhub still land on the project.
   return (
-    <article id={id} className="scroll-mt-24 grid gap-6 surface rounded-2xl border border-white/[0.08] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-10 lg:[grid-template-areas:'head_media'_'body_media']">
+    <article id={id} style={{ '--accent': `var(${accent})` } as CSSProperties} className="scroll-mt-24 grid gap-6 surface rounded-2xl border border-white/[0.08] p-5 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:gap-x-10 lg:grid-rows-[auto_1fr] lg:[grid-template-areas:'head_media'_'body_media']">
       <div className="lg:[grid-area:head]">
-        <p className="font-geist-mono text-xs text-cyan-300/80">{tag}</p>
+        <p className="font-geist-mono text-xs text-[rgb(var(--accent))]">{tag}</p>
         <h3 className="mt-3 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
           {name}
           {note && <span className="text-sm font-normal text-zinc-400">{note}</span>}
@@ -71,7 +75,7 @@ function CaseStudy({
         </dl>
       </div>
 
-      <div className="min-w-0 lg:self-start lg:pt-1 lg:[grid-area:media]">{media}</div>
+      <div className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-1 lg:[grid-area:media]">{media}</div>
 
       <div className="flex flex-col lg:[grid-area:body]">
         <dl className="text-[15px] leading-relaxed">
@@ -79,7 +83,7 @@ function CaseStudy({
             <dt className="text-sm font-medium text-zinc-100">{labels.problem}</dt>
             <dd className="mt-1 text-zinc-400">{problem}</dd>
           </div>
-          <div id={moreId} className={`mt-5 space-y-5 ${expanded ? '' : 'hidden lg:block'}`}>
+          <div id={moreId} className={`mt-5 space-y-5 ${expanded ? '' : 'hidden'}`}>
             {[
               [labels.built, built],
               [measuredLabel ?? labels.measured, measured],
@@ -97,7 +101,7 @@ function CaseStudy({
           onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded}
           aria-controls={moreId}
-          className="mt-3 inline-flex items-center gap-1.5 self-start text-sm text-cyan-200 hover:text-cyan-100 lg:hidden"
+          className="mt-3 inline-flex items-center gap-1.5 self-start text-sm text-cyan-200 hover:text-cyan-100"
         >
           {expanded ? t.featured.readLess : t.featured.readMore}
           <span className={`transition-transform ${expanded ? 'rotate-180' : ''}`}>
@@ -151,7 +155,10 @@ function HalcyonPipeline() {
             {index < h.pipeline.length - 1 && (
               <span aria-hidden className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] w-px bg-white/10" />
             )}
-            <span className="font-geist-mono flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/15 text-[11px] text-zinc-400">
+            <span
+              style={{ animationDelay: `${index * 0.45}s` }}
+              className="pipeline-step font-geist-mono flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/15 text-[11px] text-zinc-400"
+            >
               {index + 1}
             </span>
             <div>
@@ -244,7 +251,7 @@ function PaperLanternPreview() {
 export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: PerfHubFigures; paperLantern: PaperLanternFigures }) {
   const { t, language } = useLanguage()
   const f = t.featured
-  const percent = (value: string) => (language === 'tr' ? `%${value.replace('.', ',')}` : `${value}%`)
+  const percent = (value: string) => asPercent(value, language)
   const perfhubValues = {
     fittedError: percent(perfhub.fittedError),
     derivedError: percent(perfhub.derivedError),
@@ -265,6 +272,7 @@ export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: P
           <Reveal>
             <CaseStudy
               id="perfhub"
+              accent="--cyan-400"
               tag={f.perfhub.tag}
               name={f.perfhub.name}
               problem={f.perfhub.problem}
@@ -311,6 +319,7 @@ export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: P
           <Reveal>
             <CaseStudy
               id="halcyon"
+              accent="--violet"
               tag={f.halcyon.tag}
               name={f.halcyon.name}
               note={f.halcyon.formerly}
@@ -344,6 +353,7 @@ export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: P
           <Reveal>
             <CaseStudy
               id="paper-lantern"
+              accent="--amber"
               tag={f.paperLantern.tag}
               name={f.paperLantern.name}
               note={f.paperLantern.note}

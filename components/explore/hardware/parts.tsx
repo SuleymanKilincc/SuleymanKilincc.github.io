@@ -138,7 +138,7 @@ export function Pcb() {
   return (
     <group>
       <mesh geometry={geometry}>
-        <M attach="material-0" color="#ffffff" map={textures.map} bumpMap={textures.bumpMap} bumpScale={1.6} roughnessMap={textures.roughnessMap} roughness={1} metalness={0.05} />
+        <M attach="material-0" color="#ffffff" map={textures.map} bumpMap={textures.bumpMap} bumpScale={1.6} roughnessMap={textures.roughnessMap} roughness={1} metalness={0.05} clearcoat={0.7} clearcoatRoughness={0.28} />
         <M attach="material-1" color="#0d3b2e" roughness={0.6} />
       </mesh>
       {/* gold connector fingers along the front edge */}
@@ -298,7 +298,7 @@ export function GpuPackage() {
       </mesh>
       <mesh position={[0, 0.0575, 0]}>
         <boxGeometry args={[0.62, 0.045, 0.62]} />
-        <M attach="material-2" color="#ffffff" map={die} metalness={0.55} roughness={0.34} clearcoat={1} clearcoatRoughness={0.15} iridescence={0.7} iridescenceIOR={1.4} />
+        <M attach="material-2" color="#ffffff" map={die} metalness={0.25} roughness={0.34} envMapIntensity={0.3} clearcoat={0.3} clearcoatRoughness={0.1} iridescence={0.65} iridescenceIOR={1.6} iridescenceThicknessMinimum={180} iridescenceThicknessMaximum={420} />
         {[0, 1, 3, 4, 5].map(i => (
           <M key={i} attach={`material-${i}`} color="#1a1f2b" metalness={0.8} roughness={0.35} />
         ))}
@@ -309,7 +309,7 @@ export function GpuPackage() {
 
 export function Heatsink() {
   const { base, fins, pipes, finGeometry } = useMemo(() => {
-    const fins: Item[] = Array.from({ length: 28 }, (_, i) => ({ p: [-1.82 + i * 0.1347, 0.05, 0] as [number, number, number] }))
+    const fins: Item[] = Array.from({ length: 46 }, (_, i) => ({ p: [-1.82 + i * 0.0809, 0.05, 0] as [number, number, number] }))
     const pipes: THREE.TubeGeometry[] = []
     for (let k = 0; k < 5; k++) {
       const z0 = (k - 2) * 0.17
@@ -319,7 +319,7 @@ export function Heatsink() {
         pipes.push(new THREE.TubeGeometry(curve, 40, 0.045, 14, false))
       }
     }
-    return { base: plate(roundedRect(1.25, 1.25, 0.06), 0.05, 0.004), fins, pipes, finGeometry: heatsinkFin(1.34, 0.4, 0.02) }
+    return { base: plate(roundedRect(1.25, 1.25, 0.06), 0.05, 0.004), fins, pipes, finGeometry: heatsinkFin(1.34, 0.4, 0.012) }
   }, [])
   const brush = useMemo(() => brushed(8, [2, 1]), [])
   return (
@@ -361,7 +361,7 @@ function Fan({ x, direction, reduced }: { x: number; direction: number; reduced:
       <group ref={spin} scale={[1, 1, direction]}>
         <Instanced items={blades}>
           <primitive object={blade} attach="geometry" />
-          <M color="#2c303a" metalness={0.35} roughness={0.42} side={THREE.DoubleSide} />
+          <M color="#2c303a" metalness={0.35} roughness={0.3} clearcoat={0.8} clearcoatRoughness={0.2} side={THREE.DoubleSide} />
         </Instanced>
         <mesh>
           <cylinderGeometry args={[0.18, 0.18, 0.06, 36]} />
@@ -391,11 +391,26 @@ export function Shroud({ reduced }: { reduced: boolean }) {
     FAN_X.forEach(x => hole(shape, x, 0, 0.6))
     return plate(shape, 0.095, 0.012)
   }, [])
+  const brush = useMemo(() => brushed(17, [1, 3]), [])
   return (
     <group>
       <mesh geometry={geometry}>
-        <M color="#1b1e26" metalness={0.15} roughness={0.5} clearcoat={0.4} clearcoatRoughness={0.45} />
+        <M color="#242833" metalness={0.75} roughness={0.75} roughnessMap={brush} clearcoat={0.5} clearcoatRoughness={0.3} />
       </mesh>
+      {[-1.92, -0.675, 0.675, 1.92].flatMap(x =>
+        [-0.68, 0.68].map(z => (
+          <group key={`${x}${z}`} position={[x, 0.097, z]}>
+            <mesh>
+              <cylinderGeometry args={[0.034, 0.038, 0.014, 20]} />
+              <M color="#aeb3bd" metalness={1} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 0.0075, 0]}>
+              <cylinderGeometry args={[0.014, 0.014, 0.002, 6]} />
+              <M color="#1c1e24" metalness={0.7} roughness={0.5} />
+            </mesh>
+          </group>
+        )),
+      )}
       {FAN_X.map((x, i) => (
         <Fan key={x} x={x} direction={i % 2 ? -1 : 1} reduced={reduced} />
       ))}
@@ -478,11 +493,11 @@ export function CpuBoard() {
 }
 
 export function CpuDie() {
-  const die = useMemo(() => dieTexture(12, 512, 384), [])
+  const die = useMemo(() => dieTexture(12), [])
   return (
     <mesh position={[0, 0.0175, 0]}>
       <boxGeometry args={[0.55, 0.035, 0.42]} />
-      <M attach="material-2" color="#ffffff" map={die} metalness={0.55} roughness={0.34} clearcoat={1} clearcoatRoughness={0.15} iridescence={0.7} iridescenceIOR={1.4} />
+      <M attach="material-2" color="#ffffff" map={die} metalness={0.25} roughness={0.34} envMapIntensity={0.3} clearcoat={0.3} clearcoatRoughness={0.1} iridescence={0.65} iridescenceIOR={1.6} iridescenceThicknessMinimum={180} iridescenceThicknessMaximum={420} />
       {[0, 1, 3, 4, 5].map(i => (
         <M key={i} attach={`material-${i}`} color="#1a1f2b" metalness={0.8} roughness={0.35} />
       ))}

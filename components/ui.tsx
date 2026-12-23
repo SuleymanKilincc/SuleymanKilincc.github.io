@@ -11,6 +11,9 @@ export function cvFor(cv: CvLinks, language: 'en' | 'tr'): string | undefined {
 
 export { links }
 
+// 7.0 reads "7.0%" in English and "%7,0" in Turkish.
+export const percent = (value: string, language: 'en' | 'tr') => (language === 'tr' ? `%${value.replace('.', ',')}` : `${value}%`)
+
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
@@ -45,7 +48,7 @@ type ButtonProps = {
 
 export function ButtonLink({ href, children, variant = 'secondary', external, download }: ButtonProps) {
   const base =
-    'inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60'
+    'inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60'
   const styles = {
     primary: 'bg-zinc-50 text-zinc-950 hover:bg-cyan-100',
     secondary: 'border border-white/10 bg-white/[0.03] text-zinc-100 hover:border-white/25 hover:bg-white/[0.06]',

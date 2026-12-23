@@ -10,6 +10,7 @@ export type WaveMood = {
   highlight: Rgb // folds, edges and motes
   motes: number // how strongly the motes show
   body: number // how solid a ribbon is between its folds
+  sheen: number // how strongly the silk shines and shows its threads
   glowTop: string
   glowBottom: string
 }
@@ -69,6 +70,7 @@ export function waveMood(now: Date, search: string, light = false): WaveMood {
       highlight: hsl(hue, 0.75, 0.42),
       motes: 0.5,
       body: 1.1,
+      sheen: 0.35,
       glowTop: rgba(hsl(hue + 27, 0.8, 0.66), 0.16 * calmLevel),
       glowBottom: rgba(hsl(hue - 8, 0.8, 0.55), 0.12 * calmLevel),
     }
@@ -77,10 +79,11 @@ export function waveMood(now: Date, search: string, light = false): WaveMood {
   return {
     hue,
     level,
-    ribbons: [hsl(hue + 8, 0.82, 0.57), hsl(hue - 14, 0.8, 0.52), hsl(hue + 38, 0.8, 0.66)],
+    ribbons: [hsl(hue + 8, 0.85, 0.57), hsl(hue - 26, 0.82, 0.52), hsl(hue + 56, 0.82, 0.66)],
     highlight: hsl(hue, 0.9, 0.86),
     motes: level,
     body: 0.6,
+    sheen: 1,
     glowTop: rgba(hsl(hue + 27, 0.48, 0.42), 0.16 * level),
     glowBottom: rgba(hsl(hue - 8, 0.78, 0.31), 0.14 * level),
   }
