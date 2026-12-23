@@ -77,6 +77,7 @@ export default function Navbar() {
     { id: 'ai', href: section('ai'), label: t.nav.ai },
     { id: 'blog', href: '/blog', label: t.nav.blog },
     { id: 'tools', href: '/tools', label: t.nav.tools },
+    { id: 'game', href: '/game/', label: t.nav.game },
     { id: 'contact', href: section('contact'), label: t.nav.contact },
   ]
   const active = onHome ? reading : (pathname.split('/')[1] ?? '')
