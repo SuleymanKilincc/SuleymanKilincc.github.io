@@ -13,6 +13,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { MutableRefObject, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import TouchScroll from './TouchScroll'
+import { brushed, dieTexture } from './hardware/textures'
 
 export type StationId = 'mic' | 'vad' | 'stt' | 'llm' | 'tts'
 export const STATIONS: StationId[] = ['mic', 'vad', 'stt', 'llm', 'tts']
@@ -122,12 +123,27 @@ function Station({ id, position, label, labelAt, timeRef, interruptRef, glowColo
   const rim = useRef<THREE.MeshBasicMaterial>(null)
   const materials = useRef<THREE.MeshStandardMaterial[]>([])
   const [hovered, setHovered] = useState(false)
+  const lamp = useRef<THREE.PointLight>(null)
+  const pool = useRef<THREE.MeshBasicMaterial>(null)
+  const brush = useMemo(() => brushed(9, [3, 1]), [])
+  const poolMap = useMemo(
+    () =>
+      canvasTexture(256, 256, ctx => {
+        const glow = ctx.createRadialGradient(128, 128, 40, 128, 128, 128)
+        glow.addColorStop(0, 'rgba(255,255,255,0.9)')
+        glow.addColorStop(0.45, 'rgba(255,255,255,0.3)')
+        glow.addColorStop(1, 'rgba(255,255,255,0)')
+        ctx.fillStyle = glow
+        ctx.fillRect(0, 0, 256, 256)
+      }),
+    [],
+  )
 
   useEffect(() => {
     const found: THREE.MeshStandardMaterial[] = []
     group.current?.traverse(object => {
       const mesh = object as THREE.Mesh
-      if (!mesh.isMesh) return
+      if (!mesh.isMesh || mesh.userData.light) return
       mesh.castShadow = true
       mesh.receiveShadow = true
       const material = mesh.material
@@ -147,7 +163,7 @@ function Station({ id, position, label, labelAt, timeRef, interruptRef, glowColo
   useFrame((_, delta) => {
     const work = activity(id, timeRef.current, interruptRef.current)
     // The bodies are dark, so even a little emission is plenty.
-    const glow = Math.max(work * 0.03, selected ? 0.07 : 0, hovered ? 0.04 : 0)
+    const glow = Math.max(work * 0.03, selected ? 0.012 : 0, hovered ? 0.02 : 0)
     for (const material of materials.current) {
       material.emissiveIntensity = THREE.MathUtils.damp(material.emissiveIntensity, glow, 12, delta)
     }
@@ -155,6 +171,9 @@ function Station({ id, position, label, labelAt, timeRef, interruptRef, glowColo
       const level = Math.max(work, selected ? 0.55 : 0, hovered ? 0.35 : 0)
       rim.current.color.copy(HOT_BY[id]).multiplyScalar(0.16 + level * 1.0)
     }
+    const shine = Math.max(work, selected ? 0.18 : 0, hovered ? 0.22 : 0)
+    if (lamp.current) lamp.current.intensity = THREE.MathUtils.damp(lamp.current.intensity, 0.25 + shine * 3.2, 10, delta)
+    if (pool.current) pool.current.opacity = THREE.MathUtils.damp(pool.current.opacity, 0.1 + shine * 0.34, 10, delta)
   })
 
   return (
@@ -171,10 +190,19 @@ function Station({ id, position, label, labelAt, timeRef, interruptRef, glowColo
       }}
       onPointerOut={() => setHovered(false)}
     >
-      <mesh position={[0, -1.0, 0]}>
-        <cylinderGeometry args={[1.02, 1.08, 0.12, 56]} />
-        <meshStandardMaterial color="#14161c" metalness={0.85} roughness={0.3} />
+      <mesh position={[0, -1.02, 0]}>
+        <cylinderGeometry args={[1.08, 1.11, 0.08, 72]} />
+        <meshStandardMaterial color="#0d0f14" metalness={0.9} roughness={0.28} />
       </mesh>
+      <mesh position={[0, -0.96, 0]}>
+        <cylinderGeometry args={[0.99, 1.02, 0.045, 72]} />
+        <meshStandardMaterial color="#2a2e38" metalness={0.92} roughness={0.75} roughnessMap={brush} />
+      </mesh>
+      <mesh position={[0, -1.062, 0]} rotation={[-Math.PI / 2, 0, 0]} userData={{ light: true }} raycast={() => null}>
+        <planeGeometry args={[3.4, 3.4]} />
+        <meshBasicMaterial ref={pool} map={poolMap} color={glowColour} transparent opacity={0.1} depthWrite={false} />
+      </mesh>
+      <pointLight ref={lamp} position={[0, -0.5, 0.75]} color={glowColour} intensity={0.25} distance={3.2} />
       <mesh position={[0, -0.935, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.97, 0.014, 8, 96]} />
         <meshBasicMaterial ref={rim} color={HOT_BY[id]} toneMapped={false} />
@@ -470,23 +498,28 @@ function SpeechToText({ timeRef }: { timeRef: MutableRefObject<number> }) {
   })
   return (
     <group>
-      <RoundedBox args={[1.8, 1.55, 0.07]} radius={0.05} position={[0, 0.12, 0]}>
-        <meshPhysicalMaterial color="#8fb8ff" metalness={0.1} roughness={0.12} transparent opacity={0.18} emissive={CYAN} emissiveIntensity={0} clearcoat={1} />
+      <RoundedBox args={[1.86, 1.62, 0.1]} radius={0.045} position={[0, 0.12, -0.012]}>
+        <Mat color="#1c1f27" metal={0.85} rough={0.32} />
       </RoundedBox>
-      {[
-        [0, 0.9, 1.84, 0.03],
-        [0, -0.66, 1.84, 0.03],
-      ].map(([x, y, w, h]) => (
-        <mesh key={y} position={[x, y, 0.01]}>
-          <boxGeometry args={[w, h, 0.09]} />
-          <Mat color="#2a2d36" metal={0.9} rough={0.3} />
+      {/* the glass: dark, and glossy enough to catch the studio lights */}
+      <mesh position={[0, 0.14, 0.041]}>
+        <planeGeometry args={[1.74, 1.46]} />
+        <meshPhysicalMaterial color="#070d18" metalness={0.2} roughness={0.08} clearcoat={1} clearcoatRoughness={0.04} envMapIntensity={0.55} />
+      </mesh>
+      {[0, 1, 2].map(i => (
+        <mesh key={i} position={[-0.76 + i * 0.075, 0.77, 0.045]}>
+          <circleGeometry args={[0.022, 16]} />
+          <meshBasicMaterial color="#4b5263" />
         </mesh>
       ))}
-      <mesh position={[0, -0.8, 0]}>
-        <boxGeometry args={[0.5, 0.24, 0.3]} />
-        <Mat color="#23262e" metal={0.8} rough={0.4} />
+      <mesh position={[0, -0.74, -0.05]}>
+        <boxGeometry args={[0.16, 0.26, 0.07]} />
+        <Mat color="#8b919c" metal={0.95} rough={0.3} />
       </mesh>
-      <group position={[0, 0.12, 0.045]}>
+      <RoundedBox args={[0.82, 0.05, 0.48]} radius={0.022} position={[0, -0.89, 0]}>
+        <Mat color="#8b919c" metal={0.95} rough={0.35} />
+      </RoundedBox>
+      <group position={[0, 0.12, 0.058]}>
         {widths.map((w, i) => (
           <mesh key={i} ref={el => { lines.current[i] = el }} position={[-0.7, 0.42 - i * 0.18, 0]}>
             <boxGeometry args={[w, 0.07, 0.025]} />
@@ -524,8 +557,31 @@ function LanguageModel({ timeRef, interruptRef }: { timeRef: MutableRefObject<nu
     })
     if (core.current) core.current.scale.setScalar(1 + work * 0.06 * Math.sin(performance.now() / 90))
   })
+  const die = useMemo(() => dieTexture(31, 512, 512), [])
   return (
     <group>
+      <group position={[0, -0.915, 0]}>
+        <mesh>
+          <boxGeometry args={[0.92, 0.035, 0.92]} />
+          <meshStandardMaterial color="#12382c" metalness={0.2} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.032, 0]}>
+          <boxGeometry args={[0.5, 0.03, 0.5]} />
+          <meshStandardMaterial map={die} metalness={0.35} roughness={0.35} envMapIntensity={0.4} />
+        </mesh>
+        {Array.from({ length: 36 }, (_, i) => {
+          const side = Math.floor(i / 9)
+          const along = -0.36 + (i % 9) * 0.09
+          const edge = 0.405
+          const [x, z] = side === 0 ? [along, -edge] : side === 1 ? [along, edge] : side === 2 ? [-edge, along] : [edge, along]
+          return (
+            <mesh key={i} position={[x, 0.022, z]}>
+              <boxGeometry args={[0.035, 0.012, 0.035]} />
+              <meshStandardMaterial color="#d8b24a" metalness={1} roughness={0.3} />
+            </mesh>
+          )
+        })}
+      </group>
       <mesh ref={core}>
         <icosahedronGeometry args={[0.46, 2]} />
         <meshPhysicalMaterial color="#10231d" metalness={0.4} roughness={0.25} clearcoat={1} clearcoatRoughness={0.15} emissive={GREEN} emissiveIntensity={0} />
@@ -577,8 +633,42 @@ function Speaker({ timeRef, interruptRef, reduced }: { timeRef: MutableRefObject
     if (tweeter.current) tweeter.current.position.z = 0.405 + move * 0.4
     led.current?.color.copy(HOT.amber).multiplyScalar(0.15 + level)
   })
+  const wood = useMemo(
+    () =>
+      canvasTexture(256, 512, ctx => {
+        ctx.fillStyle = '#6b4226'
+        ctx.fillRect(0, 0, 256, 512)
+        // grain: long wavy lines, darker and lighter
+        for (let i = 0; i < 90; i++) {
+          const x = (i * 67) % 256
+          ctx.strokeStyle = i % 3 ? 'rgba(40,20,8,0.45)' : 'rgba(170,115,70,0.35)'
+          ctx.lineWidth = 1 + (i % 5) * 0.6
+          ctx.beginPath()
+          for (let y = 0; y <= 512; y += 16) {
+            const bend = x + Math.sin(y * 0.012 + i) * (4 + (i % 7))
+            if (y === 0) ctx.moveTo(bend, y)
+            else ctx.lineTo(bend, y)
+          }
+          ctx.stroke()
+        }
+      }),
+    [],
+  )
   return (
     <group>
+      {[-0.645, 0.645].map(x => (
+        <RoundedBox key={x} args={[0.09, 1.77, 0.82]} radius={0.025} position={[x, -0.05, 0]}>
+          <meshStandardMaterial map={wood} metalness={0.05} roughness={0.42} emissive={CYAN} emissiveIntensity={0} />
+        </RoundedBox>
+      ))}
+      {[-0.46, 0.46].flatMap(x =>
+        [-0.8, 0.7].map(y => (
+          <mesh key={`${x}${y}`} position={[x, y, 0.408]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.028, 0.028, 0.012, 16]} />
+            <meshStandardMaterial color="#aab0ba" metalness={1} roughness={0.3} />
+          </mesh>
+        )),
+      )}
       <RoundedBox args={[1.2, 1.75, 0.8]} radius={0.07} position={[0, -0.05, 0]}>
         <Mat color="#1b1d24" metal={0.5} rough={0.45} />
       </RoundedBox>
@@ -588,8 +678,13 @@ function Speaker({ timeRef, interruptRef, reduced }: { timeRef: MutableRefObject
       </mesh>
       <group position={[0, -0.3, 0.4]}>
         <mesh>
-          <torusGeometry args={[0.43, 0.04, 12, 56]} />
-          <Mat color="#3a3e4a" metal={0.6} rough={0.4} />
+          <torusGeometry args={[0.45, 0.028, 12, 64]} />
+          <Mat color="#8b919c" metal={0.95} rough={0.3} />
+        </mesh>
+        {/* the soft rubber roll the cone hangs from */}
+        <mesh>
+          <torusGeometry args={[0.39, 0.05, 16, 64]} />
+          <meshStandardMaterial color="#0b0c0f" metalness={0} roughness={0.75} />
         </mesh>
         <group ref={woofer}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -0.1]}>
@@ -647,7 +742,7 @@ function Rig(props: HalcyonSceneProps) {
   const spacing = 2.35
   const at = (i: number): THREE.Vector3 => new THREE.Vector3((i - 2) * spacing, 0, 0)
   // Labels alternate in height so neighbours do not touch.
-  const labelFor = (i: number): [number, number, number] => [0, i % 2 ? -1.95 : -1.45, 0.9]
+  const labelFor = (i: number): [number, number, number] => [0, i % 2 ? -1.72 : -1.38, 0.9]
   const common = (id: StationId, i: number) => ({
     id,
     position: at(i).toArray() as [number, number, number],
@@ -678,7 +773,7 @@ function Rig(props: HalcyonSceneProps) {
     const picked = selected ? STATIONS.indexOf(selected) : -1
     const index = picked >= 0 ? picked : compact ? stationAt(timeRef.current) : -1
     const aspect = size.width / size.height
-    let zoom = compact ? Math.min(Math.max((aspect * 6.2) / 4.5, 0.55), 1.4) : Math.max(Math.min((aspect * 6.2) / 14, 1), 0.3)
+    let zoom = compact ? Math.min(Math.max((aspect * 6.2) / 4.5, 0.55), 1.4) : Math.max(Math.min((aspect * 6.2) / 14, 1.14), 0.3)
     if (index >= 0) {
       const p = at(index)
       aim.current.set(p.x, p.y + (compact ? 0 : 0.15), 0)

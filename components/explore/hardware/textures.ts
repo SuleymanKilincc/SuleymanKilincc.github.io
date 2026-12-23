@@ -123,6 +123,22 @@ export function pcbTextures(width: number, depth: number, die: [number, number],
     bump.g.fill()
   }
 
+  // Gold solder pads waiting around the parts, in small rows
+  for (let i = 0; i < 90; i++) {
+    const x = rand() * (w - 100)
+    const y = rand() * (h - 40)
+    const upright = rand() > 0.5
+    const count = 3 + Math.floor(rand() * 6)
+    for (let k = 0; k < count; k++) {
+      const cx = x + (upright ? 0 : k * 11)
+      const cy = y + (upright ? k * 11 : 0)
+      colour.g.fillStyle = '#b9952f'
+      colour.g.fillRect(cx, cy, upright ? 14 : 6, upright ? 6 : 14)
+      rough.g.fillStyle = '#3c3c3c'
+      rough.g.fillRect(cx, cy, upright ? 14 : 6, upright ? 6 : 14)
+    }
+  }
+
   // Silkscreen: component outlines and reference codes in white ink
   colour.g.strokeStyle = 'rgba(225,235,230,0.55)'
   colour.g.fillStyle = 'rgba(225,235,230,0.6)'
@@ -154,50 +170,68 @@ export function brushed(seed = 3, repeat: [number, number] = [1, 1]) {
   return toTexture(canvas, false, repeat)
 }
 
-// Die shot: blocks of structure under a seal ring.
-export function dieTexture(seed: number, width = 512, height = 384) {
+// Die shot: rows of cores around a shared cache, memory controllers along the sides, all under
+// a seal ring. Regular fine lines are what make silicon read as silicon.
+export function dieTexture(seed: number, width = 1024, height = 768) {
   const { canvas, g } = makeCanvas(width, height)
   const rand = rng(seed)
-  g.fillStyle = '#10151f'
+  g.fillStyle = '#0e121c'
   g.fillRect(0, 0, width, height)
-  const palette = ['#1c2335', '#232b42', '#182030', '#2a3452', '#1f283d']
-  const cols = 7
-  const rows = 5
-  const gap = 6
-  const margin = 22
-  const cellW = (width - margin * 2 - gap * (cols - 1)) / cols
-  const cellH = (height - margin * 2 - gap * (rows - 1)) / rows
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = margin + c * (cellW + gap)
-      const y = margin + r * (cellH + gap)
-      g.fillStyle = palette[Math.floor(rand() * palette.length)]
-      g.fillRect(x, y, cellW, cellH)
-      // dense regular structure inside a block
-      g.strokeStyle = `rgba(120,140,190,${0.1 + rand() * 0.18})`
-      g.lineWidth = 1
-      const vertical = rand() > 0.5
-      for (let k = 0; k < (vertical ? cellW : cellH); k += 3) {
-        g.beginPath()
-        if (vertical) {
-          g.moveTo(x + k, y)
-          g.lineTo(x + k, y + cellH)
-        } else {
-          g.moveTo(x, y + k)
-          g.lineTo(x + cellW, y + k)
-        }
-        g.stroke()
+
+  // One block: a base colour, then lines or a grid of cells inside it.
+  const block = (x: number, y: number, w: number, h: number, hue: number, light: number, grid: number) => {
+    g.fillStyle = `hsl(${hue} 34% ${light}%)`
+    g.fillRect(x, y, w, h)
+    g.fillStyle = `hsl(${hue} 55% ${light + 22}% / 0.55)`
+    const across = rand() > 0.5
+    if (grid) {
+      for (let cy = y + 2; cy < y + h - grid; cy += grid + 2) for (let cx = x + 2; cx < x + w - grid; cx += grid + 2) g.fillRect(cx, cy, grid, grid * 0.6)
+    } else {
+      for (let k = 2; k < (across ? h : w) - 1; k += 3 + Math.floor(rand() * 3)) {
+        if (across) g.fillRect(x + 1, y + k, w * (0.5 + rand() * 0.5) - 2, 1)
+        else g.fillRect(x + k, y + 1, 1, h * (0.5 + rand() * 0.5) - 2)
       }
     }
+    g.strokeStyle = 'rgba(190,205,255,0.35)'
+    g.lineWidth = 1.5
+    g.strokeRect(x, y, w, h)
   }
-  g.strokeStyle = '#46547a'
-  g.lineWidth = 5
-  g.strokeRect(6, 6, width - 12, height - 12)
-  // bond pads along the edge
-  g.fillStyle = '#7a86a8'
-  for (let k = 14; k < width - 14; k += 12) {
-    g.fillRect(k, 10, 5, 5)
-    g.fillRect(k, height - 15, 5, 5)
+
+  const margin = 44
+  const side = 70
+  const left = margin + side + 8
+  const inner = width - left * 2
+  const cacheH = height * 0.2
+  const bandH = (height - margin * 2 - cacheH - 20) / 2
+  // two bands of cores
+  for (const top of [margin, height - margin - bandH]) {
+    const cores = 6
+    const w = (inner - (cores - 1) * 8) / cores
+    for (let c = 0; c < cores; c++) {
+      const x = left + c * (w + 8)
+      const hue = 200 + rand() * 70
+      block(x, top, w, bandH * 0.42, hue, 22 + rand() * 8, 0)
+      block(x, top + bandH * 0.45, w * 0.58, bandH * 0.3, hue + 40, 18 + rand() * 8, 5)
+      block(x + w * 0.61, top + bandH * 0.45, w * 0.39, bandH * 0.3, hue - 30, 26 + rand() * 8, 0)
+      block(x, top + bandH * 0.78, w, bandH * 0.22, 40 + rand() * 20, 24, 4)
+    }
+  }
+  // shared cache across the middle: a fine regular array
+  const banks = 8
+  const bankW = (inner - (banks - 1) * 6) / banks
+  for (let b = 0; b < banks; b++) block(left + b * (bankW + 6), margin + bandH + 10, bankW, cacheH, 172 + (b % 2) * 14, 20, 4)
+  // memory controllers down both sides
+  for (const x of [margin, width - margin - side]) {
+    for (let k = 0; k < 7; k++) block(x, margin + k * ((height - margin * 2) / 7), side, (height - margin * 2) / 7 - 6, 265 + rand() * 40, 21 + rand() * 6, k % 2 ? 6 : 0)
+  }
+  // seal ring and bond pads
+  g.strokeStyle = '#8a7a4a'
+  g.lineWidth = 7
+  g.strokeRect(10, 10, width - 20, height - 20)
+  g.fillStyle = '#c9b06a'
+  for (let k = 26; k < width - 26; k += 18) {
+    g.fillRect(k, 22, 8, 8)
+    g.fillRect(k, height - 30, 8, 8)
   }
   return toTexture(canvas, true)
 }

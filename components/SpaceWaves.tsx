@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { waveMood } from '@/lib/waveMood'
 
-// The backdrop behind the whole site: translucent silk ribbons that glow where they fold, with
-// motes of light around them. They flow on their own and answer to scrolling, which pushes the
+// The backdrop behind the whole site: translucent silk ribbons that are lit as cloth is, with fine
+// threads, a sheen that runs along them and a glow where they fold, and motes of light around them. They flow on their own and answer to scrolling, which pushes the
 // flow forwards or back, swells the waves for a moment and moves the motes at different depths.
 // Their colour follows the month and their brightness the time of day (lib/waveMood.ts).
 //
@@ -30,34 +30,80 @@ const SHEET = `
       + swing * 0.45 * sin(d * 4.4 + f * 3.1 + uTime * 0.5 + uPhase)
       + d * width;
   }
+
+  // How far the silk comes toward the viewer. It only tilts the surface for the light to catch;
+  // the outline on screen is sheet() alone.
+  float depth(float x, float v) {
+    float d = v - 0.5;
+    float f = x * uFreq * uCalm;
+    return uSwing * (0.9 * sin(f * 5.1 - uTime * 0.37 + uPhase * 1.3 + d * 5.0)
+      + 0.45 * sin(f * 11.0 + uTime * 0.61 + uPhase + d * 2.6));
+  }
 `
 
 const RIBBON_VERTEX = `
   attribute vec2 aPoint;
-  varying float vX, vFold, vEdge;
+  uniform float uAspect;
+  varying float vX, vV, vFold, vEdge, vWander, vBlend;
+  varying vec3 vNormal, vThread;
   ${SHEET}
 
+  // A point of the silk in a space where one unit is the screen's height, y pointing up.
+  vec3 point(float x, float v) {
+    return vec3(x * uAspect, -sheet(x, v), depth(x, v));
+  }
+
   void main() {
-    float y = sheet(aPoint.x, aPoint.y);
+    float x = aPoint.x;
+    float v = aPoint.y;
+    float y = sheet(x, v);
     // Where the height barely changes across the ribbon we are looking along the silk, edge on.
-    float slope = (sheet(aPoint.x, aPoint.y + 0.02) - sheet(aPoint.x, aPoint.y - 0.02)) / 0.04;
+    float slope = (sheet(x, v + 0.02) - sheet(x, v - 0.02)) / 0.04;
     vFold = exp(-abs(slope) * 16.0);
-    vEdge = pow(abs(aPoint.y * 2.0 - 1.0), 14.0);
-    vX = aPoint.x;
-    gl_Position = vec4(aPoint.x * 2.0 - 1.0, 1.0 - y * 2.0, 0.0, 1.0);
+    vEdge = pow(abs(v * 2.0 - 1.0), 14.0);
+    vec3 along = point(x + 0.01, v) - point(x - 0.01, v);
+    vec3 across = point(x, v + 0.02) - point(x, v - 0.02);
+    vec3 normal = normalize(cross(across, along));
+    vNormal = normal.z < 0.0 ? -normal : normal;
+    vThread = normalize(along);
+    vWander = sin(x * 9.0 + uTime * 0.23 + uPhase) * 1.6;
+    vBlend = x + 0.12 * sin(uTime * 0.13 + uPhase);
+    vX = x;
+    vV = v;
+    gl_Position = vec4(x * 2.0 - 1.0, 1.0 - y * 2.0, 0.0, 1.0);
   }
 `
 
 const RIBBON_FRAGMENT = `
   precision mediump float;
-  uniform vec3 uColour, uHighlight;
-  uniform float uAlpha, uBody;
-  varying float vX, vFold, vEdge;
+  uniform vec3 uColour, uColour2, uHighlight;
+  uniform float uAlpha, uBody, uSheen;
+  varying float vX, vV, vFold, vEdge, vWander, vBlend;
+  varying vec3 vNormal, vThread;
 
   void main() {
-    float fade = smoothstep(0.0, 0.2, vX) * (1.0 - smoothstep(0.8, 1.0, vX));
-    float alpha = uAlpha * fade * (uBody + 1.2 * vFold + 0.9 * vEdge);
-    vec3 colour = mix(uColour, uHighlight, vFold * 0.45);
+    float fade = smoothstep(0.0, 0.16, vX) * (1.0 - smoothstep(0.84, 1.0, vX));
+    vec3 normal = normalize(vNormal);
+    vec3 thread = normalize(vThread);
+    // Light from above and a little to the left; the viewer looks straight on.
+    vec3 halfway = normalize(vec3(-0.3, 0.62, 0.72) + vec3(0.0, 0.0, 1.0));
+    // Silk shines in bands that lie across its threads (Kajiya and Kay), with a second, softer
+    // band shifted a little, which gives the double sheen of woven cloth.
+    float t1 = dot(normalize(thread + normal * 0.12), halfway);
+    float t2 = dot(normalize(thread - normal * 0.22), halfway);
+    float lit = max(dot(normal, halfway), 0.0);
+    float sheen = (pow(max(1.0 - t1 * t1, 0.0), 40.0) + 0.5 * pow(max(1.0 - t2 * t2, 0.0), 12.0)) * lit * lit;
+    float rim = pow(1.0 - clamp(normal.z, 0.0, 1.0), 2.0);
+    // Threads along the ribbon, fading where it is seen edge on and they would crowd together.
+    float threads = sin(vV * 150.0 + vWander) * 0.6 + sin(vV * 61.0 - vWander * 1.7) * 0.4;
+    threads = 1.0 + 0.2 * threads * (1.0 - vFold) * uSheen;
+    float soft = smoothstep(0.0, 0.07, vV) * (1.0 - smoothstep(0.93, 1.0, vV));
+
+    float alpha = uAlpha * fade * threads * (
+      soft * (uBody * (0.55 + 0.6 * lit) + 1.05 * sheen * uSheen + 0.9 * rim)
+      + 1.1 * vFold + 0.7 * vEdge);
+    vec3 colour = mix(uColour, uColour2, smoothstep(0.15, 0.9, vBlend));
+    colour = mix(colour, uHighlight, clamp(vFold * 0.45 + sheen * 0.3 * uSheen, 0.0, 0.7));
     gl_FragColor = vec4(colour * alpha, alpha);
   }
 `
@@ -106,13 +152,15 @@ type Ribbon = {
 }
 
 const RIBBONS: Ribbon[] = [
-  { centre: 0.64, swing: 0.085, spread: 0.17, freq: 1.0, speed: 1.0, phase: 0.0, alpha: 0.075 },
-  { centre: 0.68, swing: 0.105, spread: 0.11, freq: 1.25, speed: -0.8, phase: 2.4, alpha: 0.05 },
-  { centre: 0.66, swing: 0.12, spread: 0.24, freq: 0.7, speed: 0.6, phase: 4.4, alpha: 0.052 },
+  // Far off and faint, higher up the screen, for depth.
+  { centre: 0.3, swing: 0.07, spread: 0.3, freq: 0.55, speed: 0.4, phase: 1.2, alpha: 0.022 },
+  { centre: 0.71, swing: 0.085, spread: 0.17, freq: 1.0, speed: 1.0, phase: 0.0, alpha: 0.075 },
+  { centre: 0.76, swing: 0.105, spread: 0.11, freq: 1.25, speed: -0.8, phase: 2.4, alpha: 0.05 },
+  { centre: 0.73, swing: 0.12, spread: 0.24, freq: 0.7, speed: 0.6, phase: 4.4, alpha: 0.052 },
 ]
 
-const COLUMNS = 180
-const ROWS = 40
+const COLUMNS = 150
+const ROWS = 30
 const IDLE_FRAME_MS = 1000 / 40
 const MOOD_CHECK_MS = 10 * 60 * 1000
 
@@ -217,6 +265,10 @@ export default function SpaceWaves() {
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
 
+      // Past the first screen there is text to read, so the silk steps back.
+      const past = Math.min(1, Math.max(0, scroll / window.innerHeight))
+      const quiet = 1 - 0.4 * past * past * (3 - 2 * past)
+
       gl.useProgram(ribbon.program)
       gl.bindBuffer(gl.ARRAY_BUFFER, sheet)
       const point = gl.getAttribLocation(ribbon.program, 'aPoint')
@@ -224,9 +276,12 @@ export default function SpaceWaves() {
       gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0)
       RIBBONS.forEach((item, index) => {
         shape(ribbon.uniform, item, index)
-        gl.uniform3fv(ribbon.uniform('uColour'), mood.ribbons[index])
+        gl.uniform3fv(ribbon.uniform('uColour'), mood.ribbons[index % 3])
+        gl.uniform3fv(ribbon.uniform('uColour2'), mood.ribbons[(index + 2) % 3])
         gl.uniform3fv(ribbon.uniform('uHighlight'), mood.highlight)
-        gl.uniform1f(ribbon.uniform('uAlpha'), item.alpha * mood.level * (1 + 0.35 * energy))
+        gl.uniform1f(ribbon.uniform('uAlpha'), item.alpha * mood.level * quiet * (1 + 0.35 * energy))
+        gl.uniform1f(ribbon.uniform('uSheen'), mood.sheen)
+        gl.uniform1f(ribbon.uniform('uAspect'), canvas.width / canvas.height)
         gl.uniform1f(ribbon.uniform('uBody'), mood.body)
         gl.drawArrays(gl.TRIANGLES, 0, vertices)
       })
@@ -236,7 +291,7 @@ export default function SpaceWaves() {
       const speck = gl.getAttribLocation(mote.program, 'aMote')
       gl.enableVertexAttribArray(speck)
       gl.vertexAttribPointer(speck, 4, gl.FLOAT, false, 0, 0)
-      shape(mote.uniform, RIBBONS[0], 0)
+      shape(mote.uniform, RIBBONS[1], 1)
       gl.uniform1f(mote.uniform('uScroll'), scroll)
       gl.uniform1f(mote.uniform('uRatio'), ratio)
       gl.uniform3fv(mote.uniform('uHighlight'), mood.highlight)

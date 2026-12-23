@@ -13,6 +13,10 @@
     "threeD": "3D"
   },
   "hero": {
+    "proof": {
+      "label": "Projelerden rakamlar",
+      "within10": "%10 içinde kalan tahmin: {within10}"
+    },
     "status": "Staja açığım · 2027",
     "name": "Süleyman Kılınç",
     "role": "Yazılım mühendisliği öğrencisi",

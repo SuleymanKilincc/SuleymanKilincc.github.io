@@ -121,7 +121,7 @@ export default function PerfHubExplore() {
         <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{e.subtitle}</p>
       </div>
 
-      <div ref={stage} className="relative -mx-4 scroll-mt-20 sm:-mx-6 lg:h-[calc(100svh-12rem)] lg:max-h-[900px] lg:min-h-[520px]">
+      <div ref={stage} className="relative -mx-4 scroll-mt-20 sm:-mx-6 lg:h-[calc(100svh-13.5rem)] lg:max-h-[900px] lg:min-h-[500px]">
         <div
           className={`mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-2 sm:px-6 lg:left-[max(1.5rem,calc(50%-36rem))] lg:top-0 ${edge}`}
           role="group"

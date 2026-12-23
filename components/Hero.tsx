@@ -2,13 +2,16 @@
 
 import { useLanguage } from '@/contexts/LanguageContext'
 import { ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, ArrowDownIcon, FileIcon, MapPinIcon, cvFor, links } from '@/components/ui'
+import HeroProof from '@/components/HeroProof'
 import type { CvLinks } from '@/lib/cv'
+import type { PerfHubFigures } from '@/lib/perfhubFigures'
+import type { PaperLanternFigures } from '@/lib/paperLanternFigures'
 
 // The entrance animation is plain CSS (see .fade-up in globals.css): the hero is the
 // first thing painted, so it must not wait for JavaScript to become visible.
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` })
 
-export default function Hero({ cv }: { cv: CvLinks }) {
+export default function Hero({ cv, perfhub, paperLantern }: { cv: CvLinks; perfhub: PerfHubFigures; paperLantern: PaperLanternFigures }) {
   const { t, language } = useLanguage()
   const cvHref = cvFor(cv, language)
 
@@ -19,7 +22,8 @@ export default function Hero({ cv }: { cv: CvLinks }) {
         <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-400/[0.07] blur-3xl" />
       </div>
 
-      <div className="halo relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">
+      <div className="halo relative mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44 lg:grid lg:grid-cols-[1fr_320px] lg:items-center lg:gap-10">
+        <div>
         <p
           className="fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-1 text-xs font-medium text-emerald-300"
         >
@@ -65,7 +69,7 @@ export default function Hero({ cv }: { cv: CvLinks }) {
           {t.hero.facts.map(fact => (
             <li
               key={fact}
-              className="font-geist-mono rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-zinc-300"
+              className="font-geist-mono rounded-md border border-white/10 bg-page/60 px-2.5 py-1 text-xs text-zinc-300 backdrop-blur-sm"
             >
               {fact}
             </li>
@@ -99,6 +103,9 @@ export default function Hero({ cv }: { cv: CvLinks }) {
             GitHub
           </ButtonLink>
         </div>
+        </div>
+
+        <HeroProof perfhub={perfhub} paperLantern={paperLantern} />
       </div>
     </section>
   )
