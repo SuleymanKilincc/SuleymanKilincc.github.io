@@ -37,6 +37,8 @@ html {
   --cyan-400: 34 211 238;
   --emerald-300: 110 231 183;
   --emerald-400: 52 211 153;
+  --violet: 167 139 250;
+  --amber: 251 191 36;
 }
 
 :root[data-theme='light'] {
@@ -61,6 +63,8 @@ html {
   --cyan-400: 8 145 178;
   --emerald-300: 2 66 48;
   --emerald-400: 5 150 105;
+  --violet: 109 40 217;
+  --amber: 161 75 6;
 }
 
 body {
@@ -80,6 +84,16 @@ body {
     background-color: rgb(var(--card) / var(--card-alpha));
     position: relative;
     isolation: isolate;
+    /* Lit from above, with a soft shadow underneath, so a card reads as a sheet over the page */
+    background-image: linear-gradient(180deg, rgb(var(--accent, var(--cyan-400)) / 0.045), transparent 220px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 28px 60px -40px rgb(0 0 0 / 0.75);
+  }
+  :root[data-theme='light'] .surface {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 22px 48px -34px rgb(30 41 90 / 0.45);
   }
 }
 
@@ -97,11 +111,11 @@ body {
 }
 .surface::before {
   z-index: -1;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--cyan-400) / 0.13), transparent 70%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent, var(--cyan-400)) / 0.13), transparent 70%);
 }
 .surface::after {
   padding: 1px;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--cyan-400) / 0.75), transparent 70%);
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent, var(--cyan-400)) / 0.75), transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -126,6 +140,27 @@ body {
 }
 :root[data-theme='light'] .theme-moon {
   display: block;
+}
+
+/* The voice trace and the pipeline in the Halcyon figures, and the bars filling up */
+@keyframes voice {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+@keyframes meter {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-bar {
+    animation: voice 1.2s ease-in-out infinite;
+  }
+  .meter {
+    transform-origin: left;
+    animation: meter 1.4s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
 }
 
 h1,

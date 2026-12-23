@@ -12,6 +12,10 @@
     "threeD": "3D"
   },
   "hero": {
+    "proof": {
+      "label": "Project figures",
+      "within10": "{within10} of predictions within 10%"
+    },
     "status": "Open to internships · 2027",
     "name": "Süleyman Kılınç",
     "role": "Software engineering student",
