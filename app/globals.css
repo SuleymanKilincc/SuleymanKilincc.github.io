@@ -148,18 +148,6 @@ body {
     transform: scaleY(0.35);
   }
 }
-@keyframes pipeline {
-  0%,
-  28%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(var(--violet) / 0);
-  }
-  10% {
-    border-color: rgb(var(--violet));
-    color: rgb(var(--violet));
-    box-shadow: 0 0 0 4px rgb(var(--violet) / 0.16);
-  }
-}
 @keyframes meter {
   from {
     transform: scaleX(0);
@@ -168,9 +156,6 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .voice-bar {
     animation: voice 1.2s ease-in-out infinite;
-  }
-  .pipeline-step {
-    animation: pipeline 3.6s ease-in-out infinite;
   }
   .meter {
     transform-origin: left;

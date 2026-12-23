@@ -142,36 +142,32 @@ function BrowserFrame({ children, url }: { children: ReactNode; url: string }) {
   )
 }
 
-function HalcyonPipeline() {
+// Two pictures of Halcyon's own window, one in each of its themes, taken from the running app.
+function HalcyonScreens() {
   const { t } = useLanguage()
-  const h = t.featured.halcyon
+  const shots = t.featured.halcyon.shots
 
   return (
-    <figure className="rounded-xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
-      <figcaption className="font-geist-mono text-[11px] text-zinc-400">{h.pipelineTitle}</figcaption>
-      <ol className="mt-5">
-        {h.pipeline.map((stage, index) => (
-          <li key={stage.step} className="relative flex gap-4 pb-5 last:pb-0">
-            {index < h.pipeline.length - 1 && (
-              <span aria-hidden className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] w-px bg-white/10" />
-            )}
-            <span
-              style={{ animationDelay: `${index * 0.45}s` }}
-              className="pipeline-step font-geist-mono flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/15 text-[11px] text-zinc-400"
-            >
-              {index + 1}
-            </span>
-            <div>
-              <p className="text-sm font-medium text-zinc-100">{stage.step}</p>
-              <p className="font-geist-mono mt-0.5 text-xs text-zinc-400">{stage.detail}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6 rounded-lg border border-cyan-300/15 bg-cyan-300/[0.05] px-3 py-2 font-geist-mono text-xs text-cyan-200">
-        {h.pipelineResult}
-      </p>
-    </figure>
+    <div className="space-y-5">
+      {[
+        { src: '/halcyon/answer.webp', ...shots.answer },
+        { src: '/halcyon/asks-first.webp', ...shots.asksFirst },
+      ].map(shot => (
+        <figure key={shot.src}>
+          <a href={shot.src} target="_blank" rel="noopener noreferrer" className="block transition-opacity hover:opacity-90">
+            <Image
+              src={shot.src}
+              alt={shot.alt}
+              width={1455}
+              height={939}
+              sizes="(min-width: 1152px) 560px, (min-width: 1024px) 48vw, 100vw"
+              className="h-auto w-full rounded-xl border border-white/10"
+            />
+          </a>
+          <figcaption className="mt-2 text-xs leading-relaxed text-zinc-400">{shot.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
   )
 }
 
@@ -346,7 +342,7 @@ export default function FeaturedProjects({ perfhub, paperLantern }: { perfhub: P
                   <p className="mt-1 w-full max-w-xl text-xs leading-relaxed text-zinc-400">{f.halcyon.downloadNote}</p>
                 </>
               }
-              media={<HalcyonPipeline />}
+              media={<HalcyonScreens />}
             />
           </Reveal>
 
