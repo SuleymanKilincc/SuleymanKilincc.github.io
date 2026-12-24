@@ -8,7 +8,8 @@ import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { getPerfHubFigures } from '@/lib/perfhubFigures'
-import { getPaperLanternFigures } from '@/lib/paperLanternFigures'
+import CoursesStrip from '@/components/courses/CoursesStrip'
+import { getCourseFigures } from '@/lib/courseFigures'
 import { getCvLinks } from '@/lib/cv'
 import { links } from '@/lib/links'
 import { SITE_URL, alternatesFor } from '@/lib/seo'
@@ -31,7 +32,7 @@ const person = {
 }
 
 export default async function Home() {
-  const [perfhub, paperLantern] = await Promise.all([getPerfHubFigures(), getPaperLanternFigures()])
+  const [perfhub, courses] = await Promise.all([getPerfHubFigures(), getCourseFigures()])
   const cv = getCvLinks()
 
   return (
@@ -39,8 +40,9 @@ export default async function Home() {
       <main className="relative">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
         <Navbar />
-        <Hero cv={cv} perfhub={perfhub} paperLantern={paperLantern} />
-        <FeaturedProjects perfhub={perfhub} paperLantern={paperLantern} />
+        <Hero cv={cv} perfhub={perfhub} />
+        <FeaturedProjects perfhub={perfhub} />
+        <CoursesStrip figures={courses} />
         <About />
         <Skills />
         <HowIUseAI />

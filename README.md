@@ -38,6 +38,7 @@ Below the demo, /tools has an install section and a button that loads the real o
 │   ├── layout.tsx            fonts, metadata
 │   ├── page.tsx              section order; fetches PerfHub figures at build time
 │   ├── blog/                 blog index, post pages and rss.xml
+│   ├── courses/              courses page (databases, hardware)
 │   ├── tools/                developer tools page (Pin-to-Prompt)
 │   └── globals.css
 ├── components/

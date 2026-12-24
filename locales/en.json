@@ -1,6 +1,7 @@
 {
   "nav": {
     "projects": "Projects",
+    "courses": "Courses",
     "about": "About",
     "skills": "Skills",
     "contact": "Contact",
@@ -15,7 +16,13 @@
   "hero": {
     "proof": {
       "label": "Project figures",
-      "within10": "{within10} of predictions within 10%"
+      "within10": "{within10} of predictions within 10%",
+      "courses": {
+        "value": "2",
+        "label": "free courses",
+        "names": "Databases · Hardware",
+        "namesSoon": "Databases · Hardware (coming soon)"
+      }
     },
     "status": "Open to internships · 2027",
     "name": "Süleyman Kılınç",
@@ -123,7 +130,7 @@
     "paperLantern": {
       "name": "Paper Lantern",
       "note": "Learn databases in 30 days",
-      "tag": "Course · PostgreSQL · In progress",
+      "tag": "Course · PostgreSQL",
       "problem": "Database tutorials usually teach syntax and skip the reasons: why a table is split in two, which mistake a constraint prevents, what an index costs. And most make you install a server before you can try anything.",
       "built": "A free course that follows a small game studio as it grows. Each day starts with a problem the studio really has, explains the idea behind it, and shows only the SQL it needs. The SQL runs on a real PostgreSQL inside the page, with a live panel that shows the tables and rows change and draws the relationship diagram from the foreign keys. Each day ends with a short quiz, and challenges have a \"Check my work\" button that tells you whether your changes are right. The lessons are Markdown files in a public repository, in English and Turkish, shown on GitHub and on the site from the same source.",
       "measuredLabel": "What I checked",
@@ -131,7 +138,7 @@
       "metrics": [
         {
           "value": "{written} / {planned}",
-          "label": "days written so far"
+          "label": "days written"
         },
         {
           "value": "EN · TR",
@@ -149,6 +156,50 @@
     "source": "Source code",
     "readMore": "Read more",
     "readLess": "Show less"
+  },
+  "courses": {
+    "title": "Courses",
+    "subtitle": "Free, in English and Turkish, one short lesson a day. Both follow the same small game studio, and both let you try things in the browser instead of only reading about them.",
+    "strip": {
+      "text": "I also write free courses, for complete beginners and for people who want to know why things work.",
+      "all": "See the courses",
+      "days": "{written} of {planned} lessons",
+      "soon": "coming soon",
+      "database": {
+        "name": "Databases in 30 days",
+        "text": "Real SQL on a real PostgreSQL that runs inside the page."
+      },
+      "hardware": {
+        "name": "Hardware in 60 days",
+        "text": "From electric current to AI data centres, with 3D models you can take apart."
+      }
+    },
+    "hardware": {
+      "name": "Paper Lantern Hardware",
+      "note": "From electrons to AI data centres in 60 days",
+      "tag": "Course · 3D · In progress",
+      "tagSoon": "Course · 3D · Coming soon",
+      "problem": "Hardware is usually taught either as a shopping list of parts or as a university course full of formulas. Few places show how a current in a wire becomes a transistor, a processor and finally a room full of machines training AI.",
+      "built": "A course that climbs one step at a time: electricity, transistors, logic gates, your own 8-bit processor, then modern CPUs, memory, storage, GPUs, chip factories and data centres. The same game studio now builds its own console, and every lesson solves a problem it runs into. I model the parts in Blender; on the page you turn them, take them apart and switch them on. Each lesson has a short check at the top for people who already know the basics, and a deeper part at the end.",
+      "measuredLabel": "What I checked",
+      "measured": "The simulations use the same formulas the lessons teach, and tests compare them with the numbers in the text. The build stops if a lesson is missing in one language or a model file is missing. Phones get lighter models than computers, and visitors can switch quality themselves.",
+      "metrics": [
+        {
+          "value": "{written} / {planned}",
+          "label": "lessons written so far"
+        },
+        {
+          "value": "EN · TR",
+          "label": "every lesson in both languages"
+        },
+        {
+          "value": "3D",
+          "label": "models you can take apart"
+        }
+      ],
+      "soon": "The first lessons are ready. The course opens here soon.",
+      "imageAlt": "A 9 volt battery lights a red LED through a resistor on a breadboard, one of the course's 3D models"
+    }
   },
   "about": {
     "title": "Where I am, and where I'm going",

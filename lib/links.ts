@@ -12,4 +12,8 @@ export const links = {
   halcyonDownload: 'https://github.com/SuleymanKilincc/Halcyon/releases/latest/download/HalcyonSetup.exe',
   paperLanternSite: 'https://database.suleymankilinc.com',
   paperLanternRepo: 'https://github.com/SuleymanKilincc/paper-lantern-studio-db',
+  hardwareSite: 'https://hardware.suleymankilinc.com',
+  hardwareRepo: 'https://github.com/SuleymanKilincc/paper-lantern-hardware',
+  // Turn on once hardware.suleymankilinc.com answers; until then the course is shown as coming soon.
+  hardwareLive: false as boolean,
 }

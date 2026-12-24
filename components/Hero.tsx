@@ -5,13 +5,12 @@ import { ButtonLink, GitHubIcon, LinkedInIcon, MailIcon, ArrowDownIcon, FileIcon
 import HeroProof from '@/components/HeroProof'
 import type { CvLinks } from '@/lib/cv'
 import type { PerfHubFigures } from '@/lib/perfhubFigures'
-import type { PaperLanternFigures } from '@/lib/paperLanternFigures'
 
 // The entrance animation is plain CSS (see .fade-up in globals.css): the hero is the
 // first thing painted, so it must not wait for JavaScript to become visible.
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` })
 
-export default function Hero({ cv, perfhub, paperLantern }: { cv: CvLinks; perfhub: PerfHubFigures; paperLantern: PaperLanternFigures }) {
+export default function Hero({ cv, perfhub }: { cv: CvLinks; perfhub: PerfHubFigures }) {
   const { t, language } = useLanguage()
   const cvHref = cvFor(cv, language)
 
@@ -105,7 +104,7 @@ export default function Hero({ cv, perfhub, paperLantern }: { cv: CvLinks; perfh
         </div>
         </div>
 
-        <HeroProof perfhub={perfhub} paperLantern={paperLantern} />
+        <HeroProof perfhub={perfhub} />
       </div>
     </section>
   )

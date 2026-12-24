@@ -1,6 +1,7 @@
 {
   "nav": {
     "projects": "Projeler",
+    "courses": "Kurslar",
     "about": "Hakkımda",
     "skills": "Yetenekler",
     "contact": "İletişim",
@@ -15,7 +16,13 @@
   "hero": {
     "proof": {
       "label": "Projelerden rakamlar",
-      "within10": "%10 içinde kalan tahmin: {within10}"
+      "within10": "%10 içinde kalan tahmin: {within10}",
+      "courses": {
+        "value": "2",
+        "label": "ücretsiz kurs",
+        "names": "Veritabanı · Donanım",
+        "namesSoon": "Veritabanı · Donanım (yakında)"
+      }
     },
     "status": "Staja açığım · 2027",
     "name": "Süleyman Kılınç",
@@ -123,7 +130,7 @@
     "paperLantern": {
       "name": "Paper Lantern",
       "note": "30 günde veritabanı",
-      "tag": "Kurs · PostgreSQL · Yapım aşamasında",
+      "tag": "Kurs · PostgreSQL",
       "problem": "Veritabanı eğitimleri genellikle söz dizimini öğretir, nedenleri atlar: bir tablo neden ikiye bölünür, bir kısıt hangi hatayı önler, bir indeksin bedeli nedir. Çoğu da bir şey denemeden önce sunucu kurmanı ister.",
       "built": "Küçük bir oyun stüdyosunu büyürken izleyen ücretsiz bir kurs. Her gün stüdyonun gerçekten yaşadığı bir sorunla başlar, arkasındaki fikri açıklar ve yalnızca gereken SQL'i gösterir. SQL, sayfanın içindeki gerçek bir PostgreSQL'de çalışır; canlı bir panel tabloların ve satırların nasıl değiştiğini gösterir ve yabancı anahtarlardan ilişki diyagramını çizer. Her gün kısa bir testle biter; görevlerdeki \"Çalışmamı kontrol et\" düğmesi yaptığın değişikliklerin doğru olup olmadığını söyler. Dersler herkese açık bir depoda Markdown dosyaları olarak durur, İngilizce ve Türkçe; hem GitHub'da hem sitede aynı kaynaktan gösterilir.",
       "measuredLabel": "Neyi doğruladım",
@@ -131,7 +138,7 @@
       "metrics": [
         {
           "value": "{written} / {planned}",
-          "label": "gün şimdiye kadar yazıldı"
+          "label": "gün yazıldı"
         },
         {
           "value": "EN · TR",
@@ -149,6 +156,50 @@
     "source": "Kaynak kod",
     "readMore": "Devamını oku",
     "readLess": "Daha az göster"
+  },
+  "courses": {
+    "title": "Kurslar",
+    "subtitle": "Ücretsiz, Türkçe ve İngilizce, günde kısa bir ders. İkisi de aynı küçük oyun stüdyosunu izler; ikisinde de yalnızca okumaz, tarayıcıda denersin.",
+    "strip": {
+      "text": "Ücretsiz kurslar da yazıyorum: hiç bilmeyenler ve işin nedenini merak edenler için.",
+      "all": "Kurslara bak",
+      "days": "{planned} dersin {written} tanesi hazır",
+      "soon": "yakında",
+      "database": {
+        "name": "30 günde veritabanı",
+        "text": "Sayfanın içinde çalışan gerçek bir PostgreSQL'de gerçek SQL."
+      },
+      "hardware": {
+        "name": "60 günde donanım",
+        "text": "Elektrik akımından yapay zeka merkezlerine, parçalarına ayırabildiğin 3D modellerle."
+      }
+    },
+    "hardware": {
+      "name": "Paper Lantern Donanım",
+      "note": "60 günde elektrondan yapay zeka merkezine",
+      "tag": "Kurs · 3D · Yapım aşamasında",
+      "tagSoon": "Kurs · 3D · Yakında",
+      "problem": "Donanım genellikle ya bir parça alışveriş listesi ya da formüllerle dolu bir üniversite dersi olarak anlatılır. Bir kablodaki akımın nasıl transistöre, işlemciye ve sonunda yapay zeka eğiten makinelerle dolu bir salona dönüştüğünü gösteren yer azdır.",
+      "built": "Basamak basamak tırmanan bir kurs: elektrik, transistör, mantık kapıları, kendi 8 bitlik işlemcin, sonra modern CPU'lar, bellek, depolama, GPU'lar, çip fabrikaları ve veri merkezleri. Aynı oyun stüdyosu bu kez kendi konsolunu yapıyor ve her ders karşılarına çıkan bir sorunu çözüyor. Parçaları Blender'da modelliyorum; sayfada onları çeviriyor, parçalarına ayırıyor ve çalıştırıyorsun. Her dersin başında temeli bilenler için kısa bir yoklama, sonunda daha derin bir kısım var.",
+      "measuredLabel": "Neyi doğruladım",
+      "measured": "Simülasyonlar derslerde öğretilen formüllerin aynısını kullanıyor ve testler onları metindeki sayılarla karşılaştırıyor. Bir dersin bir dili ya da bir model dosyası eksikse derleme duruyor. Telefonlara bilgisayarlardan daha hafif modeller gidiyor; kaliteyi ziyaretçi kendisi de değiştirebiliyor.",
+      "metrics": [
+        {
+          "value": "{written} / {planned}",
+          "label": "ders şimdiye kadar yazıldı"
+        },
+        {
+          "value": "EN · TR",
+          "label": "her ders iki dilde"
+        },
+        {
+          "value": "3D",
+          "label": "parçalarına ayrılan modeller"
+        }
+      ],
+      "soon": "İlk dersler hazır. Kurs yakında burada açılıyor.",
+      "imageAlt": "9 voltluk bir pil, breadboard üzerindeki direnç üzerinden kırmızı bir LED yakıyor; kursun 3D modellerinden biri"
+    }
   },
   "about": {
     "title": "Neredeyim, nereye gidiyorum",

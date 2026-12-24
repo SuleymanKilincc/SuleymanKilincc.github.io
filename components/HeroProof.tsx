@@ -3,11 +3,12 @@
 import { CSSProperties, ReactNode } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { percent } from '@/components/ui'
+import { links } from '@/lib/links'
 import type { PerfHubFigures } from '@/lib/perfhubFigures'
-import type { PaperLanternFigures } from '@/lib/paperLanternFigures'
 
 // The figure each project is judged by, beside the name on wide screens. Every number is the
-// one its card further down shows, read from the project's own repository at build time.
+// one its card further down shows, read from the project's own repository at build time. The
+// last card is the way to the courses, which have their own page.
 
 function Proof({ href, accent, name, value, label, delay, children }: {
   href: string
@@ -44,11 +45,10 @@ function Meter({ share }: { share: number }) {
   )
 }
 
-export default function HeroProof({ perfhub, paperLantern }: { perfhub: PerfHubFigures; paperLantern: PaperLanternFigures }) {
+export default function HeroProof({ perfhub }: { perfhub: PerfHubFigures }) {
   const { t, language } = useLanguage()
   const f = t.featured
   const voice = f.halcyon.metrics[0]
-  const days = f.paperLantern.metrics[0]
 
   return (
     <ul aria-label={t.hero.proof.label} className="hidden flex-col gap-3 lg:flex">
@@ -67,15 +67,8 @@ export default function HeroProof({ perfhub, paperLantern }: { perfhub: PerfHubF
           ))}
         </span>
       </Proof>
-      <Proof
-        href="#paper-lantern"
-        accent="--amber"
-        name={f.paperLantern.name}
-        value={days.value.replace('{written}', paperLantern.written).replace('{planned}', paperLantern.planned)}
-        label={days.label}
-        delay={400}
-      >
-        <Meter share={Number(paperLantern.written) / Number(paperLantern.planned)} />
+      <Proof href="/courses" accent="--amber" name={t.courses.title} value={t.hero.proof.courses.value} label={t.hero.proof.courses.label} delay={400}>
+        <span className="block text-[11px] text-zinc-400">{links.hardwareLive ? t.hero.proof.courses.names : t.hero.proof.courses.namesSoon}</span>
       </Proof>
     </ul>
   )

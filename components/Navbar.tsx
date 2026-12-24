@@ -53,7 +53,7 @@ export default function Navbar() {
       // A section counts once its top has passed the upper third of the screen.
       const line = window.innerHeight * 0.35
       let current = ''
-      for (const id of ['projects', 'about', 'skills', 'ai', 'contact']) {
+      for (const id of ['projects', 'courses', 'about', 'skills', 'ai', 'contact']) {
         const element = document.getElementById(id)
         if (element && element.getBoundingClientRect().top <= line) current = id
       }
@@ -72,6 +72,7 @@ export default function Navbar() {
   const section = (id: string) => (onHome ? `#${id}` : `/#${id}`)
   const items = [
     { id: 'projects', href: section('projects'), label: t.nav.projects },
+    { id: 'courses', href: '/courses', label: t.nav.courses },
     { id: 'about', href: section('about'), label: t.nav.about },
     { id: 'skills', href: section('skills'), label: t.nav.skills },
     { id: 'ai', href: section('ai'), label: t.nav.ai },
@@ -116,7 +117,7 @@ export default function Navbar() {
           süleyman<span className="text-cyan-300">.</span>kılınç
         </a>
 
-        <div className="hidden items-center gap-6 lg:flex">
+        <div className="hidden items-center gap-4 lg:flex xl:gap-6">
           {items.map(item => (
             <a
               key={item.href}
