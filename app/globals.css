@@ -69,6 +69,13 @@ html {
   --copper: 160 74 34;
 }
 
+/* Large screens (a TV, a 4K monitor): everything is sized in rem, so raising the root size grows
+   text, cards and spacing together, up to half again. It follows the width, but never more than
+   the height allows, so a short wide screen does not push things off it. */
+html {
+  font-size: clamp(100%, calc(100% + (min(100vw, 190vh) - 1700px) / 170), 150%);
+}
+
 body {
   background: rgb(var(--page));
   color: rgb(var(--text));

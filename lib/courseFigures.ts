@@ -7,7 +7,7 @@ export type CourseFigures = { database: LessonCount; hardware: LessonCount }
 const HARDWARE_ROADMAP = 'https://raw.githubusercontent.com/SuleymanKilincc/paper-lantern-hardware/main/days/roadmap.json'
 
 // Values as of December 2026, used only if the roadmap can't be fetched at build time.
-const HARDWARE_FALLBACK: LessonCount = { written: '3', planned: '61' }
+const HARDWARE_FALLBACK: LessonCount = { written: '8', planned: '61' }
 
 async function getHardwareFigures(): Promise<LessonCount> {
   // Until the course is public there is nothing to ask.

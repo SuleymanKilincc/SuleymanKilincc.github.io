@@ -75,7 +75,7 @@ export function CaseStudy({
       <div className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-1 lg:[grid-area:media]">{media}</div>
 
       <div className="flex flex-col lg:[grid-area:body]">
-        <dl className="text-[15px] leading-relaxed">
+        <dl className="text-[0.9375rem] leading-relaxed">
           <div>
             <dt className="text-sm font-medium text-zinc-100">{labels.problem}</dt>
             <dd className="mt-1 text-zinc-400">{problem}</dd>
@@ -132,7 +132,7 @@ export function BrowserFrame({ children, url }: { children: ReactNode; url: stri
           <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
           <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
         </span>
-        <span className="font-geist-mono truncate text-[11px] text-zinc-400">{url}</span>
+        <span className="font-geist-mono truncate text-[0.6875rem] text-zinc-400">{url}</span>
       </div>
       {children}
     </div>

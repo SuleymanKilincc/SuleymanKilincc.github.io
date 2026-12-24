@@ -121,7 +121,7 @@ function Part(props: PartProps) {
       {showLabel && (
         <Html position={labelAt} center zIndexRange={[5, 0]} style={LABEL_STYLE}>
           <span
-            className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[10px] ${
+            className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[0.625rem] ${
               selected ? 'border-cyan-300/60 bg-black/70 text-cyan-200' : 'border-white/15 bg-black/75 text-zinc-300'
             }`}
           >

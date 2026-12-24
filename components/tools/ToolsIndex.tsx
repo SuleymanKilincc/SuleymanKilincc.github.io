@@ -19,7 +19,7 @@ export default function ToolsIndex() {
                 href={`#${tool.id}`}
                 className="surface group flex h-full flex-col rounded-2xl border border-white/[0.08] p-5 transition-colors hover:border-white/20"
               >
-                <div className="font-geist-mono flex flex-wrap gap-1.5 text-[11px] text-zinc-400">
+                <div className="font-geist-mono flex flex-wrap gap-1.5 text-[0.6875rem] text-zinc-400">
                   {t.tools.badges.map(badge => (
                     <span key={badge} className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5">
                       {badge}

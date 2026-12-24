@@ -33,7 +33,7 @@ export default function CoursesStrip({ figures }: { figures: CourseFigures }) {
               <a href={`/courses#${course.anchor}`} className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
                 <span className="min-w-0 max-w-xl">
                   <span className="block text-lg font-medium text-zinc-50 group-hover:text-[rgb(var(--accent))]">{course.name}</span>
-                  <span className="mt-1 block text-[15px] leading-relaxed text-zinc-400">{course.text}</span>
+                  <span className="mt-1 block text-[0.9375rem] leading-relaxed text-zinc-400">{course.text}</span>
                 </span>
                 <span className="font-geist-mono text-sm text-[rgb(var(--accent))]">{course.soon ? c.strip.soon : fill(c.strip.days, course.days)}</span>
               </a>

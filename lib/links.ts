@@ -14,6 +14,6 @@ export const links = {
   paperLanternRepo: 'https://github.com/SuleymanKilincc/paper-lantern-studio-db',
   hardwareSite: 'https://hardware.suleymankilinc.com',
   hardwareRepo: 'https://github.com/SuleymanKilincc/paper-lantern-hardware',
-  // Turn on once hardware.suleymankilinc.com answers; until then the course is shown as coming soon.
-  hardwareLive: false as boolean,
+  // While this is off, the hardware course is shown as coming soon.
+  hardwareLive: true as boolean,
 }

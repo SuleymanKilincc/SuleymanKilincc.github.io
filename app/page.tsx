@@ -23,6 +23,8 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Süleyman Kılınç',
+  // The same name as typed without Turkish letters
+  alternateName: 'Suleyman Kilinc',
   url: SITE_URL,
   jobTitle: 'Software engineering student',
   description: 'Software engineering student at Fırat University, creator of PerfHub and Halcyon.',
@@ -31,6 +33,8 @@ const person = {
   sameAs: [links.github, links.linkedin],
 }
 
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Süleyman Kılınç', url: SITE_URL }
+
 export default async function Home() {
   const [perfhub, courses] = await Promise.all([getPerfHubFigures(), getCourseFigures()])
   const cv = getCvLinks()
@@ -38,7 +42,7 @@ export default async function Home() {
   return (
     <LanguageProvider>
       <main className="relative">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([person, website]).replace(/</g, '\\u003c') }} />
         <Navbar />
         <Hero cv={cv} perfhub={perfhub} />
         <FeaturedProjects perfhub={perfhub} />

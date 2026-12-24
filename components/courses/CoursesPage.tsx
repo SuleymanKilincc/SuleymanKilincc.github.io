@@ -9,7 +9,7 @@ import type { CourseFigures } from '@/lib/courseFigures'
 // A small paper lantern, the course's mark (same drawing as on database.suleymankilinc.com).
 function LanternMark() {
   return (
-    <svg width={18} height={18} viewBox="0 0 24 24" aria-hidden>
+    <svg width="1.125rem" height="1.125rem" viewBox="0 0 24 24" aria-hidden>
       <line x1="12" y1="0.5" x2="12" y2="3" stroke="#b96a07" strokeWidth="1.2" />
       <rect x="8.5" y="3" width="7" height="2" rx="0.8" fill="#7c4a05" />
       <ellipse cx="12" cy="11.9" rx="7" ry="7" fill="#f8b740" stroke="#b96a07" strokeWidth="1.1" />
@@ -51,11 +51,11 @@ function PaperLanternPreview() {
               paper-lantern<span className="text-amber-400">.</span>db
             </span>
           </p>
-          <p className="font-geist-mono mt-5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px] text-zinc-200">
+          <p className="font-geist-mono mt-5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[0.8125rem] text-zinc-200">
             <span className="text-amber-300">SELECT</span> * <span className="text-amber-300">FROM</span> departments;
           </p>
           <div className="mt-3 overflow-hidden rounded-lg border border-white/10">
-            <table className="font-geist-mono w-full text-[12px]">
+            <table className="font-geist-mono w-full text-[0.75rem]">
               <thead>
                 <tr className="bg-white/[0.04] text-zinc-400">
                   <th className="px-3 py-1.5 text-left font-medium">department_name</th>
@@ -72,7 +72,7 @@ function PaperLanternPreview() {
               </tbody>
             </table>
           </div>
-          <p className="font-geist-mono mt-3 text-[11px] text-zinc-500">4 rows × 2 columns = 8 values</p>
+          <p className="font-geist-mono mt-3 text-[0.6875rem] text-zinc-500">4 rows × 2 columns = 8 values</p>
         </div>
       </BrowserFrame>
     </a>

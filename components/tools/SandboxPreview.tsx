@@ -201,7 +201,7 @@ export default function SandboxPreview({
     <div
       ref={frameRef}
       onPointerLeave={onPointerLeave}
-      className="relative h-[480px] overflow-auto rounded-xl border border-white/[0.08] bg-[#f8fafc] sm:h-[560px]"
+      className="relative h-[30rem] overflow-auto rounded-xl border border-white/[0.08] bg-[#f8fafc] sm:h-[35rem]"
     >
       <div ref={hostRef} />
 
@@ -224,7 +224,7 @@ export default function SandboxPreview({
             type="button"
             onClick={() => onSelectPin(pin.id === activePinId ? null : pin.id)}
             aria-label={labels.pinLabel.replace('{n}', String(index + 1))}
-            className={`font-geist-mono absolute z-10 flex items-center justify-center rounded-full bg-cyan-300 text-[11px] font-semibold text-zinc-950 shadow-md transition-transform hover:scale-110 ${
+            className={`font-geist-mono absolute z-10 flex items-center justify-center rounded-full bg-cyan-300 text-[0.6875rem] font-semibold text-zinc-950 shadow-md transition-transform hover:scale-110 ${
               pin.id === activePinId ? 'ring-2 ring-cyan-200 ring-offset-2 ring-offset-page' : ''
             }`}
             style={{ left: x - MARKER / 2, top: y - MARKER / 2, width: MARKER, height: MARKER }}
@@ -285,7 +285,7 @@ function NotePopover({
       className="font-geist absolute z-20 rounded-lg border border-white/10 bg-page p-3 shadow-xl"
       style={{ left, top, width: POPOVER_WIDTH }}
     >
-      <p className="font-geist-mono mb-2 text-[11px] text-zinc-400">
+      <p className="font-geist-mono mb-2 text-[0.6875rem] text-zinc-400">
         #{number} · &lt;{tag}&gt;
       </p>
       <textarea

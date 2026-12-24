@@ -211,7 +211,7 @@ function Station({ id, position, label, labelAt, timeRef, interruptRef, glowColo
       {showLabel && (
         <Html position={labelAt} center zIndexRange={[20, 0]} style={LABEL_STYLE}>
           <span
-            className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[10px] ${
+            className={`theme-dark font-geist-mono whitespace-nowrap rounded-md border px-2 py-1 text-[0.625rem] ${
               selected ? 'border-cyan-300/60 bg-black/75 text-cyan-200' : 'border-white/15 bg-black/75 text-zinc-300'
             }`}
           >
@@ -442,7 +442,7 @@ function Gate({ timeRef, counter, showCounter }: { timeRef: MutableRefObject<num
         <Html position={[0, 1.3, 0]} center zIndexRange={[20, 0]} style={LABEL_STYLE}>
           <span
             ref={readout}
-            className="theme-dark font-geist-mono whitespace-nowrap rounded-md border border-cyan-300/40 bg-black/75 px-2 py-1 text-[10px] text-cyan-200 transition-opacity"
+            className="theme-dark font-geist-mono whitespace-nowrap rounded-md border border-cyan-300/40 bg-black/75 px-2 py-1 text-[0.625rem] text-cyan-200 transition-opacity"
             style={{ opacity: 0 }}
           />
         </Html>

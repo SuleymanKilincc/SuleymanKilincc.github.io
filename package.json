@@ -8,7 +8,7 @@
     "predev": "npm run sandbox:css && npm run pinpoint:copy",
     "dev": "next dev",
     "prebuild": "npm run sandbox:css && npm run pinpoint:copy",
-    "build": "next build && node scripts/flatten-segments.mjs",
+    "build": "next build && node scripts/flatten-segments.mjs && node scripts/game-meta.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit"
   },
