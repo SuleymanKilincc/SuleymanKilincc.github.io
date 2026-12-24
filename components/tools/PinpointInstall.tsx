@@ -70,7 +70,7 @@ function CodeBlock({ code, file, copy, copied }: { code: string; file?: string; 
 
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-zinc-950/60">
-      <div className="font-geist-mono flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-1.5 text-[11px] text-zinc-500">
+      <div className="font-geist-mono flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-1.5 text-[0.6875rem] text-zinc-500">
         <span>{file ?? 'terminal'}</span>
         <button
           type="button"

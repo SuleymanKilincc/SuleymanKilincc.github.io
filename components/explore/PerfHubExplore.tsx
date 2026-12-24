@@ -121,7 +121,7 @@ export default function PerfHubExplore() {
         <p className="mb-4 mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">{e.subtitle}</p>
       </div>
 
-      <div ref={stage} className="relative -mx-4 scroll-mt-20 sm:-mx-6 lg:h-[calc(100svh-13.5rem)] lg:max-h-[900px] lg:min-h-[500px]">
+      <div ref={stage} className="relative -mx-4 scroll-mt-20 sm:-mx-6 lg:h-[calc(100svh-13.5rem)] lg:max-h-[56.25rem] lg:min-h-[31.25rem]">
         <div
           className={`mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-2 sm:px-6 lg:left-[max(1.5rem,calc(50%-36rem))] lg:top-0 ${edge}`}
           role="group"
@@ -143,7 +143,7 @@ export default function PerfHubExplore() {
         </div>
 
         <div
-          className="h-[52svh] sm:h-[min(540px,80svh)] lg:absolute lg:inset-0 lg:h-auto"
+          className="h-[52svh] sm:h-[min(33.75rem,80svh)] lg:absolute lg:inset-0 lg:h-auto"
           style={inset ? fade(inset) : undefined}
           aria-label={e.canvasLabel}
           role="group"
@@ -184,7 +184,7 @@ export default function PerfHubExplore() {
 
         <aside
           ref={panel}
-          className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:bottom-0 lg:right-[max(1.5rem,calc(50%-36rem))] lg:top-0 lg:w-[320px] lg:overflow-y-auto ${edge}`}
+          className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:bottom-0 lg:right-[max(1.5rem,calc(50%-36rem))] lg:top-0 lg:w-[20rem] lg:overflow-y-auto ${edge}`}
         >
           <h3 className="text-sm font-medium text-zinc-50">{modeInfo.title}</h3>
           <p className={`mt-2 text-sm leading-relaxed text-zinc-400 ${selected ? 'lg:hidden' : ''}`}>{modeInfo.blurb}</p>
@@ -211,9 +211,9 @@ export default function PerfHubExplore() {
             {selected && info ? (
               <>
                 <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                <p className="font-geist-mono mt-3 text-[11px] text-zinc-400">{e.whatTitle}</p>
+                <p className="font-geist-mono mt-3 text-[0.6875rem] text-zinc-400">{e.whatTitle}</p>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-300">{info.what}</p>
-                <p className={`font-geist-mono mt-3 text-[11px] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
+                <p className={`font-geist-mono mt-3 text-[0.6875rem] ${modelled ? 'text-emerald-300' : 'text-zinc-400'}`}>
                   {e.perfhubTitle} · {modelled ? e.modelled : e.notModelled}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-400">{info.role ?? e.notModelledText}</p>

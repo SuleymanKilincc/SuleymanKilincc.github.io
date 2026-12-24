@@ -223,7 +223,7 @@ export default function HalcyonExplore() {
 
       {/* The scene sits straight on the page: no box around it, the full width of the window. */}
       <div
-        className="-mx-4 h-[52svh] sm:-mx-6 sm:h-[min(520px,80svh)] lg:h-[calc(100svh-23rem)] lg:max-h-[600px] lg:min-h-[360px]"
+        className="-mx-4 h-[52svh] sm:-mx-6 sm:h-[min(32.5rem,80svh)] lg:h-[calc(100svh-23rem)] lg:max-h-[37.5rem] lg:min-h-[22.5rem]"
         style={FADE}
         aria-label={h.canvasLabel}
         role="group"
@@ -238,7 +238,7 @@ export default function HalcyonExplore() {
       </div>
 
       <div className="mx-auto mt-3 max-w-6xl">
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
           <div>
             <ul className="flex flex-wrap gap-2">
               {STATIONS.map((id, i) => (
@@ -260,7 +260,7 @@ export default function HalcyonExplore() {
               {selected ? (
                 <>
                   <p className="text-sm font-medium text-zinc-50">{names[selected]}</p>
-                  <p className="font-geist-mono mt-1 text-[11px] text-emerald-300">{pipeline[index].detail}</p>
+                  <p className="font-geist-mono mt-1 text-[0.6875rem] text-emerald-300">{pipeline[index].detail}</p>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-300">{(h.stations as Record<string, string>)[selected]}</p>
                   {note && <p className="mt-2 text-sm leading-relaxed text-zinc-400">{note}</p>}
                 </>
@@ -293,17 +293,17 @@ export default function HalcyonExplore() {
                 />
                 {/* The model keeps writing while the first sentence is spoken */}
                 <div
-                  className="absolute left-0 top-[18px] h-1 rounded-full bg-emerald-300/45"
+                  className="absolute left-0 top-[1.125rem] h-1 rounded-full bg-emerald-300/45"
                   style={{ left: `${pct(TIMELINE.firstToken)}%`, width: `${pct(TIMELINE.writingEnd) - pct(TIMELINE.firstToken)}%` }}
                 />
                 {interruptAt !== null && <div className="absolute -inset-y-1.5 w-0.5 bg-rose-400" style={{ left: `${pct(interruptAt)}%` }} />}
                 <div ref={cursor} className="absolute -inset-y-2 w-0.5 rounded-full bg-zinc-50 shadow-[0_0_6px_rgba(255,255,255,0.8)]" style={{ left: '0%' }} />
                 {/* 0 = the moment the speaker stops */}
-                <div className="font-geist-mono absolute top-6 -translate-x-1/2 text-[10px] text-zinc-400" style={{ left: `${pct(0)}%` }}>
+                <div className="font-geist-mono absolute top-6 -translate-x-1/2 text-[0.625rem] text-zinc-400" style={{ left: `${pct(0)}%` }}>
                   0
                 </div>
               </div>
-              <p className="font-geist-mono mt-9 text-[11px] text-zinc-300">▭ {h.measured}</p>
+              <p className="font-geist-mono mt-9 text-[0.6875rem] text-zinc-300">▭ {h.measured}</p>
 
               <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-xs text-zinc-400 sm:grid-cols-2">
                 {SEGMENTS.map(segment => (
@@ -340,7 +340,7 @@ export default function HalcyonExplore() {
                 {t.featured.halcyon.metrics.map(metric => (
                   <div key={metric.label}>
                     <dt className="font-geist-mono text-sm text-zinc-50">{metric.value}</dt>
-                    <dd className="mt-1 text-[11px] leading-snug text-zinc-400">{metric.label}</dd>
+                    <dd className="mt-1 text-[0.6875rem] leading-snug text-zinc-400">{metric.label}</dd>
                   </div>
                 ))}
               </dl>

@@ -66,7 +66,7 @@ export function ButtonLink({ href, children, variant = 'secondary', external, do
   )
 }
 
-const iconProps = { width: 16, height: 16, 'aria-hidden': true } as const
+const iconProps = { width: '1rem', height: '1rem', 'aria-hidden': true } as const
 
 export function GitHubIcon() {
   return (
@@ -95,7 +95,7 @@ export function MailIcon() {
 
 export function ArrowUpRightIcon() {
   return (
-    <svg {...iconProps} width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <svg {...iconProps} width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path d="M7 17 17 7M7 7h10v10" />
     </svg>
   )
@@ -121,7 +121,7 @@ export function FileIcon() {
 
 export function ArrowDownIcon() {
   return (
-    <svg {...iconProps} width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <svg {...iconProps} width="0.875rem" height="0.875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 5v14M19 12l-7 7-7-7" />
     </svg>
   )

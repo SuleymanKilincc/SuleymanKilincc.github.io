@@ -35,7 +35,7 @@ export default function About() {
             <ol className="relative space-y-8 border-l border-white/10 pl-6">
               {a.timeline.map(item => (
                 <li key={item.what} className="relative">
-                  <span aria-hidden className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-page bg-cyan-300" />
+                  <span aria-hidden className="absolute -left-[1.8125rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-page bg-cyan-300" />
                   <p className="font-geist-mono text-xs text-zinc-400">{item.when}</p>
                   <p className="mt-1 font-medium text-zinc-100">{item.what}</p>
                   <p className="text-sm text-zinc-400">{item.where}</p>

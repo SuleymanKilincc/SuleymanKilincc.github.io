@@ -93,7 +93,7 @@ export default function PromptPanel({
                   row.id === activePinId ? 'border-cyan-300/50 bg-cyan-300/[0.06]' : 'border-white/[0.06] hover:border-white/20'
                 }`}
               >
-                <span className="font-geist-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-[11px] font-semibold text-zinc-950">
+                <span className="font-geist-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-[0.6875rem] font-semibold text-zinc-950">
                   {index + 1}
                 </span>
                 <span className="min-w-0">
@@ -121,7 +121,7 @@ export default function PromptPanel({
       <h3 className="font-geist-mono mt-6 text-xs uppercase tracking-wider text-zinc-400">{labels.prompt}</h3>
       <pre
         aria-live="polite"
-        className="font-geist-mono mt-3 max-h-[340px] min-h-[160px] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 text-[12px] leading-relaxed text-zinc-200"
+        className="font-geist-mono mt-3 max-h-[21.25rem] min-h-[10rem] flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 text-[0.75rem] leading-relaxed text-zinc-200"
       >
         {prompt || <span className="text-zinc-500">{labels.promptEmpty}</span>}
       </pre>

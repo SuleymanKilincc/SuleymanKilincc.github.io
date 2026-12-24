@@ -25,7 +25,7 @@ function Proof({ href, accent, name, value, label, delay, children }: {
         style={{ '--accent': `var(${accent})` } as CSSProperties}
         className="surface block rounded-2xl border border-white/[0.08] p-4 backdrop-blur-md transition duration-300 hover:border-white/20 motion-safe:hover:-translate-y-0.5"
       >
-        <span className="font-geist-mono text-[11px] text-[rgb(var(--accent))]">{name}</span>
+        <span className="font-geist-mono text-[0.6875rem] text-[rgb(var(--accent))]">{name}</span>
         <span className="font-geist-mono mt-1 block text-2xl font-medium text-zinc-50">{value}</span>
         <span className="block text-xs text-zinc-400">{label}</span>
         <span aria-hidden className="mt-3 block">
@@ -54,7 +54,7 @@ export default function HeroProof({ perfhub, paperLantern }: { perfhub: PerfHubF
     <ul aria-label={t.hero.proof.label} className="hidden flex-col gap-3 lg:flex">
       <Proof href="#perfhub" accent="--cyan-400" name={f.perfhub.name} value={percent(perfhub.fittedError, language)} label={f.perfhub.metrics.error} delay={200}>
         <Meter share={Number(perfhub.within10) / 100} />
-        <span className="mt-1.5 block text-[11px] text-zinc-400">{t.hero.proof.within10.replace('{within10}', percent(perfhub.within10, language))}</span>
+        <span className="mt-1.5 block text-[0.6875rem] text-zinc-400">{t.hero.proof.within10.replace('{within10}', percent(perfhub.within10, language))}</span>
       </Proof>
       <Proof href="#halcyon" accent="--violet" name={f.halcyon.name} value={voice.value} label={voice.label} delay={300}>
         <span className="flex h-6 items-center gap-[3px]">

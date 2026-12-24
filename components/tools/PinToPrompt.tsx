@@ -187,7 +187,7 @@ export default function PinToPrompt() {
               onRemovePin={removePin}
               onPointerLeave={restyle}
             />
-            <p className="font-geist-mono mt-2 text-[11px] text-zinc-500">{pinMode ? p.pinHint : p.browseHint}</p>
+            <p className="font-geist-mono mt-2 text-[0.6875rem] text-zinc-500">{pinMode ? p.pinHint : p.browseHint}</p>
           </div>
 
           <PromptPanel
