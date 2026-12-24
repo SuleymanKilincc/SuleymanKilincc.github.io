@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import { PostBody } from '@/components/Blog'
 import { LanguageProvider } from '@/contexts/LanguageContext'
 import { posts, getPost } from '@/content/posts'
+import { searchText } from '@/content/search'
 import { SOCIAL_IMAGE, SITE_URL, alternatesFor } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -18,9 +19,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug)
   if (!post) return {}
+  const search = searchText[post.slug] ?? { title: post.en.title, description: post.en.summary }
+  const signed = `${search.title} · Süleyman Kılınç`
   return {
-    title: `${post.en.title} · Süleyman Kılınç`,
-    description: post.en.summary,
+    // The name is dropped when it would push the title past what a result shows
+    title: signed.length <= 65 ? signed : search.title,
+    description: search.description,
     alternates: alternatesFor(`/blog/${post.slug}`),
     openGraph: {
       title: post.en.title,
