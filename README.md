@@ -31,6 +31,10 @@ Once it is on npm, replace the `file:vendor/...` dependency with a version range
 
 Below the demo, /tools has an install section and a button that loads the real overlay on the page. That button loads `public/tools/pinpoint.global.js`, which `npm run pinpoint:copy` copies from the installed package before every dev run and build (it is not committed).
 
+## Screenshot leak check
+
+`/tools/leak-check` covers sensitive information in a screenshot without uploading it. `lib/leakCheck/` is a copy of the matchers and the reading code from the `tools` repository, where they are measured; change them there. `npm run ocr:copy` puts the OCR engine and its data in `public/ocr/` before every dev run and build (not committed).
+
 ## Structure
 
 ```
@@ -39,7 +43,7 @@ Below the demo, /tools has an install section and a button that loads the real o
 │   ├── page.tsx              section order; fetches PerfHub figures at build time
 │   ├── blog/                 blog index, post pages and rss.xml
 │   ├── courses/              courses page (databases, hardware)
-│   ├── tools/                developer tools page (Pin-to-Prompt)
+│   ├── tools/                developer tools page (Pin-to-Prompt) and tools/leak-check
 │   └── globals.css
 ├── components/
 │   ├── Navbar.tsx            navigation and EN/TR switch

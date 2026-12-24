@@ -544,6 +544,32 @@
       "Runs in your browser"
     ],
     "open": "Open tool",
+    "leak": {
+      "name": "Screenshot leak check",
+      "card": "Find ID numbers, IBAN, cards, API keys and file paths in a screenshot and cover them before you share it.",
+      "back": "All tools",
+      "intro": "Find sensitive information in a screenshot and cover it before you share it. The image is read in your browser and is not uploaded.",
+      "drop": "Drop an image here, paste it with Ctrl+V, or click to choose (PNG, JPEG, WebP).",
+      "hint": "Click a box to turn it off or on. Drag on the image to cover something yourself.",
+      "save": "Download covered PNG",
+      "limits": "Looks for: Turkish ID number, IBAN, card number, Turkish phone number, e-mail, API keys with known prefixes, JWT and user names in file paths. It does not look for names, addresses, faces or QR codes, and it can miss things.",
+      "loading": "Loading the text reader…",
+      "reading": "Reading the image ({i}/{n})…",
+      "result": "{found} found, {covered} covered. Check by eye too.",
+      "failed": "The image could not be read, so nothing was checked. You can still cover areas yourself.",
+      "badFile": "This is not a PNG, JPEG or WebP image that can be opened.",
+      "manual": "Your box",
+      "cats": {
+        "tckn": "Turkish ID number",
+        "iban": "IBAN",
+        "card": "Card number",
+        "phone": "Phone number",
+        "email": "E-mail",
+        "apikey": "API key",
+        "jwt": "Token (JWT)",
+        "path": "User name in a path"
+      }
+    },
     "pin": {
       "name": "Visual Pin-to-Prompt",
       "tag": "UI → prompt for coding agents",
