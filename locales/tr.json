@@ -544,6 +544,32 @@
       "Tarayıcında çalışır"
     ],
     "open": "Aracı aç",
+    "leak": {
+      "name": "Ekran görüntüsü sızıntı kontrolü",
+      "card": "Ekran görüntüsündeki kimlik numarası, IBAN, kart, API anahtarı ve dosya yollarını bulup paylaşmadan önce kapat.",
+      "back": "Tüm araçlar",
+      "intro": "Ekran görüntüsündeki hassas bilgileri paylaşmadan önce bulup kapat. Görüntü tarayıcında okunur, hiçbir yere yüklenmez.",
+      "drop": "Görüntüyü buraya sürükle, Ctrl+V ile yapıştır ya da tıklayıp seç (PNG, JPEG, WebP).",
+      "hint": "Bir kutuyu kapatıp açmak için tıkla. Bir yeri kendin kapatmak için görüntünün üstünde sürükle.",
+      "save": "Kapatılmış PNG indir",
+      "limits": "Aradıkları: TC kimlik numarası, IBAN, kart numarası, Türkiye telefon numarası, e-posta, bilinen ön ekli API anahtarları, JWT ve dosya yollarındaki kullanıcı adları. İsim, adres, yüz ve QR kod aramaz; bulamadığı şeyler olabilir.",
+      "loading": "Metin okuyucu yükleniyor…",
+      "reading": "Görüntü okunuyor ({i}/{n})…",
+      "result": "{found} bulgu, {covered} alan kapalı. Gözle de kontrol et.",
+      "failed": "Görüntü okunamadı, hiçbir şey kontrol edilmedi. Alanları yine de kendin kapatabilirsin.",
+      "badFile": "Bu dosya açılabilen bir PNG, JPEG ya da WebP görüntüsü değil.",
+      "manual": "Senin kutun",
+      "cats": {
+        "tckn": "TC kimlik numarası",
+        "iban": "IBAN",
+        "card": "Kart numarası",
+        "phone": "Telefon numarası",
+        "email": "E-posta",
+        "apikey": "API anahtarı",
+        "jwt": "Jeton (JWT)",
+        "path": "Dosya yolunda kullanıcı adı"
+      }
+    },
     "pin": {
       "name": "Visual Pin-to-Prompt",
       "tag": "Arayüz → kodlama asistanı için prompt",
