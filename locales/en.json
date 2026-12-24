@@ -565,7 +565,7 @@
         "html": "For any other stack, add the tag while you work on the page and take it out before you deploy. data-lang=\"tr\" switches the overlay to Turkish."
       },
       "claudeTitle": "Claude Code: skip copy and paste",
-      "claudeText": "Add the MCP server once. Then press Send in the overlay and tell Claude Code \"fix what I pinned\".",
+      "claudeText": "Add the MCP server once and check that claude mcp list shows it as connected. Then, in your app on localhost, press Send in the overlay and tell Claude Code \"fix what I pinned\".",
       "works": "Selector, DOM path, styles, notes and token count work with any framework or none. React development builds also get the component's file and line.",
       "copy": "Copy",
       "copied": "Copied",
