@@ -565,7 +565,7 @@
         "html": "Başka bir altyapıda, sayfa üzerinde çalışırken etiketi ekle ve yayına almadan önce çıkar. data-lang=\"tr\" overlay'i Türkçe yapar."
       },
       "claudeTitle": "Claude Code: kopyala yapıştırı atla",
-      "claudeText": "MCP sunucusunu bir kez ekle. Sonra overlay'de Gönder'e bas ve Claude Code'a \"işaretlediğimi düzelt\" de.",
+      "claudeText": "MCP sunucusunu bir kez ekle ve claude mcp list çıktısında bağlı göründüğüne bak. Sonra localhost'taki uygulamanda overlay'de Gönder'e bas ve Claude Code'a \"işaretlediğimi düzelt\" de.",
       "works": "Seçici, DOM yolu, stiller, notlar ve token sayısı her framework'te ya da hiçbirinde çalışır. React geliştirme sürümleri ayrıca bileşenin dosya ve satırını da alır.",
       "copy": "Kopyala",
       "copied": "Kopyalandı",

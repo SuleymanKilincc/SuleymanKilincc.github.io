@@ -1,6 +1,5 @@
 // Pin-to-Prompt for the /tools page. The framework-free core comes from the pinpoint-ui package
-// (vendored as a packed tarball in vendor/, see scripts/update-pinpoint.sh); only the demo
-// templates and the preview's stylesheet live in this site.
+// on npm; only the demo templates and the preview's stylesheet live in this site.
 export {
   buildPrompt,
   classList,

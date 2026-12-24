@@ -21,13 +21,7 @@ npm run typecheck
 
 ## pinpoint-ui
 
-The /tools page uses [pinpoint-ui](https://github.com/SuleymanKilincc/pinpoint-ui) for its click-to-prompt core. Until the package is on npm, it is installed from `vendor/pinpoint-ui-<version>.tgz`, the exact file `npm pack` makes, so Netlify needs no access to another repository. To update it from a local clone:
-
-```bash
-scripts/update-pinpoint.sh ../pinpoint-ui
-```
-
-Once it is on npm, replace the `file:vendor/...` dependency with a version range and delete `vendor/` and the script.
+The /tools page uses [pinpoint-ui](https://www.npmjs.com/package/pinpoint-ui) from npm for its click-to-prompt core. To move to a newer release, run `npm install pinpoint-ui@latest` and check /tools before merging.
 
 Below the demo, /tools has an install section and a button that loads the real overlay on the page. That button loads `public/tools/pinpoint.global.js`, which `npm run pinpoint:copy` copies from the installed package before every dev run and build (it is not committed).
 
@@ -63,7 +57,7 @@ Below the demo, /tools has an install section and a button that loads the real o
 
 ## Developer tools
 
-`/tools` lists small tools that run entirely in the browser; the first is Visual Pin-to-Prompt. Its core (`lib/pinToPrompt/`) is plain DOM code with no React, so it can move into the pinpoint-ui package unchanged.
+`/tools` lists small tools that run entirely in the browser; the first is Visual Pin-to-Prompt. Its core comes from the pinpoint-ui package; `lib/pinToPrompt/` keeps only the demo templates, the preview stylesheet and a re-export.
 
 The preview renders markup inside a shadow root with its own Tailwind stylesheet, built from `tailwind.sandbox.config.js` into `public/tools/sandbox.css` by `npm run sandbox:css` (it runs before `dev` and `build`). Pasted code is only known in the browser, so that config lists common utilities ahead of time; arbitrary values like `w-[37px]` are not included. To add a template, add its markup to `lib/pinToPrompt/templates.ts` and its name under `tools.pin.templates` in both locale files.
 
