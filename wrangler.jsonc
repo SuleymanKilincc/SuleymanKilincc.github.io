@@ -6,6 +6,9 @@
   // would switch the extra workers.dev addresses back on.
   "workers_dev": false,
   "preview_urls": false,
+  // Branch builds run `wrangler preview`, which stops with an error without this block.
+  // It stays empty, and with `preview_urls` false a branch preview gets no workers.dev address.
+  "previews": {},
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
