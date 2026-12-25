@@ -62,7 +62,7 @@ Below the demo, /tools has an install section and a button that loads the real o
 ├── content/posts.ts          blog posts (EN and TR)
 ├── contexts/LanguageContext.tsx
 ├── lib/
-│   ├── stadium/              the stadium viewer: model loader, renderer, ray tracer
+│   ├── stadium/              the stadium viewer: model loader, renderer, ray tracer, light, weather, LED screens
 │   ├── perfhubFigures.ts     reads PerfHub's README figures (with a fallback)
 │   ├── cv.ts                 shows the CV buttons only when the PDF exists
 │   └── pinToPrompt/          Pin-to-Prompt core: selectors, styles, prompt, tokens, templates

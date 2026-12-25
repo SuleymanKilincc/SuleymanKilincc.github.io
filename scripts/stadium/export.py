@@ -19,11 +19,20 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import geo  # noqa: E402
+import looks  # noqa: E402
 
 # Light is stored as (value / LIGHT_MAX) ** (1 / GAMMA) in 8 bits
 LIGHT_MAX, GAMMA = 8.0, 2.4
-SKY_MAX = 2.0
 ENV_MAX = 24.0
+SKIES = [f'{t}-{w}' for t in ('morning', 'noon', 'golden', 'dusk', 'night') for w in ('clear', 'cloudy')] + ['overcast']
+
+
+def pack(b, path):
+    raw = b''.join(b.parts)
+    packed = gzip.compress(raw, 9, mtime=0)
+    with open(path, 'wb') as fh:
+        fh.write(packed)
+    return len(raw), len(packed)
 
 
 class Bin:
@@ -126,14 +135,68 @@ def concrete_texture(n=512, seed=5):
     return np.clip(np.stack([gx * 0.5 + 0.5, gy * 0.5 + 0.5, tone], -1), 0, 1)
 
 
+def soften(img, k=9):
+    """A box blur along both axes, for the evenly lit grass."""
+    for axis in (0, 1):
+        img = np.apply_along_axis(lambda r: np.convolve(np.pad(r, k // 2, 'edge'), np.ones(k) / k, 'valid'), axis, img)
+    return img
+
+
+def fit(px, h):
+    k = px.shape[0] // h
+    return px.reshape(h, k, -1, k, 3).mean((1, 3)) if k > 1 else px
+
+
+def export_light(light, names, bake, out):
+    """One of the lights of looks.py: the atlas, the pitch, the reflections, and a file of values per
+    vertex and per seat. Returns where the values are."""
+    folder = os.path.join(bake, light)
+    sizes = []
+    atlas = smooth_atlas(np.load(os.path.join(folder, 'atlas.npy')))
+    full = encode_light(atlas)
+    # Lamps draw fine patterns; a sky does not
+    quality = 92 if light == 'lamps' else 88
+    sizes.append(write_image(os.path.join(out, f'{light}.webp'), dither(full)[::-1], quality))
+    sizes.append(write_image(os.path.join(out, f'{light}-low.webp'), dither((full[:, ::2] + full[:, 1::2]) / 2)[::-1], 86))
+    pitch = soften(np.load(os.path.join(folder, 'pitch.npy'))[..., :3])
+    sizes.append(write_image(os.path.join(out, f'{light}-pitch.webp'), dither(encode_light(pitch))[::-1][::2, ::2].copy(), 95))
+    sizes.append(write_image(os.path.join(out, f'{light}-env.webp'), dither(encode_light(np.load(os.path.join(folder, 'env.npy')), ENV_MAX))[::-1].copy(), 92))
+
+    b = Bin()
+    verts = np.load(os.path.join(folder, 'verts.npz'))
+    ref = {'verts': {}}
+    for name, m in names.items():
+        if m.bake != 'vertex':
+            continue
+        if len(verts[name]) != len(m.arrays()[0]):
+            raise RuntimeError(f'{name}: the light bake is older than the geometry, run bake.py again')
+        ref['verts'][name] = b.add(dither(encode_light(verts[name])))
+    zones = np.load(os.path.join(folder, 'seats.npy'))
+    tint = zones.sum(1) / np.maximum(zones.sum((1, 2)), 1e-6)[:, None]
+    ref['seats'] = b.add(dither(encode_light(zones.mean(-1)), 2))
+    ref['tint'] = b.add(np.round(np.clip(tint, 0, 1) * 255).astype(np.uint8))
+    sizes.append(pack(b, os.path.join(out, f'{light}.dat'))[1])
+    print(f'light {light}: atlas {sizes[0] / 1e3:.0f} KB (low {sizes[1] / 1e3:.0f}), pitch {sizes[2] / 1e3:.0f}, reflections {sizes[3] / 1e3:.0f}, values {sizes[4] / 1e3:.0f}')
+    return ref
+
+
+def export_sky(name, out):
+    """The upper half of a sky, stored against its own brightest value. Returns that value."""
+    px = looks.sky(name)
+    top = float(min(np.percentile(px, 99.97), 12))
+    size = write_image(os.path.join(out, f'{name}.webp'), dither(encode_light(px, top))[::-1], 95)
+    low = write_image(os.path.join(out, f'{name}-low.webp'), dither(encode_light(fit(px, px.shape[0] // 2), top))[::-1], 86)
+    print(f'sky {name}: up to {top:.2f}, {size / 1e3:.0f} KB (low {low / 1e3:.0f})')
+    return round(top, 4)
+
+
 def main(bake, out):
-    os.makedirs(out, exist_ok=True)
+    os.makedirs(os.path.join(out, 'light'), exist_ok=True)
+    os.makedirs(os.path.join(out, 'sky'), exist_ok=True)
     names, lamps = geo.build_all()
     seats = geo.build_seats()
-    verts = np.load(os.path.join(bake, 'verts.npz'))
-    seat_light = np.load(os.path.join(bake, 'seats.npy'))
     b = Bin()
-    meta = {'lightMax': LIGHT_MAX, 'gamma': GAMMA, 'skyMax': SKY_MAX, 'envMax': ENV_MAX, 'meshes': []}
+    meta = {'lightMax': LIGHT_MAX, 'gamma': GAMMA, 'envMax': ENV_MAX, 'meshes': []}
 
     # ---- fixed geometry
     for name, m in names.items():
@@ -146,10 +209,6 @@ def main(bake, out):
                 'idx': b.add(f.astype(np.uint32).ravel(), True)}
         if m.bake in ('atlas', 'pitch'):
             item['lm'] = b.add(np.round(np.clip(lm[:, [0, 2]], 0, 1) * 65535).astype(np.uint16), True)
-        elif m.bake == 'vertex':
-            if len(verts[name]) != len(v):
-                raise RuntimeError(f'{name}: the light bake is older than the geometry, run bake.py again')
-            item['light'] = b.add(dither(encode_light(verts[name])))
         if m.material in ('led', 'net', 'slat'):
             item['uv'] = b.add(uv.astype(np.float32))
         meta['meshes'].append(item)
@@ -157,13 +216,9 @@ def main(bake, out):
     # ---- seats
     q, lo, span = quantise(to_three(seats[:, :3]))
     yaw = np.arctan2(seats[:, 4], seats[:, 3])  # heading of "away from the pitch"
-    lum = seat_light.mean(-1)
-    tint = seat_light.sum(1) / np.maximum(seat_light.sum((1, 2)), 1e-6)[:, None]
     meta['seats'] = {
         'count': len(seats), 'min': lo, 'span': span, 'pos': b.add(q, True),
         'yaw': b.add(np.round((yaw + math.pi) / (2 * math.pi) * 65535).astype(np.uint16), True),
-        'light': b.add(dither(encode_light(lum), 2)),
-        'tint': b.add(np.round(np.clip(tint, 0, 1) * 255).astype(np.uint8)),
         'row': b.add(seats[:, 6].astype(np.uint8), True),
         'number': b.add(seats[:, 7].astype(np.uint8), True),
     }
@@ -223,36 +278,13 @@ def main(bake, out):
         with open(lights_json) as fh:
             meta.update(json.load(fh))
 
-    raw = b''.join(b.parts)
-    packed = gzip.compress(raw, 9, mtime=0)
-    with open(os.path.join(out, 'model.dat'), 'wb') as fh:
-        fh.write(packed)
+    meta['lightSets'] = {light: export_light(light, names, bake, os.path.join(out, 'light')) for light in looks.SETS}
+    meta['skies'] = {name: export_sky(name, os.path.join(out, 'sky')) for name in SKIES}
+    raw, packed = pack(b, os.path.join(out, 'model.dat'))
     with open(os.path.join(out, 'model.json'), 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, separators=(',', ':'))
-    print(f'model {len(raw) / 1e6:.1f} MB raw, {len(packed) / 1e6:.2f} MB packed; json {os.path.getsize(os.path.join(out, "model.json")) / 1e3:.0f} KB')
-
-    # ---- pictures
-    atlas = smooth_atlas(np.load(os.path.join(bake, 'atlas.npy')))
-    rows = geo.ATLAS.y
-    full = encode_light(atlas)
-    for tag, step in (('', 1), ('-low', 2)):
-        px = full if step == 1 else (full[:, ::2] + full[:, 1::2]) / 2
-        img = dither(px)[::-1]
-        for quality in ((92,) if step == 1 else (88,)):
-            size = write_image(os.path.join(out, f'light{tag}.webp'), img, quality)
-            back = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(out, f'light{tag}.webp'), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
-            err = np.abs(np.frombuffer(back, dtype=np.uint8).reshape(img.shape).astype(int) - img.astype(int))
-            print(f'light{tag} q{quality} {size / 1e3:.0f} KB, mean error {err.mean():.2f}, p99 {np.percentile(err, 99):.0f} of 255 (rows used {rows}/{geo.LM_H})')
-    pitch = np.load(os.path.join(bake, 'pitch.npy'))[..., :3]
-    k = np.ones(9) / 9
-    for axis in (0, 1):
-        pitch = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 4, 'edge'), k, 'valid'), axis, pitch)
-    print('pitch light', write_image(os.path.join(out, 'pitch.webp'), dither(encode_light(pitch))[::-1][::2, ::2].copy(), 95))
+    print(f'model {raw / 1e6:.1f} MB raw, {packed / 1e6:.2f} MB packed; json {os.path.getsize(os.path.join(out, "model.json")) / 1e3:.0f} KB')
     print('concrete', write_image(os.path.join(out, 'concrete.webp'), dither(concrete_texture()), 90))
-    for name, top, quality in (('sky', SKY_MAX, 95), ('env', ENV_MAX, 95)):
-        path = os.path.join(bake, name + '.npy')
-        if os.path.exists(path):
-            print(name, write_image(os.path.join(out, name + '.webp'), dither(encode_light(np.load(path), top))[::-1].copy(), quality))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 """The small things the viewer needs besides the light bake:
-the light list, the sky, a reflection panorama from mid-pitch, and the seat's own soft shadows.
+the light list, reflection panoramas from mid-pitch, and the seat's own soft shadows.
 
 blender --background --factory-startup --python scripts/stadium/extras.py -- BAKE_DIR
 """
@@ -14,9 +14,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import geo  # noqa: E402
+import looks  # noqa: E402
 import scene as S  # noqa: E402
 
-out = sys.argv[sys.argv.index('--') + 1]
+out = os.path.abspath(sys.argv[sys.argv.index('--') + 1])
 os.makedirs(out, exist_ok=True)
 t0 = time.time()
 
@@ -88,29 +89,34 @@ def seat_ao():
 seat_ao()
 
 b = S.build(for_bake=False)
-scene = b['scene']
 lights = [[*[round(float(x), 3) for x in (*p, *a)], round(w, 1), round(float(ang), 4), size, *col] for p, a, w, ang, size, col in b['lights']]
+suns = {n: {'dir': d, 'light': [round(v, 4) for v in e]} for n in looks.SETS for d, e in [looks.sun(n) or (None, None)] if d}
 with open(os.path.join(out, 'lights.json'), 'w') as fh:
-    json.dump({'lights': lights, 'albedo': S.ALBEDO, 'emit': S.EMIT}, fh)
-np.save(os.path.join(out, 'sky.npy'), S.sky_image())
+    json.dump({'lights': lights, 'albedo': S.ALBEDO, 'emit': S.EMIT, 'suns': suns}, fh)
 
-cam = bpy.data.cameras.new('env')
-cam.type = 'PANO'
-cam.panorama_type = 'EQUIRECTANGULAR'
-ob = bpy.data.objects.new('env', cam)
-scene.collection.objects.link(ob)
-ob.location = (0, 0, 14)
-ob.rotation_euler = (np.pi / 2, 0, -np.pi / 2)  # looks along +x, z up, as the sky does
-scene.camera = ob
-scene.render.resolution_x, scene.render.resolution_y = 1024, 512
-scene.cycles.samples = 192
-scene.cycles.use_denoising = True
-scene.render.image_settings.file_format = 'OPEN_EXR'
-scene.render.image_settings.color_depth = '32'
-scene.render.filepath = os.path.join(out, 'env.exr')
-bpy.ops.render.render(write_still=True)
-img = bpy.data.images.load(os.path.join(out, 'env.exr'))
-px = np.empty(1024 * 512 * 4, dtype=np.float32)
-img.pixels.foreach_get(px)
-np.save(os.path.join(out, 'env.npy'), px.reshape(512, 1024, 4)[..., :3])
-print(f'done {time.time() - t0:.1f}s', flush=True)
+# What the bowl looks like from mid-pitch under each light, for reflections
+for light in looks.SETS:
+    b = S.build(for_bake=False, light=light)
+    scene = b['scene']
+    cam = bpy.data.cameras.new('env')
+    cam.type = 'PANO'
+    cam.panorama_type = 'EQUIRECTANGULAR'
+    ob = bpy.data.objects.new('env', cam)
+    scene.collection.objects.link(ob)
+    ob.location = (0, 0, 14)
+    ob.rotation_euler = (np.pi / 2, 0, -np.pi / 2)  # looks along +x, z up, as the sky does
+    scene.camera = ob
+    scene.render.resolution_x, scene.render.resolution_y = 1024, 512
+    scene.cycles.samples = 192
+    scene.cycles.use_denoising = True
+    scene.render.image_settings.file_format = 'OPEN_EXR'
+    scene.render.image_settings.color_depth = '32'
+    folder = os.path.join(out, light)
+    os.makedirs(folder, exist_ok=True)
+    scene.render.filepath = os.path.join(folder, 'env.exr')
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(os.path.join(folder, 'env.exr'))
+    px = np.empty(1024 * 512 * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    np.save(os.path.join(folder, 'env.npy'), px.reshape(512, 1024, 4)[..., :3])
+    print(f'reflections {light} done {time.time() - t0:.1f}s', flush=True)

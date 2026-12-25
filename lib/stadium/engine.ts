@@ -3,12 +3,17 @@ import * as THREE from 'three'
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, Pass, RenderPass } from 'postprocessing'
 import { N8AOPostPass } from 'n8ao'
 import { GpuTimer } from './gpuTimer'
-import { Boards, type BoardText } from './boards'
+import { AirPass, Rain, RainPass } from './air'
+import { LightRoom, type MixedLight } from './light'
+import { LiveTracer } from './liveTracer'
+import { lookOf, type Look, type Moment } from './moments'
+import { Show, type ShowText } from './show'
+import { SunShadow } from './sun'
 import { asset, curvePoint, seatAt, type Section, type StadiumModel, type Stand } from './model'
 import { GLASS_FRAGMENT, KIND, SEAT_FRAGMENT, SEAT_VERTEX, SKY_FRAGMENT, SKY_VERTEX, STATIC_FRAGMENT, STATIC_VERTEX, SURFACES, TONE } from './shaders'
 import { Tracer } from './tracer'
 
-export type Quality = 'low' | 'high' | 'ultra'
+export type Quality = 'low' | 'high' | 'ultra' | 'extreme'
 export type Mode = 'stand' | 'sector' | 'seat' | 'view'
 export type EngineEvents = {
   hoverStand?: (stand: Stand | null) => void
@@ -23,14 +28,32 @@ export type EngineEvents = {
   lost?: () => void // the browser took the graphics card away; make a new engine
 }
 
-type Settings = { dpr: number; floor: number; post: boolean; near: number; middle: number; trace: boolean; idleFps: number; text: number }
+type Settings = {
+  dpr: number
+  floor: number
+  post: boolean
+  near: number // metres round the viewer with the finest seats
+  middle: number
+  idleFps: number
+  screen: number // width of the picture on the LED ring
+  feed: number // width of the live camera picture on it, 0 for none
+  shadow: number // width of the sun's shadow picture
+  sun: Record<string, number | string> // how its edges are softened
+  rain: number
+  air: number // steps through the haze per pixel, 0 for a plain veil
+  ao: { samples: number; half: boolean }
+  bloom: number
+  trace: { depth: number; samples: number; budget: number } | null
+  live: boolean // ray tracing while the head turns, too
+}
 const SETTINGS: Record<Quality, Settings> = {
-  low: { dpr: 1.25, floor: 0.7, post: false, near: 0, middle: 4.5, trace: false, idleFps: 20, text: 2048 },
-  high: { dpr: 1.75, floor: 1, post: true, near: 2.2, middle: 10, trace: false, idleFps: 30, text: 4096 },
-  ultra: { dpr: 2, floor: 1, post: true, near: 3, middle: 13, trace: true, idleFps: 30, text: 4096 },
+  low: { dpr: 1.25, floor: 0.7, post: false, near: 0, middle: 4.5, idleFps: 24, screen: 2048, feed: 0, shadow: 2048, sun: { SUN_TAPS: 1 }, rain: 3500, air: 0, ao: { samples: 0, half: true }, bloom: 0, trace: null, live: false },
+  high: { dpr: 1.5, floor: 0.9, post: true, near: 2.2, middle: 9, idleFps: 30, screen: 4096, feed: 640, shadow: 4096, sun: { SUN_TAPS: 6 }, rain: 12_000, air: 0, ao: { samples: 8, half: true }, bloom: 0.2, trace: null, live: false },
+  ultra: { dpr: 2, floor: 1, post: true, near: 3, middle: 13, idleFps: 30, screen: 4096, feed: 960, shadow: 8192, sun: { SUN_WIDTH: '1.0' }, rain: 32_000, air: 28, ao: { samples: 16, half: false }, bloom: 0.3, trace: { depth: 1, samples: 512, budget: 13 }, live: false },
+  extreme: { dpr: 2, floor: 1, post: true, near: 3.4, middle: 15, idleFps: 60, screen: 4096, feed: 1280, shadow: 8192, sun: { SUN_WIDTH: '1.0' }, rain: 60_000, air: 48, ao: { samples: 16, half: false }, bloom: 0.32, trace: { depth: 2, samples: 2048, budget: 22 }, live: true },
 }
 
-const EXPOSURE = 1.18
+const AO = 2.2
 const LAMP = 0.16 // the lamps as seen by the camera; at full strength they would only bloom
 const ORBIT_FOV = 40
 const TAU = Math.PI * 2
@@ -77,15 +100,42 @@ class TracePass extends Pass {
   constructor() {
     super('TracePass')
     this.material = new THREE.ShaderMaterial({
-      uniforms: { tBase: { value: null }, tTrace: { value: null }, tOver: { value: null }, uCount: { value: 1 }, uRow: { value: 0 }, uShare: { value: 0 } },
+      uniforms: { tBase: { value: null }, tTrace: { value: null }, tOver: { value: null }, uCount: { value: 1 }, uRow: { value: 0 }, uShare: { value: 0 }, tTraced: { value: null }, tPlain: { value: null }, uLive: { value: 0 }, tDepth: { value: null }, uClip: { value: new THREE.Vector2() }, uSlope: { value: new THREE.Vector2() } },
       vertexShader: /* glsl */ `void main() { gl_Position = vec4(position.xy, 1.0, 1.0); }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D tBase, tOver;
         uniform highp sampler2D tTrace;
-        uniform float uCount, uRow, uShare;
+        uniform highp sampler2D tTraced, tPlain, tDepth;
+        uniform float uCount, uRow, uShare, uLive;
+        uniform vec2 uClip, uSlope;
+        // The light of the small live picture over the detail of the plain one
+        vec3 relight(vec3 base, ivec2 p) {
+          float z = texelFetch(tDepth, p, 0).r;
+          if (z >= 1.0) return base;
+          vec2 full = vec2(textureSize(tBase, 0)), size = vec2(textureSize(tPlain, 0)), uv = gl_FragCoord.xy / full;
+          float here = uClip.x * uClip.y / (uClip.y - z * (uClip.y - uClip.x)) * length(vec3((uv * 2.0 - 1.0) * uSlope, 1.0));
+          vec2 at = uv * size - 0.5, f = fract(at);
+          ivec2 c = ivec2(floor(at));
+          vec3 t = vec3(0.0), b = vec3(0.0);
+          float w = 0.0;
+          for (int k = 0; k < 4; k++) {
+            ivec2 o = ivec2(k & 1, k >> 1), q = clamp(c + o, ivec2(0), ivec2(size) - 1);
+            vec4 pb = texelFetch(tPlain, q, 0);
+            if (pb.a < 0.0) continue;
+            float s = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) + 0.02;
+            s *= exp(-abs(pb.a - here) / (0.04 * here + 0.03)) + 1e-4;
+            t += texelFetch(tTraced, q, 0).rgb * s;
+            b += pb.rgb * s;
+            w += s;
+          }
+          if (w <= 0.0) return base;
+          return base * mix(vec3(1.0), clamp((t / w + 0.0015) / (b / w + 0.0015), 0.0, 5.0), uLive);
+        }
         void main() {
           ivec2 p = ivec2(gl_FragCoord.xy);
           vec3 base = texelFetch(tBase, p, 0).rgb;
+          if (uLive > 0.0) base = relight(base, p);
+          if (uShare <= 0.0) { gl_FragColor = vec4(base, 1.0); return; }
           vec4 t = texelFetch(tTrace, p, 0) / max(uCount + (gl_FragCoord.y < uRow ? 1.0 : 0.0), 1.0);
           vec4 over = texelFetch(tOver, p, 0);
           vec3 traced = t.rgb + max(1.0 - t.a, 0.0) * base;
@@ -97,7 +147,21 @@ class TracePass extends Pass {
       toneMapped: false,
     })
     this.fullscreenMaterial = this.material
+    this.needsDepthTexture = true
     this.enabled = false
+  }
+  setDepthTexture(t: THREE.Texture) {
+    this.material.uniforms.tDepth.value = t
+  }
+  setLive(from: THREE.WebGLRenderTarget | null, share: number, camera: THREE.PerspectiveCamera) {
+    const u = this.material.uniforms
+    u.uLive.value = from ? share : 0
+    if (!from) return
+    u.tTraced.value = from.textures[0]
+    u.tPlain.value = from.textures[1]
+    u.uClip.value.set(camera.near, camera.far)
+    const tall = Math.tan((camera.fov * Math.PI) / 360)
+    u.uSlope.value.set(tall * camera.aspect, tall)
   }
   set(trace: THREE.Texture, over: THREE.Texture, count: number, row: number, share: number) {
     const u = this.material.uniforms
@@ -116,6 +180,8 @@ class TracePass extends Pass {
 
 type SeatGroup = { mesh: THREE.Mesh; stand: Stand; ids: Uint32Array; place: THREE.InstancedBufferAttribute; mark: THREE.IUniform; dim: THREE.IUniform }
 
+export type EngineOptions = { font: string; reducedMotion: boolean; moment: Moment; events: EngineEvents }
+
 export class StadiumEngine {
   readonly canvas: HTMLCanvasElement
   readonly quality: Quality
@@ -127,19 +193,32 @@ export class StadiumEngine {
   private camera = new THREE.PerspectiveCamera(50, 1, 0.12, 1600)
   private composer: EffectComposer | null = null
   private ao: N8AOPostPass | null = null
+  private rainPass: RainPass | null = null
   private tracePass: TracePass | null = null
   private tracer: Tracer | null = null
   private overlay: THREE.WebGLRenderTarget | null = null
   private overlayFresh = false
-  private boards: Boards
+  private live: LiveTracer | null = null
+  private liveShare = 0
+  private show: Show
+  private feed: { target: THREE.WebGLRenderTarget; camera: THREE.PerspectiveCamera; count: number } | null = null
+  private rain: Rain
+  private room: LightRoom
+  private light: MixedLight | null = null
+  private sun: SunShadow
+  private look: Look
+  private request = 0 // the newest wish for another time of day
+  private lampParts: { colour: THREE.Vector3; full: THREE.Vector3 }[] = []
+  private lit: { attribute: THREE.BufferAttribute; name: string }[] = []
   private timer: GpuTimer
-  private exposure = new THREE.Uniform(EXPOSURE)
+  private exposure = new THREE.Uniform(1)
   private shared: Record<string, THREE.IUniform>
   private groups: SeatGroup[] = []
   private slot: Int32Array // where each seat sits inside its group
   private groupOf: Uint8Array
   private near: { close: THREE.Mesh; middle: THREE.Mesh; marker: THREE.Mesh }
   private hidden: number[] = []
+  private nearSeatsNow: [number[], number[]] = [[], []]
   private junk: { dispose: () => void }[] = []
 
   private mode: Mode = 'stand'
@@ -173,7 +252,7 @@ export class StadiumEngine {
   private abort = new AbortController()
   private disposed = false
 
-  static async create(container: HTMLElement, model: StadiumModel, quality: Quality, options: { font: string; reducedMotion: boolean; events: EngineEvents }) {
+  static async create(container: HTMLElement, model: StadiumModel, quality: Quality, options: EngineOptions) {
     const engine = new StadiumEngine(container, model, quality, options)
     try {
       await engine.loadPictures()
@@ -188,7 +267,7 @@ export class StadiumEngine {
     private container: HTMLElement,
     private model: StadiumModel,
     quality: Quality,
-    private options: { font: string; reducedMotion: boolean; events: EngineEvents },
+    private options: EngineOptions,
   ) {
     this.quality = quality
     this.settings = SETTINGS[quality]
@@ -201,20 +280,37 @@ export class StadiumEngine {
     this.renderer.info.autoReset = false
     this.canvas.addEventListener('webglcontextlost', () => options.events.lost?.(), { signal: this.abort.signal })
     this.timer = new GpuTimer(this.renderer.getContext() as WebGL2RenderingContext)
-    this.boards = new Boards(options.font, Math.min(this.settings.text, this.renderer.capabilities.maxTextureSize), Math.min(8, this.renderer.capabilities.getMaxAnisotropy()))
+    const { capabilities } = this.renderer
+    this.show = new Show(options.font, Math.min(this.settings.screen, capabilities.maxTextureSize), Math.min(8, capabilities.getMaxAnisotropy()))
+    this.room = new LightRoom(this.renderer, model, quality === 'low')
+    this.sun = new SunShadow(Math.min(this.settings.shadow, capabilities.maxTextureSize))
+    this.look = lookOf(options.moment)
     this.shared = {
       uLightMax: { value: model.lightMax },
       uGamma: { value: model.gamma },
       uExposure: this.exposure,
       uTime: { value: 0 },
       uCut: { value: CUT },
-      uEnv: { value: null },
+      uEnv: { value: this.room.env.texture },
       uSky: { value: null },
       uConcrete: { value: null },
-      uScreenText: { value: this.boards.screen },
-      uBoardText: { value: this.boards.board },
-      uLightMap: { value: null },
-      uPitchMap: { value: null },
+      uShow: { value: this.show.screen.texture },
+      uBoards: { value: this.show.boards.texture },
+      uLightMap: { value: this.room.map.texture },
+      uPitchMap: { value: this.room.pitch.texture },
+      uLed: { value: 1 },
+      uWet: { value: 0 },
+      uHaze: { value: new THREE.Vector4() },
+      uAir: { value: 0 },
+      uLamps: { value: 1 },
+      uShadow: { value: this.sun.target.depthTexture },
+      uShadowView: { value: this.sun.view },
+      uShadowSize: { value: this.sun.size },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+      uSunLight: { value: new THREE.Vector3() },
+      uSkyBlur: { value: 0 },
+      uRain: { value: 0 },
+      uRainLight: { value: new THREE.Vector3() },
       uHot: { value: -9 },
       uPicked: { value: -9 },
     }
@@ -226,6 +322,9 @@ export class StadiumEngine {
     this.buildSeats()
     this.near = { close: this.nearSeats(0), middle: this.nearSeats(1), marker: this.nearSeats(this.settings.near ? 0 : 1, 1) }
     this.buildSky()
+    this.rain = new Rain(this.settings.rain, this.shared, this.settings.post, TONE)
+    if (!this.settings.post) this.clear.add(this.rain.mesh)
+    this.buildFeed()
     if (this.settings.post) this.buildPost()
     container.appendChild(this.canvas)
     this.observer = new ResizeObserver(() => this.resize())
@@ -244,7 +343,10 @@ export class StadiumEngine {
   }
 
   private defines(extra: Record<string, number | string> = {}) {
-    return this.settings.post ? extra : { ...extra, TO_SCREEN: 1 }
+    const all: Record<string, number | string> = { ...extra, ...this.settings.sun }
+    if (!this.settings.post) all.TO_SCREEN = 1
+    if (this.settings.air) all.NO_HAZE = 1 // the air is drawn on its own
+    return all
   }
 
   private buildFixed() {
@@ -253,7 +355,11 @@ export class StadiumEngine {
       const g = this.keep(new THREE.BufferGeometry())
       g.setAttribute('position', new THREE.BufferAttribute(m.position, 3))
       g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3, true))
-      if (m.light) g.setAttribute('aLight', new THREE.BufferAttribute(m.light, 3, true))
+      if (m.lit) {
+        const attribute = new THREE.BufferAttribute(new Uint8Array(m.position.length), 3, true)
+        g.setAttribute('aLight', attribute)
+        this.lit.push({ attribute, name: m.name })
+      }
       if (m.lightUv) g.setAttribute('aLightUv', new THREE.BufferAttribute(m.lightUv, 2))
       if (m.uv) g.setAttribute('aUv', new THREE.BufferAttribute(m.uv, 2))
       g.setIndex(new THREE.BufferAttribute(m.index, 1))
@@ -270,10 +376,12 @@ export class StadiumEngine {
         const k = m.material === 'lamp' ? LAMP : 1
         colour = model.emit[m.material].map(v => v * k) as [number, number, number]
         defines.LAMP = 1
-      } else if (m.light) defines.VERTEX_LIGHT = 1
+      } else if (m.lit) defines.VERTEX_LIGHT = 1
       const flag = { [KIND.concrete]: 'CONCRETE', [KIND.grass]: 'GRASS', [KIND.track]: 'TRACK', [KIND.slat]: 'SLAT', [KIND.paving]: 'PAVING' }[kind]
       if (flag) defines[flag] = 1
       if (ROOF.has(m.name)) defines.CUT = 1
+      const albedo = new THREE.Vector3(...colour)
+      if (defines.LAMP) this.lampParts.push({ colour: albedo, full: albedo.clone() })
       const material = this.keep(
         new THREE.ShaderMaterial({
           vertexShader: STATIC_VERTEX,
@@ -281,7 +389,7 @@ export class StadiumEngine {
           uniforms: {
             ...this.shared,
             uLightMap: m.name === 'pitch' ? this.shared.uPitchMap : this.shared.uLightMap,
-            uAlbedo: { value: new THREE.Vector3(...colour) },
+            uAlbedo: { value: albedo },
             uRough: { value: surface?.rough ?? 0.5 },
             uMetal: { value: surface?.metal ?? 0 },
             uKind: { value: seeThrough ? KIND[m.material as 'glass' | 'net'] : kind },
@@ -298,6 +406,7 @@ export class StadiumEngine {
       // The nearest and cheapest things first; the grass shader is the dearest, so it goes last
       mesh.renderOrder = m.name === 'pitch' ? 5 : 2
       ;(seeThrough ? this.clear : this.solid).add(mesh)
+      if (!seeThrough) this.sun.add(mesh, false)
     }
   }
 
@@ -338,11 +447,22 @@ export class StadiumEngine {
   }
 
   private fillSeat(g: THREE.BufferGeometry, k: number, s: number, section: number) {
-    const { position, yaw, light, tint } = this.model.seats
+    const { position, yaw } = this.model.seats
     ;(g.attributes.aPlace.array as Float32Array).set([position[s * 3], position[s * 3 + 1], position[s * 3 + 2], yaw[s]], k * 4)
-    ;(g.attributes.aLightA.array as Uint8Array).set([light[s * 6], light[s * 6 + 1], light[s * 6 + 2], light[s * 6 + 3]], k * 4)
-    ;(g.attributes.aLightB.array as Uint8Array).set([light[s * 6 + 4], light[s * 6 + 5], tint[s * 3], tint[s * 3 + 1]], k * 4)
+    this.lightSeat(g, k, s)
     ;(g.attributes.aSection.array as Float32Array)[k] = section
+  }
+
+  private lightSeat(g: THREE.BufferGeometry, k: number, s: number) {
+    if (!this.light) return
+    const { seats, tint } = this.light
+    const a = g.attributes.aLightA.array as Uint8Array
+    const b = g.attributes.aLightB.array as Uint8Array
+    for (let i = 0; i < 4; i++) a[k * 4 + i] = seats[s * 6 + i]
+    b[k * 4] = seats[s * 6 + 4]
+    b[k * 4 + 1] = seats[s * 6 + 5]
+    b[k * 4 + 2] = tint[s * 3]
+    b[k * 4 + 3] = tint[s * 3 + 1]
   }
 
   private buildSeats() {
@@ -376,6 +496,7 @@ export class StadiumEngine {
       mesh.matrixAutoUpdate = false
       mesh.renderOrder = 1
       this.solid.add(mesh)
+      this.sun.add(mesh, true)
       this.groups.push({ mesh, stand: list[0].stand, ids, place: g.attributes.aPlace as THREE.InstancedBufferAttribute, mark: material.uniforms.uStandMark, dim: material.uniforms.uDim })
     })
   }
@@ -388,6 +509,7 @@ export class StadiumEngine {
     mesh.frustumCulled = false
     mesh.visible = false
     this.solid.add(mesh)
+    if (count > 1) this.sun.add(mesh, true)
     return mesh
   }
 
@@ -434,6 +556,8 @@ export class StadiumEngine {
     touched.forEach(g => (this.groups[g].place.needsUpdate = true))
     this.fillNear(this.near.close, close)
     this.fillNear(this.near.middle, middle)
+    this.nearSeatsNow = [close, middle]
+    this.sun.stale = true
     if (centre) this.tracer?.setNear(close, middle)
   }
 
@@ -450,83 +574,130 @@ export class StadiumEngine {
     const composer = new EffectComposer(this.renderer, { multisampling: 4, frameBufferType: THREE.HalfFloatType })
     composer.addPass(new RenderPass(this.scene, this.camera))
     const ao = new N8AOPostPass(this.scene, this.camera, 512, 512)
-    Object.assign(ao.configuration, { aoSamples: this.quality === 'ultra' ? 16 : 8, denoiseSamples: 4, denoiseRadius: 8, aoRadius: 0.7, distanceFalloff: 0.6, intensity: 2.2, halfRes: true, gammaCorrection: false })
+    const { ao: quality, bloom: glow, air, trace } = this.settings
+    Object.assign(ao.configuration, { aoSamples: quality.samples, denoiseSamples: quality.half ? 4 : 8, denoiseRadius: 8, aoRadius: 0.7, distanceFalloff: 0.6, intensity: AO, halfRes: quality.half, gammaCorrection: false })
     ao.autoDetectTransparency = false
     ao.configuration.transparencyAware = false
     composer.addPass(ao)
     this.ao = ao
-    if (this.settings.trace && Tracer.supported(this.renderer)) {
+    if (trace && Tracer.supported(this.renderer)) {
       this.tracePass = new TracePass()
       composer.addPass(this.tracePass)
       this.overlay = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
     }
-    const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, mipmapBlur: true, luminanceThreshold: 1.1, luminanceSmoothing: 0.6, intensity: 0.22, radius: 0.72 })
+    if (air) composer.addPass(new AirPass(this.camera, this.model.lights, this.shared, air))
+    this.rainPass = new RainPass(this.rain, this.camera)
+    composer.addPass(this.rainPass)
+    const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, mipmapBlur: true, luminanceThreshold: 1.1, luminanceSmoothing: 0.6, intensity: glow, radius: 0.74 })
     composer.addPass(new EffectPass(this.camera, bloom, new ToneEffect(this.exposure)))
     this.composer = composer
   }
 
+  // The stadium's own cameras, whose picture runs on the screens
+  private buildFeed() {
+    const { feed } = this.settings
+    if (!feed) return
+    const target = new THREE.WebGLRenderTarget(feed, Math.round((feed * 9) / 16), { type: THREE.HalfFloatType, samples: 4 })
+    const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.3, 1200)
+    this.feed = { target: this.keep(target), camera, count: 0 }
+    this.show.feed = target.texture
+  }
+
   private async loadPictures() {
-    const loader = new THREE.TextureLoader()
     const low = this.quality === 'low'
-    const [light, pitch, concrete, sky, env] = await Promise.all([low ? 'light-low.webp' : 'light.webp', 'pitch.webp', 'concrete.webp', 'sky.webp', 'env.webp'].map(n => loader.loadAsync(asset(n))))
-    for (const t of [light, pitch]) {
-      t.generateMipmaps = false
-      t.minFilter = THREE.LinearFilter
-      this.keep(t)
-    }
+    const [concrete, use] = await Promise.all([new THREE.TextureLoader().loadAsync(asset('concrete.webp')), this.room.load(this.look)])
     concrete.wrapS = concrete.wrapT = THREE.RepeatWrapping
     concrete.anisotropy = low ? 2 : 8
     this.keep(concrete)
-    this.shared.uLightMap.value = light
-    this.shared.uPitchMap.value = pitch
     this.shared.uConcrete.value = concrete
-    this.shared.uSky.value = this.decodePanorama(sky, this.model.skyMax)
-    this.shared.uEnv.value = this.decodePanorama(env, this.model.envMax)
     if (this.disposed) return
-    if (this.tracePass) this.tracer = new Tracer(this.renderer, this.model, this.shared, LAMP, this.timer, () => this.dropTracer())
+    this.applyLook(this.look, use())
+    if (this.tracePass && this.settings.trace) {
+      this.tracer = new Tracer(this.renderer, this.model, this.light!, this.shared, LAMP, this.defines(), this.settings.trace, this.timer, () => this.dropTracer())
+      this.tracer.dim(this.look.lamps)
+      if (this.settings.live) this.live = new LiveTracer(this.renderer, this.tracer, this.defines(), this.timer)
+    }
+    this.sun.draw(this.renderer, this.shared.uSunDir.value)
     await this.renderer.compileAsync(this.scene, this.camera)
     if (this.disposed) return
     this.raf = requestAnimationFrame(this.frame)
   }
 
-  private dropTracer() {
-    this.tracer?.dispose()
-    this.tracer = null
-    if (this.tracePass) this.tracePass.enabled = false
-    this.options.events.trace?.(null)
+  // ---------------------------------------------------------------- time of day and weather
+
+  // Resolves once the new light is on screen; false if another wish came in between
+  async setMoment(moment: Moment): Promise<boolean> {
+    const mine = ++this.request
+    const look = lookOf(moment)
+    const use = await this.room.load(look)
+    if (mine !== this.request || this.disposed) return false
+    this.fadeOver()
+    this.applyLook(look, use())
+    this.tracer?.setLight(this.light!, look.lamps)
+    if (this.mode === 'view') this.tracer?.setNear(...this.nearSeatsNow)
+    this.live?.reset()
+    this.liveShare = 0
+    this.stir()
+    return true
   }
 
-  // Panoramas travel as 8 bit pictures; the shaders want real light values with blurred levels
-  private decodePanorama(source: THREE.Texture, top: number) {
-    source.generateMipmaps = false
-    source.minFilter = THREE.LinearFilter
-    const image = source.image as HTMLImageElement
-    const float = Boolean(this.renderer.extensions.get('EXT_color_buffer_float') || this.renderer.extensions.get('EXT_color_buffer_half_float'))
-    const target = new THREE.WebGLRenderTarget(image.width, image.height, {
-      type: float ? THREE.HalfFloatType : THREE.UnsignedByteType,
-      generateMipmaps: true,
-      minFilter: THREE.LinearMipmapLinearFilter,
-      wrapS: THREE.RepeatWrapping,
-      depthBuffer: false,
-    })
-    const material = new THREE.ShaderMaterial({
-      uniforms: { t: { value: source }, top: { value: top }, g: { value: this.model.gamma } },
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: 'uniform sampler2D t; uniform float top, g; varying vec2 vUv; void main() { gl_FragColor = vec4(pow(texture2D(t, vUv).rgb, vec3(g)) * top, 1.0); }',
-      depthTest: false,
-    })
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
-    quad.frustumCulled = false
-    const scene = new THREE.Scene()
-    scene.add(quad)
-    this.renderer.setRenderTarget(target)
-    this.renderer.render(scene, new THREE.Camera())
-    this.renderer.setRenderTarget(null)
-    material.dispose()
-    quad.geometry.dispose()
-    source.dispose()
-    this.keep(target)
-    return target.texture
+  // Keeps the old picture for a moment and lets it fade away over the new one
+  private fadeOver() {
+    if (this.options.reducedMotion) return
+    const still = document.createElement('canvas')
+    still.width = this.canvas.width
+    still.height = this.canvas.height
+    still.className = 'pointer-events-none absolute inset-0 h-full w-full'
+    this.draw(0)
+    still.getContext('2d')?.drawImage(this.canvas, 0, 0)
+    this.canvas.after(still)
+    still.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 60, easing: 'ease-in-out', fill: 'both' }).finished.finally(() => still.remove())
+  }
+
+  private applyLook(look: Look, light: MixedLight) {
+    const u = this.shared
+    this.look = look
+    this.light = light
+    for (const { attribute, name } of this.lit) {
+      ;(attribute.array as Uint8Array).set(light.verts[name])
+      attribute.needsUpdate = true
+    }
+    for (const { mesh, ids } of this.groups) {
+      for (let k = 0; k < ids.length; k++) this.lightSeat(mesh.geometry, k, ids[k])
+      mesh.geometry.attributes.aLightA.needsUpdate = mesh.geometry.attributes.aLightB.needsUpdate = true
+    }
+    this.fillNear(this.near.close, this.nearSeatsNow[0])
+    this.fillNear(this.near.middle, this.nearSeatsNow[1])
+    u.uSky.value = this.room.sky!.texture
+    u.uSkyBlur.value = look.sky.blur
+    u.uLed.value = look.led
+    u.uWet.value = look.wet
+    u.uHaze.value.set(...look.haze.colour, look.haze.density)
+    u.uAir.value = look.air
+    u.uLamps.value = look.lamps
+    u.uRain.value = look.rain
+    this.rain.mesh.visible = look.rain > 0
+    if (this.rainPass) this.rainPass.enabled = look.rain > 0
+    // Drops show the light around them, and most of that is the lamps' at night
+    const lamp = 0.24 * look.lamps
+    u.uRainLight.value.set(...look.haze.colour).multiplyScalar(0.7).add(new THREE.Vector3(lamp, lamp, lamp * 1.04))
+    for (const { colour, full } of this.lampParts) colour.copy(full).multiplyScalar(look.lamps)
+    if (look.sun) {
+      const { dir, light: power } = this.model.suns[look.sun.from]
+      u.uSunDir.value.set(dir[0], dir[2], -dir[1]).normalize()
+      u.uSunLight.value.set(...power).multiplyScalar(look.sun.share / Math.PI)
+      this.sun.stale = true
+    } else u.uSunLight.value.set(0, 0, 0)
+  }
+
+  private dropTracer() {
+    this.live?.dispose()
+    this.live = null
+    this.tracer?.dispose()
+    this.tracer = null
+    if (this.ao) this.ao.enabled = true
+    if (this.tracePass) this.tracePass.enabled = false
+    this.options.events.trace?.(null)
   }
 
   // ---------------------------------------------------------------- where the camera goes
@@ -692,8 +863,8 @@ export class StadiumEngine {
     this.scaleBy(1 - step * 0.2)
   }
 
-  setText(text: BoardText) {
-    this.boards.draw(text)
+  setText(text: ShowText) {
+    this.show.setText(text, performance.now() / 1000)
     this.stir()
   }
 
@@ -932,6 +1103,7 @@ export class StadiumEngine {
     this.frameUp()
     const buffer = this.renderer.getDrawingBufferSize(new THREE.Vector2())
     this.tracer?.setSize(buffer.x, buffer.y)
+    this.live?.setSize(buffer.x, buffer.y)
     this.overlay?.setSize(buffer.x, buffer.y)
     this.overlayFresh = false
     this.stir()
@@ -959,14 +1131,73 @@ export class StadiumEngine {
     }
     this.renderer.info.reset()
     if (!tracing) this.timer.begin()
-    if (this.composer) this.composer.render(dt)
-    else this.renderer.render(this.scene, this.camera)
+    this.draw(dt)
     // A card that idles at a low clock also takes long, so only frames that really came late count
     const missed = lag > 21 && lag < 200
     if (idle) this.timer.end(() => {})
     else this.timer.end(ms => this.govern(ms > 15 && missed))
     if (!this.timer.works && !idle && lag < 200) this.govern(lag > 42)
     this.timer.poll()
+  }
+
+  private draw(dt: number) {
+    const { renderer, feed, show } = this
+    if (this.look.sun) this.sun.draw(renderer, this.shared.uSunDir.value)
+    if (feed && show.live && feed.count++ % 2 === 0) this.drawFeed()
+    show.render(renderer, performance.now() / 1000, this.options.reducedMotion, this.exposure.value)
+    if (this.composer) this.composer.render(dt)
+    else {
+      this.rain.aim(this.camera, this.canvas.width, this.canvas.height)
+      renderer.render(this.scene, this.camera)
+    }
+  }
+
+  // One picture from the camera that is on air. Every shot moves slowly, as an operator would.
+  private drawFeed() {
+    const { target, camera: c } = this.feed!
+    const t = this.show.shot
+    const k = t.at / t.length
+    const wave = (k - 0.5) * 2
+    const eye = this.mode === 'view' || this.eye.lengthSq() > 0 ? this.eye : null
+    const shots: (() => void)[] = [
+      () => { // the main camera, high in the west stand
+        c.position.set(0, 24, 66)
+        c.lookAt(wave * 24, 6, -34)
+        c.fov = 40
+      },
+      () => { // over the crossbar
+        c.position.set(-60 + k * 3, 3 + k * 5, wave * 5)
+        c.lookAt(0, 5 - k * 3, 0)
+        c.fov = 48
+      },
+      () => { // hanging on wires above the pitch
+        c.position.set(wave * 22, 15 - k * 4, 10 * Math.cos(k * 2))
+        c.lookAt(52, 9, -8)
+        c.fov = 52
+      },
+      () => { // low along the touchline
+        c.position.set(-30 + k * 22, 1.7, 30)
+        c.lookAt(34, 11, -34)
+        c.fov = 44
+      },
+    ]
+    if (eye) shots.splice(1, 0, () => { // finds the viewer's own seat
+      c.position.copy(eye).multiplyScalar(0.2).setY(9)
+      c.lookAt(eye.x, eye.y - 0.4, eye.z)
+      c.fov = 24 * Math.pow(0.22, ease(clamp(k * 1.25, 0, 1)))
+    })
+    shots[t.index % shots.length]()
+    c.updateProjectionMatrix()
+    c.updateMatrixWorld()
+    const cut = this.shared.uCut.value
+    const before = this.renderer.getRenderTarget()
+    this.shared.uCut.value = 90
+    this.renderer.setRenderTarget(target)
+    this.renderer.setClearColor(0x000000, 1)
+    this.renderer.clear()
+    this.renderer.render(this.scene, c)
+    this.renderer.setRenderTarget(before)
+    this.shared.uCut.value = cut
   }
 
   private move(now: number, dt: number) {
@@ -1041,7 +1272,11 @@ export class StadiumEngine {
     c.updateMatrixWorld()
     this.shared.uCut.value = cut
     // The open bowl is shown brighter than it is from a seat
-    this.exposure.value = EXPOSURE * (1 + 0.45 * smooth(80, CUT, cut))
+    this.exposure.value = this.look.exposure * (1 + (this.look.sun ? 0.1 : 0.45) * smooth(80, CUT, cut))
+    // From above there is far more air in between than from any seat: thin it, or fog hides the stadium
+    const far = 1 - smooth(80, CUT, cut) * Math.min(0.88, this.look.haze.density * 160)
+    this.shared.uHaze.value.w = this.look.haze.density * far
+    this.shared.uAir.value = this.look.air * far
     const after = [position.x, position.y, position.z, yaw, pitch, fov, cut]
     return after.some((v, i) => v !== before[i])
   }
@@ -1052,14 +1287,33 @@ export class StadiumEngine {
 
   // Returns true while there is still ray tracing to do
   private trace(lag: number) {
-    const { tracer, tracePass, overlay } = this
+    const { tracer, tracePass, overlay, live } = this
     if (!tracer || !tracePass || !overlay) return false
-    const rest = this.mode === 'view' && !this.flight && this.still > 0.12
+    if (live) {
+      const seated = this.mode === 'view' && !this.flight && live.ready
+      if (seated && !(tracer.samples || tracer.doneRow)) {
+        live.setSize(this.canvas.width, this.canvas.height)
+        live.step(this.camera)
+        // The first frames are too noisy to show
+        this.liveShare = Math.min(1, Math.max(0, (live.frames - 6) / 24))
+      } else if (!seated) {
+        live.reset()
+        this.liveShare = 0
+      }
+      tracePass.setLive(this.liveShare > 0 ? live.result : null, this.liveShare, this.camera)
+      // Traced light already darkens corners
+      if (this.ao) {
+        this.ao.configuration.intensity = AO * (1 - this.liveShare)
+        this.ao.enabled = this.liveShare < 1
+      }
+    }
+    const rest = this.mode === 'view' && !this.flight && this.still > (live ? 0.6 : 0.12) && (!live || live.frames > 40 || !live.ready)
     if (!rest) {
       if (tracer.samples || tracer.doneRow) tracer.reset()
       if (this.share) this.options.events.trace?.(0)
       this.share = 0
-      tracePass.enabled = false
+      tracePass.enabled = this.liveShare > 0
+      tracePass.set(tracer.target.texture, overlay.texture, 1, 0, 0)
       this.overlayFresh = false
       return false
     }
@@ -1067,14 +1321,15 @@ export class StadiumEngine {
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2())
     tracer.setSize(size.x, size.y)
     if (!this.overlayFresh) this.drawOverlay(overlay)
-    const more = tracer.samples < tracer.maxSamples
-    if (more) tracer.step(this.camera, this.shared.uTime.value, lag)
-    // Few samples are noisy, so they only tint the picture; then the traced light takes over
-    const goal = smooth(1, 26, tracer.samples)
+    const more = tracer.samples < tracer.settings.samples
+    if (more) tracer.step(this.camera, lag)
+    // Few samples are noisy, so they only tint the picture; then the traced light takes over.
+    // The live picture is smooth already and stays until the samples are better than it.
+    const goal = live ? smooth(80, 240, tracer.samples) : smooth(1, 26, tracer.samples)
     this.share = Math.min(goal, this.share + 0.06)
     tracePass.enabled = this.share > 0
     tracePass.set(tracer.target.texture, overlay.texture, tracer.samples, tracer.doneRow, this.share)
-    if (more) this.options.events.trace?.(tracer.samples / tracer.maxSamples)
+    if (more) this.options.events.trace?.(tracer.samples / tracer.settings.samples)
     return more || this.share < goal
   }
 
@@ -1122,15 +1377,14 @@ export class StadiumEngine {
       const until = performance.now() + 90_000
       while ((!this.tracer.ready || this.tracer.samples < samples) && performance.now() < until && !this.disposed) await new Promise(r => setTimeout(r, 50))
     }
-    if (this.composer) this.composer.render(0)
-    else this.renderer.render(this.scene, this.camera)
+    this.draw(0)
     return this.canvas.toDataURL('image/webp', 0.94)
   }
 
   stats() {
     const b = this.renderer.getDrawingBufferSize(new THREE.Vector2())
     const { calls, triangles } = this.renderer.info.render
-    return { quality: this.quality, width: b.x, height: b.y, scale: this.scale, calls, triangles, samples: this.tracer?.samples ?? null, traceReady: this.tracer?.ready ?? null, mode: this.mode, pose: { ...this.pose, position: this.pose.position.toArray() }, flying: Boolean(this.flight) }
+    return { quality: this.quality, width: b.x, height: b.y, scale: this.scale, calls, triangles, samples: this.tracer?.samples ?? null, traceReady: this.tracer?.ready ?? null, live: this.live ? { ...this.live.size, frames: this.live.frames, share: this.liveShare } : null, mode: this.mode, pose: { ...this.pose, position: this.pose.position.toArray() }, flying: Boolean(this.flight) }
   }
 
   dispose() {
@@ -1142,7 +1396,11 @@ export class StadiumEngine {
     this.tracer?.dispose()
     this.overlay?.dispose()
     this.composer?.dispose()
-    this.boards.dispose()
+    this.live?.dispose()
+    this.show.dispose()
+    this.room.dispose()
+    this.sun.dispose()
+    this.rain.dispose()
     for (const x of this.junk) x.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()

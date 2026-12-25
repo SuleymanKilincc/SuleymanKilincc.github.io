@@ -4,12 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { Quality, StadiumEngine } from '@/lib/stadium/engine'
 import { findSeat, loadModel, seatAt, type Section, type StadiumModel, type Stand } from '@/lib/stadium/model'
+import { DEFAULT_MOMENT, parseMoment, type Moment } from '@/lib/stadium/moments'
 import { hasWebGL2, pickQuality, rememberQuality } from '@/lib/stadium/quality'
+import MomentPicker, { MomentButton } from './MomentPicker'
 import StadiumAbout from './StadiumAbout'
 import StadiumMap, { SeatCompass } from './StadiumMap'
 import SeatMap from './SeatMap'
 
-const QUALITIES: Quality[] = ['low', 'high', 'ultra']
+const QUALITIES: Quality[] = ['low', 'high', 'ultra', 'extreme']
+// After a driver reset: start again with less
+const CALMER: Record<Quality, Quality> = { extreme: 'ultra', ultra: 'high', high: 'high', low: 'low' }
 const STANDS: Stand[] = ['west', 'east', 'north', 'south']
 // Block, row and seat of the shortcuts on the first screen
 const QUICK = { halfway: [301, 4, 4], goal: [118, 9, 6], corner: [310, 5, 14], top: [708, 6, 12] } as const
@@ -71,6 +75,8 @@ export default function StadiumShowcase() {
   const [canFull, setCanFull] = useState(false)
   const [coarse, setCoarse] = useState(false)
   const [about, setAbout] = useState(false)
+  const [moment, setMoment] = useState<Moment>(DEFAULT_MOMENT)
+  const [shown, setShown] = useState<Moment | null>(null) // the light the engine shows now
 
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -80,6 +86,8 @@ export default function StadiumShowcase() {
   const opened = useRef(false)
   const losses = useRef(0)
   const seatCard = useRef<HTMLDivElement>(null)
+  const momentNow = useRef(moment)
+  momentNow.current = moment
 
   const turnCone = useCallback((angle: number) => {
     yaw.current = angle
@@ -109,7 +117,10 @@ export default function StadiumShowcase() {
       .then(m => {
         if (gone) return
         // A shared link opens straight in its seat
-        const wanted = new URLSearchParams(window.location.search).get('seat')?.split('-').map(Number)
+        const query = new URLSearchParams(window.location.search)
+        const wanted = query.get('seat')?.split('-').map(Number)
+        const when = parseMoment(query.get('time'), query.get('weather'))
+        if (when && !opened.current) setMoment(when)
         if (wanted?.length === 3 && !opened.current) {
           const seat = findSeat(m, wanted[0], wanted[1], wanted[2])
           if (seat >= 0) {
@@ -132,12 +143,15 @@ export default function StadiumShowcase() {
     if (!model || !quality || !stage.current) return
     let gone = false
     let made: StadiumEngine | null = null
+    const first = momentNow.current
     setTraced(null)
+    setShown(null)
     import('@/lib/stadium/engine')
       .then(({ StadiumEngine }) =>
         StadiumEngine.create(stage.current!, model, quality, {
           font: getComputedStyle(document.body).getPropertyValue('--font-geist') || 'sans-serif',
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          moment: first,
           events: {
             hoverStand: setHotStand,
             hoverSection: setHotSector,
@@ -147,10 +161,9 @@ export default function StadiumShowcase() {
             pickSeat: i => choose.current.seat(i),
             arrive: () => setArrived(true),
             look: turnCone,
-            // After a driver reset: start again, without the ray tracing that may have caused it
             lost: () => {
               if (losses.current++ > 2) return setProblem('load')
-              setQuality(q => (q === 'ultra' ? 'high' : q))
+              setQuality(q => q && CALMER[q])
               setAttempt(a => a + 1)
             },
             trace: share => setTraced(share === null ? null : Math.floor(share * 100)),
@@ -161,6 +174,7 @@ export default function StadiumShowcase() {
         if (gone) return e.dispose()
         made = e
         setProgress(1)
+        setShown(first)
         setEngine(e)
         // For checks and for taking the poster (scripts/stadium/README.md)
         if (process.env.NODE_ENV === 'development') Object.assign(window, { stadium: e })
@@ -172,6 +186,20 @@ export default function StadiumShowcase() {
       setEngine(null)
     }
   }, [model, quality, turnCone, attempt])
+
+  // The old light stays until the new one has loaded
+  useEffect(() => {
+    if (!engine || !shown || (shown.time === moment.time && shown.weather === moment.weather)) return
+    let gone = false
+    engine.setMoment(moment).then(
+      done => done && !gone && setShown(moment),
+      () => !gone && setMoment(shown),
+    )
+    return () => {
+      gone = true
+    }
+  }, [engine, moment, shown])
+  const changing = Boolean(shown) && (shown!.time !== moment.time || shown!.weather !== moment.weather)
 
   // ---- what the engine shows
 
@@ -191,9 +219,10 @@ export default function StadiumShowcase() {
     engine.setText({
       venue: 'SANTIAGO BERNABÉU',
       seat: view ? [up(fill(ui.sector, { n: view.section.n })), up(`${ui.row} ${view.row} · ${ui.seat} ${view.number}`)] : [],
-      ticker: ['SULEYMANKILINC.COM', up(t.showcase.stadium.tag)],
+      words: { home: 'LOCAL', away: 'VISITANTE', ...t.showcase.screen },
+      ads: ['SULEYMANKILINC.COM', 'PERFHUB', 'HALCYON', 'PAPER LANTERN'],
     })
-  }, [engine, view, ui, language, t.showcase.stadium.tag])
+  }, [engine, view, ui, language, t.showcase.screen])
 
   // The panel hides part of the picture while choosing
   useEffect(() => {
@@ -231,14 +260,18 @@ export default function StadiumShowcase() {
     if (engine && step === 2) engine.hotSeat(hotSeat ?? chosen)
   }, [engine, step, place, hotSeat, chosen])
 
-  // The address bar always holds a link to this seat
+  // The address bar always holds a link to this seat and this light
   useEffect(() => {
     if (!model) return
     const url = new URL(window.location.href)
     if (view) url.searchParams.set('seat', `${view.section.n}-${view.row}-${view.number}`)
     else url.searchParams.delete('seat')
+    for (const k of ['time', 'weather'] as const) {
+      if (moment[k] === DEFAULT_MOMENT[k]) url.searchParams.delete(k)
+      else url.searchParams.set(k, moment[k])
+    }
     window.history.replaceState(window.history.state, '', url)
-  }, [model, view])
+  }, [model, view, moment])
 
   useEffect(() => {
     const change = () => setFull(document.fullscreenElement === root.current)
@@ -346,7 +379,7 @@ export default function StadiumShowcase() {
       {/* Tools: graphics, zoom, full screen, about */}
       {model && (
         <div className="absolute left-3 top-[4.25rem] flex flex-col items-start gap-2 sm:left-5 sm:top-20">
-          <div role="group" aria-label={ui.quality} className={`${card} flex items-center gap-0.5 rounded-xl p-1`}>
+          <div role="group" aria-label={ui.quality} className={`${card} relative z-10 flex items-center gap-0.5 rounded-xl p-1`}>
             {QUALITIES.map(q => (
               <button
                 key={q}
@@ -354,16 +387,22 @@ export default function StadiumShowcase() {
                 onClick={() => changeQuality(q)}
                 aria-pressed={quality === q}
                 title={ui.qualityNotes[q]}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 ${
                   quality === q ? 'bg-cyan-300 text-[#04222b]' : 'text-zinc-300 hover:bg-white/10 hover:text-zinc-50'
                 }`}
               >
                 {ui.qualities[q]}
               </button>
             ))}
-            <button type="button" onClick={() => setAbout(true)} aria-label={ui.about} className="rounded-lg px-2.5 py-1.5 text-zinc-300 hover:bg-white/10 sm:hidden">
+            <div className="sm:hidden short:!block">
+              <MomentButton card={card} moment={moment} busy={changing} onChange={setMoment} />
+            </div>
+            <button type="button" onClick={() => setAbout(true)} aria-label={ui.about} className="rounded-lg px-2 py-1.5 text-zinc-300 hover:bg-white/10 sm:hidden">
               <svg {...icon} width={16} height={16}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
             </button>
+          </div>
+          <div className={`${card} hidden rounded-xl p-1 sm:block short:!hidden`}>
+            <MomentPicker moment={moment} busy={changing} onChange={setMoment} />
           </div>
           <div className={`${card} hidden flex-col rounded-xl p-1 sm:flex`}>
             <ToolButton label={ui.zoomIn} onClick={() => engine?.zoom(1)}>
@@ -381,9 +420,9 @@ export default function StadiumShowcase() {
               <svg {...icon}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
             </ToolButton>
           </div>
-          {quality === 'ultra' && engine && step === 3 && (
+          {(quality === 'ultra' || quality === 'extreme') && engine && step === 3 && (
             <p className={`${card} font-geist-mono rounded-lg px-3 py-1.5 text-[0.6875rem] text-zinc-300`}>
-              {!engine.traces ? ui.noTrace : traced !== null && traced >= 100 ? ui.traced : fill(ui.tracing, { n: traced ?? 0 })}
+              {!engine.traces ? ui.noTrace : traced !== null && traced >= 100 ? ui.traced : !traced && quality === 'extreme' ? ui.tracingLive : fill(ui.tracing, { n: traced ?? 0 })}
             </p>
           )}
         </div>

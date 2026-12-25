@@ -1261,6 +1261,7 @@ def smooth_normals(v, f, crease=None):
 
 
 def build_all():
+    ATLAS.__init__()  # building twice must hand out the same strips
     names = {}
 
     def mesh(name, material, bake='vertex'):

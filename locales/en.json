@@ -660,7 +660,7 @@
   },
   "showcase": {
     "title": "Showcase",
-    "subtitle": "Larger 3D pieces that run in the browser. The first one puts you in any seat of a 72,000-seat stadium.",
+    "subtitle": "Larger 3D pieces that run in the browser. The first one puts you in any seat of a 72,000-seat stadium, at the time of day and in the weather you like.",
     "open": "Take a seat",
     "stadium": {
       "name": "Santiago Bernabéu",
@@ -746,12 +746,14 @@
       "qualities": {
         "low": "Low",
         "high": "High",
-        "ultra": "Ultra"
+        "ultra": "Ultra",
+        "extreme": "Extreme"
       },
       "qualityNotes": {
-        "low": "Baked light. For phones and older computers.",
-        "high": "Adds ambient occlusion, bloom and finer seats. For strong phones and most computers.",
-        "ultra": "Adds live path tracing: hold still and shadows and reflections are traced ray by ray. Needs a separate graphics card."
+        "low": "Baked light and the sun's shadows. For phones and older computers.",
+        "high": "Adds ambient occlusion, bloom and a live camera on the screens. For strong phones and most computers.",
+        "ultra": "Adds light shafts in the air, soft sun shadows, and path tracing once you hold still. Needs a separate graphics card.",
+        "extreme": "Path tracing never stops, not even while you look around, and light bounces twice. For top graphics cards."
       },
       "noTrace": "This graphics card cannot path trace in the browser, so you see High.",
       "tracing": "Path tracing {n}%",
@@ -759,7 +761,8 @@
       "about": "About this model",
       "close": "Close",
       "panel": "Seat picker",
-      "plan": "Plan of the stadium"
+      "plan": "Plan of the stadium",
+      "tracingLive": "Path tracing live"
     },
     "about": {
       "title": "How it was made",
@@ -770,7 +773,7 @@
         ],
         [
           "Path-traced light",
-          "Blender Cycles traced the light of 494 lamps, the LED screens and the evening sky through the bowl, and the result is stored on every surface and every seat."
+          "Blender Cycles traced the light of the morning, midday, sunset, dusk and overcast sky, and of the 494 lamps and LED screens, each on its own. The time and weather you pick are mixed from these; the sun's shadows are drawn live."
         ],
         [
           "72,294 seats",
@@ -778,11 +781,41 @@
         ],
         [
           "Live path tracing",
-          "On Ultra, once you hold still, your own graphics card follows light paths through 850,000 triangles and refines the picture."
+          "On Ultra, once you hold still, your own graphics card follows light paths through 850,000 triangles and refines the picture. On Extreme it keeps going while you turn your head."
+        ],
+        [
+          "Sky and screens",
+          "The skies are computed from light scattering in the atmosphere and volumetric clouds. The LED ring runs live graphics, a match clock and pictures from cameras inside the stadium."
         ]
       ],
       "disclaimer": "An independent model made as a portfolio piece. Not affiliated with or endorsed by Real Madrid C.F.; it is not a ticketing tool.",
       "sources": "Sources"
+    },
+    "moment": {
+      "open": "Time and weather",
+      "time": "Time of day",
+      "weather": "Weather",
+      "times": {
+        "morning": "Morning",
+        "noon": "Midday",
+        "golden": "Sunset",
+        "dusk": "Dusk",
+        "night": "Night"
+      },
+      "weathers": {
+        "clear": "Clear",
+        "cloudy": "Partly cloudy",
+        "overcast": "Overcast",
+        "rain": "Rain",
+        "fog": "Fog"
+      }
+    },
+    "screen": {
+      "welcome": "WELCOME",
+      "live": "LIVE",
+      "noise": "MAKE SOME NOISE!",
+      "yours": "YOUR SEAT",
+      "seats": "72,294 SEATS"
     }
   }
 }

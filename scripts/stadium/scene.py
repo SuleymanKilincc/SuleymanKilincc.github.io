@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import geo  # noqa: E402
+import looks  # noqa: E402
 
 # Linear albedo of every material, shared with the web viewer through stadium.json
 ALBEDO = {
@@ -64,52 +65,12 @@ def use_gpu(scene):
 # ---------------------------------------------------------------- sky
 
 
-def sky_image(w=1024, h=512):
-    """Blue hour over Madrid: deep blue overhead, a warm band in the west, thin cloud."""
-    # Blender's equirectangular mapping: the middle column looks along +x, turning clockwise
-    lon = (0.5 - (np.arange(w) + 0.5) / w) * 2 * math.pi
-    lat = (np.arange(h) + 0.5) / h * math.pi - math.pi / 2
-    lon, lat = np.meshgrid(lon, lat)
-    x, y, z = np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)
-    up = np.clip(z, 0, 1)
-    west = np.clip(-y * np.cos(lat), 0, 1)
-    zenith = np.array([0.020, 0.052, 0.165])
-    horizon = np.array([0.105, 0.165, 0.330])
-    warm = np.array([0.95, 0.40, 0.16])
-    k = (1 - up) ** 3.2
-    col = zenith + (horizon - zenith) * k[..., None]
-    col = col + warm * (np.exp(-up / 0.12) * west ** 1.6 * 0.55)[..., None]
-    col = col + np.array([0.45, 0.20, 0.30]) * (np.exp(-((up - 0.16) / 0.10) ** 2) * west * 0.18)[..., None]
-
-    # Thin cloud, from tiling noise on the plane the sky is seen through
-    rng = np.random.default_rng(7)
-    px, py = x / (up + 0.16), y / (up + 0.16)
-    cloud = np.zeros_like(up)
-    amp, freq = 1.0, 0.55
-    for _ in range(6):
-        a = rng.random((64, 64))
-        gx, gy = (px * freq) % 64, (py * freq * 1.9) % 64
-        ix, iy = np.floor(gx).astype(int), np.floor(gy).astype(int)
-        fx, fy = gx - ix, gy - iy
-        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-        ix1, iy1 = (ix + 1) % 64, (iy + 1) % 64
-        n = (a[iy, ix] * (1 - fx) + a[iy, ix1] * fx) * (1 - fy) + (a[iy1, ix] * (1 - fx) + a[iy1, ix1] * fx) * fy
-        cloud += n * amp
-        amp *= 0.55
-        freq *= 2.07
-    cloud = np.clip((cloud / 2.1 - 0.53) / 0.22, 0, 1)
-    cloud = cloud * cloud * (3 - 2 * cloud) * np.clip(up * 5, 0, 1)
-    lit = np.array([0.120, 0.135, 0.230]) + np.array([0.42, 0.17, 0.10]) * (west ** 1.2 * (1 - up) ** 1.5)[..., None]
-    col = col + (lit - col) * (cloud * 0.55)[..., None]
-    # Below the horizon: dark city ground
-    ground = np.array([0.020, 0.022, 0.030])
-    b = np.clip(-z * 14, 0, 1)[..., None]
-    col = col * (1 - b) + ground * b
-    return col
-
-
-def setup_world(scene, strength=1.0):
-    col = sky_image()
+def setup_world(scene, light):
+    """The sky as seen from the stadium, or plain darkness for the lamps on their own."""
+    if light == 'lamps':
+        col = np.zeros((8, 16, 3), dtype=np.float32)
+    else:
+        col = looks.world(light)
     h, w, _ = col.shape
     img = bpy.data.images.new('sky', w, h, float_buffer=True, is_data=False)
     img.colorspace_settings.name = 'Linear Rec.709'
@@ -117,7 +78,7 @@ def setup_world(scene, strength=1.0):
     px[..., :3] = col
     img.pixels.foreach_set(px.ravel())
     img.pack()
-    world = bpy.data.worlds.new('dusk')
+    world = bpy.data.worlds.new('sky')
     scene.world = world
     world.use_nodes = True
     nt = world.node_tree
@@ -126,7 +87,7 @@ def setup_world(scene, strength=1.0):
     bg = nt.nodes.new('ShaderNodeBackground')
     tex = nt.nodes.new('ShaderNodeTexEnvironment')
     tex.image = img
-    bg.inputs['Strength'].default_value = strength
+    bg.inputs['Strength'].default_value = 1
     nt.links.new(tex.outputs['Color'], bg.inputs['Color'])
     nt.links.new(bg.outputs['Background'], out.inputs['Surface'])
     return img
@@ -153,7 +114,7 @@ def emission(name, colour):
     return m
 
 
-def make_materials(for_bake):
+def make_materials(for_bake, powered=True):
     mats = {}
     look = {  # roughness, metallic
         'concrete': (0.85, 0), 'step': (0.8, 0), 'nosing': (0.6, 0), 'soffit': (0.9, 0), 'fascia': (0.45, 0),
@@ -199,7 +160,7 @@ def make_materials(for_bake):
         nt.links.new(b.outputs[0], out.inputs['Surface'])
         mats[name] = m
     for name in EMIT:
-        mats[name] = emission(name, EMIT[name])
+        mats[name] = emission(name, EMIT[name] if powered else (0.02, 0.02, 0.02) if name == 'lamp' else (1e-4, 1e-4, 1e-4))
     m, nt, out = new_material('glass')
     t = nt.nodes.new('ShaderNodeBsdfTransparent')
     if for_bake:
@@ -351,13 +312,29 @@ def light_table(lamps):
     return rows
 
 
-def build(for_bake=False, seat_level=2, near_level=0, eyes=()):
-    """The whole scene. Returns a dict with everything the bake and export steps need."""
+def sunlight(scene, light):
+    from mathutils import Vector
+    s = looks.sun(light)
+    if s is None:
+        return None
+    d, power = s
+    lamp = bpy.data.lights.new('sun', 'SUN')
+    lamp.energy = max(power)
+    lamp.color = [p / max(power) for p in power]
+    lamp.angle = math.radians(0.53)
+    ob = bpy.data.objects.new('sun', lamp)
+    ob.rotation_euler = Vector(d).to_track_quat('Z', 'Y').to_euler()
+    scene.collection.objects.link(ob)
+    return ob
+
+
+def build(for_bake=False, seat_level=2, near_level=0, eyes=(), light='lamps'):
+    """The whole scene under one of the lights in looks.py. Returns everything the other steps need."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     use_gpu(scene)
-    setup_world(scene)
-    mats = make_materials(for_bake)
+    setup_world(scene, light)
+    mats = make_materials(for_bake, light == 'lamps')
     meshes, lamps = geo.build_all()
     seats = geo.build_seats()
     objs = {}
@@ -378,13 +355,13 @@ def build(for_bake=False, seat_level=2, near_level=0, eyes=()):
     lights = bpy.data.collections.new('lights')
     scene.collection.children.link(lights)
     table = light_table(lamps)
-    for i, (p, a, watts, angle, size, colour) in enumerate(table):
+    for i, (p, a, watts, angle, size, colour) in enumerate(table if light == 'lamps' else ()):
         spot(f'light{i}', p, a, watts, angle, size, colour, lights)
     # The lamp faces are only there to be seen; the spots do the lighting
     for name in ('lamps',):
         o = objs[name]
         o.visible_diffuse = o.visible_shadow = o.visible_glossy = False
-    return dict(scene=scene, objs=objs, meshes=meshes, seats=seats, lamps=lamps, lights=table, mats=mats)
+    return dict(scene=scene, objs=objs, meshes=meshes, seats=seats, lamps=lamps, lights=table, mats=mats, sun=sunlight(scene, light))
 
 
 def eye_of(seats, number, row, seat):

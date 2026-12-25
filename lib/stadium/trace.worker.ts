@@ -24,11 +24,13 @@ export type TraceSeatMesh = {
 }
 export type TraceSeats = { count: number; position: Float32Array; yaw: Float32Array; light: Uint8Array; tint: Uint8Array }
 export type TraceInit = { type: 'init'; meshes: TraceMesh[]; seats: TraceSeats; seatMeshes: TraceSeatMesh[]; seatId: number; gamma: number }
+// Another time of day: the same places, other light
+export type TraceLight = { type: 'light'; ticket: number; meshes: (Uint8Array | undefined)[]; light: Uint8Array; tint: Uint8Array }
 export type TraceNear = { type: 'near'; ticket: number; close: Uint32Array; middle: Uint32Array }
 
 // nodes: 4 texels each. tris: 3 texels each. verts: 1 texel each.
 export type Pack = { nodes: Float32Array; tris: Float32Array; verts: Uint32Array; root: number }
-export type TraceReply = { type: 'world'; pack: Pack } | { type: 'near'; ticket: number; pack: Pack; hidden: Uint32Array }
+export type TraceReply = { type: 'world'; pack: Pack } | { type: 'light'; ticket: number; light: Uint32Array } | { type: 'near'; ticket: number; pack: Pack; hidden: Uint32Array }
 
 const MAX_LEAF = 4
 const BINS = 12
@@ -74,19 +76,14 @@ class Soup {
 
   addSeat(seats: TraceSeats, s: number, m: TraceSeatMesh, id: number, gamma: number) {
     const n = m.position.length / 3
+    seatLight(seats, s, m, gamma, this.verts, this.v * 4 + 1, 4)
     const bx = Math.cos(seats.yaw[s])
     const bz = -Math.sin(seats.yaw[s])
     const rx = bz
     const rz = -bx
     const [px, py, pz] = [seats.position[s * 3], seats.position[s * 3 + 1], seats.position[s * 3 + 2]]
-    const zone = zones
-    for (let z = 0; z < 6; z++) zone[z] = Math.pow(seats.light[s * 6 + z] / 255, gamma)
-    const tr = (seats.tint[s * 3] / 255) * 3
-    const tg = (seats.tint[s * 3 + 1] / 255) * 3
-    const tb = 3 - tr - tg
     const raw = Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453
     const seed = floatBits(raw - Math.floor(raw))
-    const inv = 1 / gamma
     for (let k = 0; k < n; k++) {
       const [x, y, z] = [m.position[k * 3], m.position[k * 3 + 1], m.position[k * 3 + 2]]
       const [nx, ny, nz] = [m.normal[k * 3], m.normal[k * 3 + 1], m.normal[k * 3 + 2]]
@@ -94,13 +91,8 @@ class Soup {
       this.position[p] = px + rx * x + bx * z
       this.position[p + 1] = py + y
       this.position[p + 2] = pz + rz * x + bz * z
-      const lum =
-        ((m.zoneA[k * 3] * zone[0] + m.zoneA[k * 3 + 1] * zone[1] + m.zoneA[k * 3 + 2] * zone[2] + m.zoneB[k * 3] * zone[3] + m.zoneB[k * 3 + 1] * zone[4] + m.zoneB[k * 3 + 2] * zone[5]) / 255) *
-        (m.ao[k] / 127)
-      const enc = (t: number) => Math.round(255 * Math.min(1, Math.pow(Math.max(0, lum * t), inv)))
       const o = (this.v + k) * 4
       this.verts[o] = (snorm(rx * nx + bx * nz) | (snorm(ny) << 8) | (snorm(rz * nx + bz * nz) << 16) | ((id + m.part[k]) << 24)) >>> 0
-      this.verts[o + 1] = enc(tr) | (enc(tg) << 8) | (enc(tb) << 16)
       this.verts[o + 2] = seed
       this.verts[o + 3] = (Math.round((x * 0.5 + 0.5) * 65535) | (Math.round((y * 0.5 + 0.5) * 65535) << 16)) >>> 0
     }
@@ -110,6 +102,23 @@ class Soup {
   }
 }
 const zones = new Float64Array(6)
+
+// The light on every vertex of one seat, as three bytes, written to every `step`-th place of `out`
+function seatLight(seats: Pick<TraceSeats, 'light' | 'tint'>, s: number, m: TraceSeatMesh, gamma: number, out: Uint32Array, from: number, step: number) {
+  const zone = zones
+  for (let z = 0; z < 6; z++) zone[z] = Math.pow(seats.light[s * 6 + z] / 255, gamma)
+  const inv = 1 / gamma
+  const r = Math.pow((seats.tint[s * 3] / 255) * 3, inv) * 255
+  const g = Math.pow((seats.tint[s * 3 + 1] / 255) * 3, inv) * 255
+  const b = Math.pow(Math.max(0, 3 - (seats.tint[s * 3] + seats.tint[s * 3 + 1]) / 85), inv) * 255
+  const n = m.ao.length
+  for (let k = 0; k < n; k++) {
+    const { zoneA: p, zoneB: q } = m
+    const lum = ((p[k * 3] * zone[0] + p[k * 3 + 1] * zone[1] + p[k * 3 + 2] * zone[2] + q[k * 3] * zone[3] + q[k * 3 + 1] * zone[4] + q[k * 3 + 2] * zone[5]) / 255) * (m.ao[k] / 127)
+    const e = Math.pow(Math.max(0, lum), inv)
+    out[from + k * step] = Math.min(255, Math.round(e * r)) | (Math.min(255, Math.round(e * g)) << 8) | (Math.min(255, Math.round(e * b)) << 16)
+  }
+}
 
 // A child is a node number, or for a leaf -(first * 8 + count) - 1
 function build(soup: Soup): Pack & { order: Uint32Array } {
@@ -263,10 +272,12 @@ function build(soup: Soup): Pack & { order: Uint32Array } {
 let data: TraceInit
 let seatTris: Uint32Array // where each far seat's triangles ended up
 let perSeat = 0
+let column: Uint32Array // the light word of every vertex
+let spans: number[] = [] // vertices in each mesh
 
 const post = (reply: TraceReply, transfer: Transferable[]) => (self as unknown as Worker).postMessage(reply, transfer)
 
-self.onmessage = (event: MessageEvent<TraceInit | TraceNear>) => {
+self.onmessage = (event: MessageEvent<TraceInit | TraceNear | TraceLight>) => {
   const msg = event.data
   if (msg.type === 'init') {
     data = msg
@@ -281,12 +292,29 @@ self.onmessage = (event: MessageEvent<TraceInit | TraceNear>) => {
     for (const m of data.meshes) soup.addMesh(m)
     const firstTri = soup.i / 3
     for (let s = 0; s < data.seats.count; s++) soup.addSeat(data.seats, s, far, data.seatId, data.gamma)
+    column = new Uint32Array(soup.v)
+    for (let k = 0; k < soup.v; k++) column[k] = soup.verts[k * 4 + 1]
+    spans = data.meshes.map(m => m.position.length / 3)
     data.meshes = []
     const { order, ...pack } = build(soup)
     perSeat = far.index.length / 3
     seatTris = new Uint32Array(data.seats.count * perSeat)
     for (let k = 0; k < order.length; k++) if (order[k] >= firstTri) seatTris[order[k] - firstTri] = k
     post({ type: 'world', pack }, [pack.nodes.buffer, pack.tris.buffer, pack.verts.buffer])
+    return
+  }
+  if (msg.type === 'light') {
+    data.seats.light = msg.light
+    data.seats.tint = msg.tint
+    let v = 0
+    msg.meshes.forEach((light, i) => {
+      if (light) for (let k = 0; k < spans[i]; k++) column[v + k] = light[k * 3] | (light[k * 3 + 1] << 8) | (light[k * 3 + 2] << 16)
+      v += spans[i]
+    })
+    const far = data.seatMeshes[2]
+    for (let s = 0; s < data.seats.count; s++, v += far.ao.length) seatLight(msg, s, far, data.gamma, column, v, 1)
+    const light = column.slice()
+    post({ type: 'light', ticket: msg.ticket, light }, [light.buffer])
     return
   }
   const [a, b] = data.seatMeshes

@@ -25,11 +25,11 @@ function cardName() {
   }
 }
 
-// A first guess; the switch on the page overrules it and is remembered
+// A first guess, which never is Extreme; the switch on the page overrules it and is remembered
 export function pickQuality(): Quality {
   try {
     const saved = localStorage.getItem(KEY)
-    if (saved === 'low' || saved === 'high' || saved === 'ultra') return saved
+    if (saved === 'low' || saved === 'high' || saved === 'ultra' || saved === 'extreme') return saved
   } catch {}
   const card = cardName()
   const cores = navigator.hardwareConcurrency || 4

@@ -42,7 +42,8 @@ export const SURFACES: Record<string, Surface> = {
   grass: { kind: KIND.grass, rough: 0.8, metal: 0 },
 }
 
-// The LED ring is one loop of this many metres, cut into four equal pictures (one per side)
+// The LED ring is one loop of this many metres, cut into four equal pictures (one per side);
+// show.ts draws what runs on it
 export const SCREEN_LOOP = 372.3
 export const SCREEN_TILE = SCREEN_LOOP / 4
 export const SCREEN_TALL = 11
@@ -52,8 +53,9 @@ export const BOARD_TALL = 0.94
 
 export const COMMON = /* glsl */ `
   #define PI 3.14159265359
-  uniform float uLightMax, uGamma, uExposure, uTime;
-  uniform sampler2D uEnv, uSky, uConcrete, uScreenText, uBoardText;
+  uniform float uLightMax, uGamma, uExposure, uTime, uLed, uWet;
+  uniform sampler2D uEnv, uSky, uConcrete, uShow, uBoards;
+  uniform vec4 uHaze; // colour, and how much of it a metre adds
 
   vec3 decodeLight(vec3 c) { return pow(c, vec3(uGamma)) * uLightMax; }
 
@@ -61,8 +63,15 @@ export const COMMON = /* glsl */ `
   vec2 panoramaUv(vec3 d) {
     return vec2(0.5 - atan(-d.z, d.x) / (2.0 * PI), asin(clamp(d.y, -1.0, 1.0)) / PI + 0.5);
   }
-  vec3 skyColour(vec3 d, float lod) { return textureLod(uSky, panoramaUv(d), lod).rgb; }
-  vec3 envColour(vec3 d, float rough) { return textureLod(uEnv, panoramaUv(d), rough * 6.5).rgb; }
+  // The sky picture holds the upper half only; what lies below the horizon is dim ground
+  vec3 skyColour(vec3 d, float lod) {
+    float up = asin(clamp(d.y, -1.0, 1.0)) / (0.5 * PI);
+    vec3 c = textureLod(uSky, vec2(panoramaUv(d).x, max(up, 0.003)), lod).rgb;
+    return mix(c, c * 0.12, smoothstep(0.0, -0.05, up));
+  }
+  // How blurred a panorama looks in a surface this rough: the width of its highlight in texels
+  float blurOf(sampler2D t, float rough) { return log2(max(1.0, rough * rough * 0.25 * float(textureSize(t, 0).x))); }
+  vec3 envColour(vec3 d, float rough) { return textureLod(uEnv, panoramaUv(d), blurOf(uEnv, rough)).rgb; }
 
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -123,7 +132,7 @@ export const COMMON = /* glsl */ `
     tuft *= 1.0 - smoothstep(0.08, 0.5, f);
     blade *= 1.0 - smoothstep(0.015, 0.09, f);
     fine *= 1.0 - smoothstep(0.008, 0.04, f);
-    vec3 col = mix(vec3(0.046, 0.112, 0.021), vec3(0.070, 0.158, 0.033), 0.5 + 0.36 * sheen);
+    vec3 col = mix(vec3(0.034, 0.086, 0.017), vec3(0.053, 0.122, 0.026), 0.5 + 0.36 * sheen);
     col *= 0.86 + 0.28 * broad;
     col *= 1.0 + 0.30 * tuft + 0.75 * blade + 0.5 * fine;
     // Worn, drier turf in the goal mouths and round the penalty spots
@@ -140,52 +149,43 @@ export const COMMON = /* glsl */ `
     return blue * (0.8 + grain);
   }
 
+  // Light-emitting dots, which only show from close by
+  float dots(vec2 uv, float pitch) {
+    #ifdef HAS_DERIVATIVES
+      vec2 q = uv / pitch, w = fwidth(q);
+      float far = smoothstep(0.25, 0.8, max(w.x, w.y));
+      if (far >= 1.0) return 1.0;
+      vec2 g = fract(q) - 0.5;
+      return mix(2.1 * smoothstep(0.46, 0.30, length(g)), 1.0, far);
+    #else
+      return 1.0;
+    #endif
+  }
+  vec3 shown(sampler2D t, vec2 at, vec2 smoothAt) {
+    #ifdef HAS_DERIVATIVES
+      vec3 c = texture2DGradEXT(t, at, dFdx(smoothAt), dFdy(smoothAt)).rgb;
+    #else
+      vec3 c = textureLod(t, at, 0.0).rgb;
+    #endif
+    return pow(c, vec3(2.2));
+  }
   vec3 screenColour(vec2 uv) {
     const float T = ${SCREEN_TILE.toFixed(3)};
+    const float TALL = ${(SIDE_TALL + SCREEN_TALL).toFixed(1)};
     float x = fract(uv.x / T + 0.5);
-    float y = uv.y;
-    float w = x * 2.0 * PI;
-    // Slow silk: a few folded waves of light over deep blue
-    float a = sin(w * 1.0 + uTime * 0.22 + y * 0.32) + 0.6 * sin(w * 2.0 - uTime * 0.31 + y * 0.55 + 1.7);
-    float b = sin(w * 3.0 + uTime * 0.17 - y * 0.42 + a * 0.9);
-    float fold = pow(0.5 + 0.5 * b, 3.0);
-    vec3 col = mix(vec3(0.012, 0.030, 0.17), vec3(0.055, 0.13, 0.72), 0.5 + 0.35 * a);
-    col += vec3(0.30, 0.52, 1.05) * fold * 0.6;
-    col += vec3(0.62, 0.70, 0.95) * pow(0.5 + 0.5 * sin(w * 2.0 + y * 0.8 - uTime * 0.2), 9.0) * 0.4;
     // The two sides show a 6.5 m tall picture, the two ends an 11 m one; both sit in one texture
     float end = mod(floor(uv.x / T + 0.5), 2.0);
-    vec2 at = vec2(x, 1.0 - (y + end * ${SIDE_TALL.toFixed(1)}) / ${(SIDE_TALL + SCREEN_TALL).toFixed(1)});
-    #ifdef HAS_DERIVATIVES
-      vec2 m = vec2(uv.x / T, -y / ${(SIDE_TALL + SCREEN_TALL).toFixed(1)});
-      vec4 ink = texture2DGradEXT(uScreenText, at, dFdx(m), dFdy(m));
-    #else
-      vec4 ink = textureLod(uScreenText, at, 0.0);
-    #endif
-    if (end < 0.5 && y > ${SIDE_TALL.toFixed(1)}) ink = vec4(0.0);
-    col *= 1.0 - 0.55 * ink.g;
-    return mix(col, vec3(3.0, 3.1, 3.4), ink.r);
+    vec3 c = shown(uShow, vec2(x, 1.0 - (uv.y + end * ${SIDE_TALL.toFixed(1)}) / TALL), vec2(uv.x / T, -uv.y / TALL));
+    if (end < 0.5 && uv.y > ${SIDE_TALL.toFixed(1)}) c = vec3(0.0);
+    // Cabinets are never matched perfectly
+    float cabinet = 0.965 + 0.07 * hash12(floor(uv / vec2(1.0, 0.5)));
+    return (c * 2.7 * cabinet + 0.004) * dots(uv, 0.02);
   }
-  vec3 boardColour(vec2 uv, vec3 low, vec3 high) {
-    float x = uv.x / ${BOARD_TILE.toFixed(1)} + uTime * 0.012;
-    float wave = 0.5 + 0.5 * sin(x * 6.2831853 * 2.0 - uv.y * 2.0);
-    vec2 at = vec2(fract(x), 1.0 - uv.y / ${BOARD_TALL.toFixed(2)});
-    #ifdef HAS_DERIVATIVES
-      float ink = texture2DGradEXT(uBoardText, at, vec2(dFdx(x), dFdx(at.y)), vec2(dFdy(x), dFdy(at.y))).r;
-    #else
-      float ink = textureLod(uBoardText, at, 0.0).r;
-    #endif
-    return mix(mix(low, high, wave), vec3(2.5, 2.6, 2.8), ink);
+  vec3 boardColour(vec2 uv) {
+    vec2 at = vec2(uv.x / ${BOARD_TILE.toFixed(1)}, 1.0 - uv.y / ${BOARD_TALL.toFixed(2)});
+    return (shown(uBoards, vec2(fract(at.x), at.y), at) * 2.1 + 0.004) * dots(uv, 0.016);
   }
-
-  vec3 ledColour(int kind, vec2 uv) {
-    vec3 colour;
-    if (kind == ${KIND.screen}) colour = screenColour(uv);
-    else {
-      bool ribbon = kind == ${KIND.ribbon};
-      colour = boardColour(uv, ribbon ? vec3(0.015, 0.05, 0.42) : vec3(0.015, 0.04, 0.26), ribbon ? vec3(0.10, 0.30, 1.30) : vec3(0.08, 0.22, 0.95));
-    }
-    return colour;
-  }
+  vec3 ledColour(int kind, vec2 uv) { return (kind == ${KIND.screen} ? screenColour(uv) : boardColour(uv)) * uLed; }
 
   // Grazing reflections, and how much a rough surface returns of the light around it
   vec3 fresnel(float c, vec3 f0, float rough) {
@@ -198,9 +198,95 @@ export const COMMON = /* glsl */ `
     return f0 * ab.x + ab.y;
   }
 
-  // A trace of air between the camera and the far stand (hardly any in the view from above)
+  // Air between the camera and the far stand (hardly any in the view from above)
   vec3 withHaze(vec3 col, float dist) {
-    return mix(col, vec3(0.105, 0.125, 0.170), 1.0 - exp(-max(0.0, dist - 6.0) * 0.00085));
+    return mix(col, uHaze.rgb, 1.0 - exp(-max(0.0, dist - 6.0) * uHaze.a));
+  }
+
+  // Rain falls through the open roof and is blown a little under its edge
+  float wetness(vec3 p) {
+    vec2 q = abs(p.xz) - vec2(56.9, 37.9) + 8.4;
+    float out_ = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 8.4;
+    return uWet * (1.0 - smoothstep(-1.0, 5.0, out_ + valueNoise(p.xz * 0.6) * 2.0)) * step(p.y, 30.0);
+  }
+`
+
+// The sun: its shadows come from a depth picture taken from the sun's side
+export const SUN = /* glsl */ `
+  uniform highp sampler2D uShadow;
+  uniform mat4 uShadowView; // world to the picture: 0..1 across, 0..1 in depth
+  uniform vec3 uShadowSize; // one texel and one metre in the picture, and its depth in metres
+  uniform vec3 uSunDir, uSunLight; // light in the units of the baked light
+  float shade(vec2 uv, float z) {
+    // Four texels, blended by where the point falls between them
+    vec2 at = uv / uShadowSize.x - 0.5, f = fract(at);
+    vec2 base = (floor(at) + 0.5) * uShadowSize.x;
+    vec4 d = vec4(textureLod(uShadow, base, 0.0).r, textureLod(uShadow, base + vec2(uShadowSize.x, 0.0), 0.0).r,
+      textureLod(uShadow, base + vec2(0.0, uShadowSize.x), 0.0).r, textureLod(uShadow, base + uShadowSize.xx, 0.0).r);
+    vec4 lit = step(vec4(z), d);
+    return mix(mix(lit.x, lit.y, f.x), mix(lit.z, lit.w, f.x), f.y);
+  }
+  vec3 sunPlace(vec3 p) { return (uShadowView * vec4(p, 1.0)).xyz; }
+  bool sunUp() { return uSunLight.r > 0.0; }
+  // Lit or not, without soft edges: good enough for light that has bounced and for dust in the air
+  float sunHard(vec3 p) {
+    vec3 q = sunPlace(p);
+    return all(lessThan(abs(q.xy - 0.5), vec2(0.5))) ? step(q.z, textureLod(uShadow, q.xy, 0.0).r) : 1.0;
+  }
+  float sunSoft(vec3 p, vec3 n, float spin) {
+    float lean = max(dot(n, uSunDir), 0.0);
+    vec3 q = sunPlace(p + n * (0.035 + 0.06 * (1.0 - lean)) + uSunDir * 0.03);
+    if (any(greaterThan(abs(q.xy - 0.5), vec2(0.499)))) return 1.0;
+    float turn = spin * 6.2831853;
+    #ifdef SUN_WIDTH
+      // The sun is a disc: the further away the edge that casts the shadow, the softer it falls
+      float reach = 0.55 * uShadowSize.y, near = 0.0, found = 0.0;
+      for (int k = 0; k < 14; k++) {
+        float r = sqrt((float(k) + 0.5) / 14.0), a = float(k) * 2.3999632 + turn;
+        float d = textureLod(uShadow, q.xy + vec2(cos(a), sin(a)) * r * reach, 0.0).r;
+        if (d < q.z) { near += d; found += 1.0; }
+      }
+      if (found < 0.5) return 1.0;
+      float wide = clamp((q.z - near / found) * uShadowSize.z * 0.0047 * SUN_WIDTH, 0.02, 0.6) * uShadowSize.y;
+      wide = max(wide, uShadowSize.x * 0.8);
+      const int TAPS = 22;
+    #else
+      float wide = max(0.09 * uShadowSize.y, uShadowSize.x);
+      const int TAPS = SUN_TAPS;
+    #endif
+    float sum = 0.0;
+    for (int k = 0; k < TAPS; k++) {
+      float r = sqrt((float(k) + 0.5) / float(TAPS)), a = float(k) * 2.3999632 + turn;
+      sum += shade(q.xy + vec2(cos(a), sin(a)) * r * wide, q.z);
+    }
+    return sum / float(TAPS);
+  }
+  float spinAt(vec2 pixel) { return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715)))); }
+
+  // Everything a surface sends to the eye: the stored light, the sun and what it mirrors.
+  // The path tracer uses this too, to know what the plain picture shows.
+  vec3 shadeSurface(vec3 n, vec3 v, vec3 albedo, float rough, float metal, vec3 light, float sun, float gloss, bool outside, float height) {
+    float c = clamp(dot(n, v), 0.0, 1.0);
+    vec3 f0 = mix(vec3(0.04), albedo, metal), r = reflect(-v, n), mirror;
+    float open = 0.9;
+    if (outside) mirror = skyColour(r, blurOf(uSky, rough));
+    else {
+      mirror = envColour(r, rough);
+      // Hidden corners reflect little: the stored light says how open a place is
+      open = clamp(dot(light, vec3(0.45)) * 1.4 + 0.04, 0.0, 1.0);
+      // That picture was taken over the pitch, but what lies below a railing is concrete
+      mirror = mix(mirror, light * 0.3, smoothstep(0.08, -0.35, r.y) * smoothstep(0.5, 3.0, height));
+    }
+    vec3 colour = mirror * envBrdf(f0, rough, c) * open * gloss + albedo * light * mix(1.0, 0.35, metal);
+    if (sun > 0.0) {
+      float nl = max(dot(n, uSunDir), 0.0), a = max(rough * rough, 0.02);
+      vec3 h = normalize(v + uSunDir);
+      float nh = max(dot(n, h), 0.0), d = nh * nh * (a * a - 1.0) + 1.0, nv = max(c, 0.05);
+      float g = 0.5 / max(nl * sqrt(nv * nv * (1.0 - a * a) + a * a) + nv * sqrt(nl * nl * (1.0 - a * a) + a * a), 1e-3);
+      vec3 shine = (f0 + (1.0 - f0) * pow(1.0 - max(dot(v, h), 0.0), 5.0)) * min(a * a / (d * d) * g, 24.0);
+      colour += uSunLight * sun * nl * (albedo * (1.0 - metal) + shine * gloss);
+    }
+    return colour;
   }
 `
 
@@ -238,8 +324,10 @@ export const STATIC_VERTEX = /* glsl */ `
   uniform float uGamma, uLightMax;
   attribute vec3 aLight;
   attribute vec2 aLightUv, aUv;
-  varying vec3 vPos, vNormal, vLight;
-  varying vec2 vLightUv, vUv2;
+  varying vec3 vPos;
+  centroid varying vec3 vNormal, vLight;
+  centroid varying vec2 vLightUv;
+  varying vec2 vUv2;
   void main() {
     vPos = position;
     vNormal = normal;
@@ -255,13 +343,16 @@ export const STATIC_VERTEX = /* glsl */ `
 export const STATIC_FRAGMENT = /* glsl */ `
   #define HAS_DERIVATIVES
   ${COMMON}
+  ${SUN}
   ${TONE}
   uniform vec3 uAlbedo;
   uniform float uRough, uMetal, uCut;
   uniform int uKind;
   uniform sampler2D uLightMap;
-  varying vec3 vPos, vNormal, vLight;
-  varying vec2 vLightUv, vUv2;
+  varying vec3 vPos;
+  centroid varying vec3 vNormal, vLight;
+  centroid varying vec2 vLightUv;
+  varying vec2 vUv2;
 
   void main() {
     #ifdef CUT
@@ -316,32 +407,55 @@ export const STATIC_FRAGMENT = /* glsl */ `
         albedo *= 1.0 - 0.6 * covered(min(seam, 1.0 - seam), 0.006, px);
         albedo *= 0.88 + 0.24 * hash12(vec2(floor(vUv2.x / 4.2), floor(vPos.y * 0.7)));
       #endif
-      float c = clamp(dot(N, V), 0.0, 1.0);
-      vec3 f0 = mix(vec3(0.04), albedo, uMetal);
-      vec3 R = reflect(-V, N);
-      #if defined(SLAT) || defined(PAVING)
-        vec3 mirror = skyColour(R, rough * 6.5);
-        float open = 0.9;
-      #else
-        vec3 mirror = envColour(R, rough);
-        // Hidden corners reflect little: the baked light says how open a place is
-        float open = clamp(dot(light, vec3(0.45)) * 1.4 + 0.04, 0.0, 1.0);
-        // That picture was taken over the pitch, but what lies below a railing is concrete
-        #ifndef GRASS
-          mirror = mix(mirror, light * 0.3, smoothstep(0.08, -0.35, R.y) * smoothstep(0.5, 3.0, vPos.y));
-        #endif
-      #endif
-      vec3 spec = mirror * envBrdf(f0, rough, c) * open;
+      float gloss = 1.0;
       #ifdef GRASS
-        spec *= 0.25;
+        gloss = 0.25;
       #endif
-      colour = albedo * (1.0 - uMetal) * light + spec + albedo * uMetal * light * 0.35;
+      #if defined(GRASS) || defined(TRACK) || defined(CONCRETE)
+        if (uWet > 0.0 && N.y > 0.5) {
+          float wet = wetness(vPos);
+          float pool = smoothstep(0.45, 0.75, valueNoise(vPos.xz * 0.55) * 0.7 + valueNoise(vPos.xz * 2.1) * 0.3);
+          #ifdef GRASS
+            albedo *= 1.0 - 0.32 * wet;
+            gloss = mix(gloss, 0.8, wet);
+            rough = mix(rough, 0.42, wet);
+          #else
+            albedo *= 1.0 - 0.5 * wet;
+            rough = mix(rough, mix(0.34, 0.06, pool), wet);
+          #endif
+        }
+      #endif
+      float sun = 0.0;
+      if (sunUp() && dot(N, uSunDir) > 0.0) sun = sunSoft(vPos, N, spinAt(gl_FragCoord.xy));
+      #if defined(SLAT) || defined(PAVING)
+        colour = shadeSurface(N, V, albedo, rough, uMetal, light, sun, gloss, true, vPos.y);
+      #elif defined(GRASS)
+        colour = shadeSurface(N, V, albedo, rough, uMetal, light, sun, gloss, false, 0.0);
+      #else
+        colour = shadeSurface(N, V, albedo, rough, uMetal, light, sun, gloss, false, vPos.y);
+      #endif
     #endif
     #ifndef NO_HAZE
       colour = withHaze(colour, dist * (1.0 - 0.8 * smoothstep(40.0, 80.0, cameraPosition.y)));
     #endif
     ${OUTPUT}
   }
+`
+
+// ------------------------------------------------------------------ seen from the sun
+
+export const SHADOW_STATIC_VERTEX = /* glsl */ `
+  void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
+`
+export const SHADOW_SEAT_VERTEX = /* glsl */ `
+  attribute vec4 aPlace;
+  void main() {
+    vec3 back = vec3(cos(aPlace.w), 0.0, -sin(aPlace.w)), right = vec3(back.z, 0.0, -back.x);
+    gl_Position = projectionMatrix * viewMatrix * vec4(aPlace.xyz + right * position.x + vec3(0, position.y, 0) + back * position.z, 1.0);
+  }
+`
+export const SHADOW_FRAGMENT = /* glsl */ `
+  void main() { gl_FragColor = vec4(1.0); }
 `
 
 // ------------------------------------------------------------------ see-through parts
@@ -351,8 +465,10 @@ export const GLASS_FRAGMENT = /* glsl */ `
   ${COMMON}
   ${TONE}
   uniform int uKind;
-  varying vec3 vPos, vNormal, vLight;
-  varying vec2 vLightUv, vUv2;
+  varying vec3 vPos;
+  centroid varying vec3 vNormal, vLight;
+  centroid varying vec2 vLightUv;
+  varying vec2 vUv2;
   void main() {
     vec3 V = normalize(cameraPosition - vPos);
     vec3 N = normalize(vNormal);
@@ -388,7 +504,8 @@ export const SEAT_VERTEX = /* glsl */ `
   attribute vec4 aLightB;
   attribute vec3 aZoneA, aZoneB;
   attribute float aAo, aPart;
-  varying vec3 vPos, vNormal, vLight;
+  varying vec3 vPos;
+  centroid varying vec3 vNormal, vLight;
   varying vec2 vLocal;
   varying float vPart, vSeed, vMark;
   void main() {
@@ -409,10 +526,12 @@ export const SEAT_VERTEX = /* glsl */ `
 
 export const SEAT_FRAGMENT = /* glsl */ `
   ${COMMON}
+  ${SUN}
   ${TONE}
   uniform vec3 uAlbedo;
   uniform float uRough, uDim;
-  varying vec3 vPos, vNormal, vLight;
+  varying vec3 vPos;
+  centroid varying vec3 vNormal, vLight;
   varying vec2 vLocal;
   varying float vPart, vSeed, vMark;
   void main() {
@@ -433,13 +552,14 @@ export const SEAT_FRAGMENT = /* glsl */ `
         rough += (scuff - 0.5) * 0.14;
       }
     #endif
-    float c = clamp(dot(N, V), 0.0, 1.0);
-    float open = clamp(dot(vLight, vec3(0.45)) * 1.3 + 0.05, 0.0, 1.0);
-    vec3 spec = envColour(reflect(-V, N), rough) * envBrdf(vec3(0.045), rough, c) * open;
-    vec3 colour = albedo * vLight + spec;
+    float sun = 0.0;
+    if (sunUp() && dot(N, uSunDir) > 0.0) sun = sunSoft(vPos, N, spinAt(gl_FragCoord.xy));
+    vec3 colour = shadeSurface(N, V, albedo, rough, 0.0, vLight, sun, 1.0, false, 0.0);
     colour *= uDim;
     colour += vMark * (vec3(0.03, 0.30, 0.36) * (0.35 + 0.65 * max(N.y, 0.0)) + vec3(0.02, 0.09, 0.11));
-    colour = withHaze(colour, dist * (1.0 - 0.8 * smoothstep(40.0, 80.0, cameraPosition.y)));
+    #ifndef NO_HAZE
+      colour = withHaze(colour, dist * (1.0 - 0.8 * smoothstep(40.0, 80.0, cameraPosition.y)));
+    #endif
     ${OUTPUT}
   }
 `
@@ -457,9 +577,20 @@ export const SKY_VERTEX = /* glsl */ `
 export const SKY_FRAGMENT = /* glsl */ `
   ${COMMON}
   ${TONE}
+  uniform vec3 uSunDir, uSunLight;
+  uniform float uSkyBlur;
   varying vec3 vDir;
   void main() {
-    vec3 colour = skyColour(normalize(vDir), 0.0);
+    vec3 d = normalize(vDir);
+    vec3 colour = skyColour(d, uSkyBlur);
+    if (uSunLight.r > 0.0) {
+      // The sun's disc, twice its real size as a camera's glare makes it, and the glow round it
+      float a = acos(clamp(dot(d, uSunDir), -1.0, 1.0));
+      colour += uSunLight * (30.0 * smoothstep(0.0095, 0.0075, a) + 1.2 * exp(-a * 42.0) + 0.16 * exp(-a * 9.0));
+    }
+    #ifndef NO_HAZE
+      colour = mix(colour, uHaze.rgb, 1.0 - exp(-uHaze.a * 120.0 / max(d.y + 0.15, 0.15)));
+    #endif
     ${OUTPUT}
   }
 `

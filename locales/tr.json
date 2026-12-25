@@ -660,7 +660,7 @@
   },
   "showcase": {
     "title": "Showcase",
-    "subtitle": "Tarayıcıda çalışan büyük 3D işler. İlki seni 72 bin koltuklu bir stadyumda istediğin koltuğa oturtuyor.",
+    "subtitle": "Tarayıcıda çalışan büyük 3D işler. İlki seni 72 bin koltuklu bir stadyumda, istediğin saatte ve havada istediğin koltuğa oturtuyor.",
     "open": "Koltuğunu seç",
     "stadium": {
       "name": "Santiago Bernabéu",
@@ -746,12 +746,14 @@
       "qualities": {
         "low": "Low",
         "high": "High",
-        "ultra": "Ultra"
+        "ultra": "Ultra",
+        "extreme": "Extreme"
       },
       "qualityNotes": {
-        "low": "Önceden hesaplanmış ışık. Telefonlar ve eski bilgisayarlar için.",
-        "high": "Ortam gölgeleme (AO), ışık parlaması ve ayrıntılı koltuklar ekler. Güçlü telefonlar ve çoğu bilgisayar için.",
-        "ultra": "Canlı path tracing ekler: durduğunda gölge ve yansımalar ışın ışın hesaplanır. Harici ekran kartı ister."
+        "low": "Önceden hesaplanmış ışık ve güneş gölgesi. Telefonlar ve eski bilgisayarlar için.",
+        "high": "Ortam gölgeleme (AO), ışık parlaması ve ekranlarda canlı kamera ekler. Güçlü telefonlar ve çoğu bilgisayar için.",
+        "ultra": "Havada ışık huzmeleri, yumuşak güneş gölgeleri ve durduğunda path tracing ekler. Harici ekran kartı ister.",
+        "extreme": "Path tracing sen bakınırken de hiç durmaz; ışık iki kez seker. Üst seviye ekran kartları için."
       },
       "noTrace": "Bu ekran kartı tarayıcıda path tracing yapamıyor; High görüntüsünü görüyorsun.",
       "tracing": "Path tracing %{n}",
@@ -759,7 +761,8 @@
       "about": "Model hakkında",
       "close": "Kapat",
       "panel": "Koltuk seçimi",
-      "plan": "Stadyum planı"
+      "plan": "Stadyum planı",
+      "tracingLive": "Path tracing canlı"
     },
     "about": {
       "title": "Nasıl yapıldı",
@@ -770,7 +773,7 @@
         ],
         [
           "Path tracing ile ışık",
-          "Blender Cycles 494 lambanın, LED ekranların ve akşam göğünün ışığını stadyumun içinde izledi; sonuç her yüzeye ve her koltuğa kaydedildi."
+          "Blender Cycles sabahın, öğlenin, gün batımının, alacakaranlığın, kapalı göğün ve 494 lambayla LED ekranların ışığını ayrı ayrı izledi. Seçtiğin saat ve hava bunların karışımından oluşur; güneşin gölgesi canlı çizilir."
         ],
         [
           "72.294 koltuk",
@@ -778,11 +781,41 @@
         ],
         [
           "Canlı path tracing",
-          "Ultra'da durduğun anda kendi ekran kartın 850 bin üçgenin içinde ışık yollarını izleyip görüntüyü inceltir."
+          "Ultra'da durduğun anda kendi ekran kartın 850 bin üçgenin içinde ışık yollarını izleyip görüntüyü inceltir. Extreme'de bu, başını çevirirken de sürer."
+        ],
+        [
+          "Gökyüzü ve ekranlar",
+          "Gökler atmosferdeki ışık saçılmasından ve hacimli bulutlardan hesaplandı. LED halkada canlı grafikler, maç saati ve stadyumun içindeki kameralardan görüntü döner."
         ]
       ],
       "disclaimer": "Portfolyo için yapılmış bağımsız bir model. Real Madrid C.F. ile bağlantısı yoktur, onun tarafından onaylanmamıştır; bilet aracı değildir.",
       "sources": "Kaynaklar"
+    },
+    "moment": {
+      "open": "Saat ve hava",
+      "time": "Günün saati",
+      "weather": "Hava",
+      "times": {
+        "morning": "Sabah",
+        "noon": "Öğle",
+        "golden": "Gün batımı",
+        "dusk": "Alacakaranlık",
+        "night": "Gece"
+      },
+      "weathers": {
+        "clear": "Açık",
+        "cloudy": "Parçalı bulutlu",
+        "overcast": "Kapalı",
+        "rain": "Yağmurlu",
+        "fog": "Sisli"
+      }
+    },
+    "screen": {
+      "welcome": "HOŞ GELDİN",
+      "live": "CANLI",
+      "noise": "SESİNİ DUYUR!",
+      "yours": "SENİN KOLTUĞUN",
+      "seats": "72.294 KOLTUK"
     }
   }
 }

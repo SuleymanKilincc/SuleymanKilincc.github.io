@@ -1,7 +1,8 @@
 """Path-traces the light falling on every surface and saves it as numpy arrays.
 
-blender --background --factory-startup --python scripts/stadium/bake.py -- OUT_DIR part [part ...]
-parts: atlas pitch verts seats   (SPP sets the samples per point)
+blender --background --factory-startup --python scripts/stadium/bake.py -- OUT_DIR LIGHT part [part ...]
+LIGHT: one of looks.SETS, saved in its own folder; parts: atlas pitch verts seats   (SPP sets the
+samples per point)
 
 What is stored is the diffuse light divided by pi: multiply by the albedo to get the colour.
 """
@@ -18,12 +19,13 @@ import geo  # noqa: E402
 import scene as S  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:]
-out, parts = args[0], args[1:]
+light, parts = args[1], args[2:]
+out = os.path.join(args[0], light)
 os.makedirs(out, exist_ok=True)
 SPP = int(os.environ.get('SPP', 64))
 
 t0 = time.time()
-b = S.build(for_bake=True)
+b = S.build(for_bake=True, light=light)
 scene, objs = b['scene'], b['objs']
 scene.cycles.samples = SPP
 scene.cycles.use_denoising = False
@@ -44,14 +46,31 @@ def select(ob):
     bpy.context.view_layer.objects.active = ob
 
 
-def bake(ob, target, **kw):
+def bake(ob, target, part, **kw):
     select(ob)
     t = time.time()
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target=target, use_clear=False, **kw)
-    print(f'baked {ob.name} {time.time() - t:.1f}s', flush=True)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter=part, target=target, use_clear=False, **kw)
+    print(f'baked {light} {ob.name} {time.time() - t:.1f}s', flush=True)
+
+
+def passes():
+    """Sky and lamps count whole. The sun counts only after its first bounce: the viewer adds the rest."""
+    sun, background = b['sun'], scene.world.node_tree.nodes['Background'].inputs['Strength']
+    if sun:
+        sun.hide_render = True
+    yield {'DIRECT', 'INDIRECT'}
+    if sun:
+        sun.hide_render = False
+        background.default_value = 0
+        yield {'INDIRECT'}
+        background.default_value = 1
 
 
 def to_image(names, w, h, file):
+    np.save(os.path.join(out, file + '.npy'), sum(image_pass(names, w, h, file, part) for part in passes()))
+
+
+def image_pass(names, w, h, file, part):
     img = bpy.data.images.new(file, w, h, float_buffer=True, alpha=True)
     img.colorspace_settings.name = 'Non-Color'
     img.pixels.foreach_set(np.zeros(w * h * 4, dtype=np.float32))
@@ -63,10 +82,10 @@ def to_image(names, w, h, file):
         node.image = img
         mat.node_tree.nodes.active = node
         ob.data.materials[0] = mat
-        bake(ob, 'IMAGE_TEXTURES', margin=2, margin_type='EXTEND')
+        bake(ob, 'IMAGE_TEXTURES', part, margin=2, margin_type='EXTEND')
     px = np.empty(w * h * 4, dtype=np.float32)
     img.pixels.foreach_get(px)
-    np.save(os.path.join(out, file + '.npy'), px.reshape(h, w, 4))
+    return px.reshape(h, w, 4)
 
 
 def to_verts(ob):
@@ -74,10 +93,13 @@ def to_verts(ob):
     attr = me.color_attributes.new('light', 'FLOAT_COLOR', 'POINT')
     me.color_attributes.active_color = attr
     me.color_attributes.render_color_index = me.color_attributes.active_color_index
-    bake(ob, 'VERTEX_COLORS')
-    px = np.empty(len(me.vertices) * 4, dtype=np.float32)
-    me.color_attributes['light'].data.foreach_get('color', px)
-    return px.reshape(-1, 4)[:, :3]
+    total = 0
+    for part in passes():
+        bake(ob, 'VERTEX_COLORS', part)
+        px = np.empty(len(me.vertices) * 4, dtype=np.float32)
+        me.color_attributes['light'].data.foreach_get('color', px)
+        total = total + px.reshape(-1, 4)[:, :3]
+    return total
 
 
 def ghost(ob):

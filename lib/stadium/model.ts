@@ -10,7 +10,7 @@ export type MeshData = {
   normal: Int8Array
   index: Uint32Array
   lightUv?: Float32Array // into the light atlas, or the pitch's own light picture
-  light?: Uint8Array // encoded light per vertex
+  lit: boolean // takes its light per vertex, from LightValues
   uv?: Float32Array // metres, for LEDs, nets and slats
 }
 
@@ -46,8 +46,6 @@ export type StadiumModel = {
     count: number
     position: Float32Array
     yaw: Float32Array // direction that points away from the pitch, as an angle in the ground plane
-    light: Uint8Array // six encoded values per seat, see seat_mesh in geo.py
-    tint: Uint8Array // share of red, green and blue
     row: Uint8Array
     number: Uint8Array
   }
@@ -57,10 +55,20 @@ export type StadiumModel = {
   emit: Record<string, [number, number, number]>
   lightMax: number
   gamma: number
-  skyMax: number
+  suns: Record<string, { dir: [number, number, number]; light: [number, number, number] }> // direction in Blender's axes
+  skies: Record<string, number> // the value that white stands for in each sky
+  lightSets: Record<string, LightRefs>
   envMax: number
   eye: number
   curve: { a: number; b: number; r: number; arc: number }
+}
+
+export type LightRefs = { verts: Record<string, Ref>; seats: Ref; tint: Ref }
+// The light of one source on everything that has no light picture
+export type LightValues = {
+  verts: Record<string, Uint8Array> // encoded, per vertex
+  seats: Uint8Array // six encoded values per seat, see seat_mesh in geo.py
+  tint: Uint8Array // share of red, green and blue
 }
 
 const BASE = '/showcase/bernabeu'
@@ -140,7 +148,7 @@ export function loadModel(onProgress?: (share: number) => void): Promise<Stadium
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function fetchModel(onProgress?: (share: number) => void): Promise<StadiumModel> {
-  const EXPECTED = 1.22e6 // bytes of both files together
+  const EXPECTED = 0.78e6 // bytes of both files together
   let got = 0
   const count = (n: number) => {
     got += n
@@ -152,6 +160,7 @@ async function fetchModel(onProgress?: (share: number) => void): Promise<Stadium
   const u8 = (ref: Ref) => read(buffer, ref) as Uint8Array
   const f32 = (ref: Ref) => read(buffer, ref) as Float32Array
 
+  const lamps: LightRefs = meta.lightSets.lamps
   const meshes: MeshData[] = meta.meshes.map((m: any) => {
     const out: MeshData = {
       name: m.name,
@@ -159,9 +168,9 @@ async function fetchModel(onProgress?: (share: number) => void): Promise<Stadium
       position: unpackPositions(buffer, m.pos, m.min, m.span),
       normal: read(buffer, m.nrm) as Int8Array,
       index: read(buffer, m.idx) as Uint32Array,
+      lit: m.name in lamps.verts,
     }
     if (m.lm) out.lightUv = Float32Array.from(read(buffer, m.lm) as Uint16Array, v => v / 65535)
-    if (m.light) out.light = u8(m.light)
     if (m.uv) out.uv = f32(m.uv)
     return out
   })
@@ -181,8 +190,6 @@ async function fetchModel(onProgress?: (share: number) => void): Promise<Stadium
       count: s.count,
       position: unpackPositions(buffer, s.pos, s.min, s.span),
       yaw: Float32Array.from(read(buffer, s.yaw) as Uint16Array, v => (v / 65535) * Math.PI * 2 - Math.PI),
-      light: u8(s.light),
-      tint: u8(s.tint),
       row: u8(s.row),
       number: u8(s.number),
     },
@@ -192,13 +199,34 @@ async function fetchModel(onProgress?: (share: number) => void): Promise<Stadium
     emit: meta.emit,
     lightMax: meta.lightMax,
     gamma: meta.gamma,
-    skyMax: meta.skyMax,
+    suns: meta.suns,
+    skies: meta.skies,
+    lightSets: meta.lightSets,
     envMax: meta.envMax,
     eye: meta.eye,
     curve: meta.curve,
   }
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+const values = new Map<string, Promise<LightValues>>()
+
+export function loadLight(model: StadiumModel, name: string): Promise<LightValues> {
+  let got = values.get(name)
+  if (!got) {
+    got = (async () => {
+      const response = await fetch(asset(`light/${name}.dat`))
+      if (!response.ok) throw new Error(`light ${name}: ${response.status}`)
+      const buffer = await gunzip(await response.blob())
+      const refs = model.lightSets[name]
+      const u8 = (ref: Ref) => read(buffer, ref) as Uint8Array
+      return { verts: Object.fromEntries(Object.entries(refs.verts).map(([k, ref]) => [k, u8(ref)])), seats: u8(refs.seats), tint: u8(refs.tint) }
+    })()
+    got.catch(() => values.delete(name))
+    values.set(name, got)
+  }
+  return got
+}
 
 // ------------------------------------------------------------------ the bowl's curve
 

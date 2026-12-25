@@ -1,30 +1,30 @@
-// Ray tracing for the Ultra setting. While the camera rests, every pixel follows real light paths:
-// one ray to the scene, a shadow ray to one of the 441 lamps, and one bounce that picks up the
-// light baked in Blender. Samples pile up in a floating point picture that fades in over the
-// normal rendering.
+// Ray tracing for the Ultra and Extreme settings. While the camera rests, every pixel follows real
+// light paths: one ray to the scene, a shadow ray to a lamp or the sun, and one bounce (two on
+// Extreme) that ends in the light baked in Blender. Samples pile up in a floating point picture that
+// fades in over the normal rendering. liveTracer.ts uses the same shader while the head turns.
 import * as THREE from 'three'
 import type { GpuTimer } from './gpuTimer'
 import type { StadiumModel } from './model'
-import { COMMON, KIND, SURFACES } from './shaders'
-import type { Pack, TraceInit, TraceMesh, TraceNear, TraceReply } from './trace.worker'
+import type { MixedLight } from './light'
+import { COMMON, KIND, SUN, SURFACES } from './shaders'
+import type { Pack, TraceInit, TraceLight, TraceMesh, TraceNear, TraceReply } from './trace.worker'
 
 type Uniforms = Record<string, THREE.IUniform>
 
 const WIDTH = 4096
 const NEAR_TRIS = 320_000
 const NEAR_VERTS = 480_000
-const MAX_SAMPLES = 512
-const BUDGET = 13 // milliseconds of the graphics card's time per frame
 
 // Cells that remember which small lamps reach them
 const GRID = { min: [-114, -2, -102], cell: 6, size: [38, 10, 34] }
 
-const VERTEX = /* glsl */ `
+export const TRACE_VERTEX = /* glsl */ `
   void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
 `
 
-const FRAGMENT = /* glsl */ `
+export const TRACE_FRAGMENT = /* glsl */ `
   ${COMMON}
+  ${SUN}
   uniform highp sampler2D uNodes, uTris, uLights;
   uniform highp usampler2D uVerts;
   uniform sampler2D uLightMap, uPitchMap;
@@ -32,9 +32,16 @@ const FRAGMENT = /* glsl */ `
   uniform mat4 uUnproject;
   uniform vec3 uEye;
   uniform vec2 uSize;
-  uniform float uSample, uPixelAngle;
-  uniform int uRoot, uNearRoot, uSteps, uRays, uBig, uSmall, uCandidates;
+  uniform float uSample, uPixelAngle, uLamps;
+  uniform int uRoot, uNearRoot, uSteps, uDepth, uBig, uSmall, uCandidates;
   uniform highp usampler2D uGrid;
+
+  #ifdef LIVE
+    // What the paths bring, the distance; what the plain picture shows there; which way it faces
+    layout(location = 0) out highp vec4 oTraced;
+    layout(location = 1) out highp vec4 oPlain;
+    layout(location = 2) out highp vec4 oFacing;
+  #endif
 
   ivec2 at(int i) { return ivec2(i & ${WIDTH - 1}, i >> 12); }
 
@@ -122,7 +129,7 @@ const FRAGMENT = /* glsl */ `
   struct Place {
     vec3 p, n, g; // position, shading normal, true normal
     vec3 albedo, light, emit;
-    float rough, metal;
+    float rough, metal, gloss;
     int kind;
   };
 
@@ -145,6 +152,7 @@ const FRAGMENT = /* glsl */ `
     s.albedo = ma.rgb;
     s.rough = ma.w;
     s.metal = mb.y;
+    s.gloss = 1.0;
     s.emit = vec3(0.0);
     vec2 luv = vec2(0.0);
     if (mb.z < 0.5) s.light = decodeLight(unpackBytes(a.y) * w.x + unpackBytes(b.y) * w.y + unpackBytes(c.y) * w.z);
@@ -160,6 +168,7 @@ const FRAGMENT = /* glsl */ `
       s.albedo = vec3(0.0);
     } else if (s.kind == ${KIND.grass}) {
       s.albedo = grassColour(s.p.xz, -rd, vec2(max(away * uPixelAngle * 0.7, first ? 0.0 : 0.3)));
+      s.gloss = 0.25;
     } else if (s.kind == ${KIND.track}) {
       s.albedo = trackColour(s.p.xz, ma.rgb, vec2(0.0));
     } else if (s.kind == ${KIND.concrete}) {
@@ -188,6 +197,19 @@ const FRAGMENT = /* glsl */ `
         s.rough += (scuff - 0.5) * 0.14;
       }
     }
+    if (uWet > 0.0 && s.n.y > 0.5 && s.kind >= ${KIND.concrete} && s.kind <= ${KIND.track}) {
+      float wet = wetness(s.p);
+      float pool = smoothstep(0.45, 0.75, valueNoise(s.p.xz * 0.55) * 0.7 + valueNoise(s.p.xz * 2.1) * 0.3);
+      if (s.kind == ${KIND.grass}) {
+        s.albedo *= 1.0 - 0.32 * wet;
+        s.gloss = mix(s.gloss, 0.8, wet);
+        s.rough = mix(s.rough, 0.42, wet);
+      } else {
+        s.albedo *= 1.0 - 0.5 * wet;
+        s.rough = mix(s.rough, mix(0.34, 0.06, pool), wet);
+        if (first) s.n = normalize(mix(s.n, s.g, 0.85 * wet * pool));
+      }
+    }
     return s;
   }
 
@@ -209,7 +231,7 @@ const FRAGMENT = /* glsl */ `
     tint = c.rgb;
     float k = clamp((dot(-to, b.xyz) - b.w) / (1.0 - b.w), 0.0, 1.0);
     k = k * k * (3.0 - 2.0 * k);
-    return a.w * k * max(dot(n, to), 0.0) / max(dist * dist, 0.05);
+    return a.w * uLamps * k * max(dot(n, to), 0.0) / max(dist * dist, 0.05);
   }
 
   void main() {
@@ -221,50 +243,67 @@ const FRAGMENT = /* glsl */ `
     vec4 far = uUnproject * vec4(ndc, 1.0, 1.0);
     vec3 ro = uEye, rd = normalize(far.xyz / far.w - uEye);
 
-    vec3 sum = vec3(0.0), pending = vec3(0.0), through = vec3(1.0), nextRo = vec3(0.0), nextRd = vec3(0.0);
-    float cover = 1.0, travelled = 0.0;
-    bool viaMirror = false;
+    vec3 sum = vec3(0.0), pending = vec3(0.0), through = vec3(1.0), after = vec3(0.0), nextRo = vec3(0.0), nextRd = vec3(0.0);
+    vec3 plain = vec3(0.0), facing = vec3(0.0);
+    float cover = 1.0, away = -1.0;
+    bool shadow = false;
+    int corner = 0; // surfaces met so far
     Hit h = Hit(3000.0, -1, vec2(0.0));
-    for (int leg = 0; leg < uRays; leg++) {
-      bool shadow = leg == 1;
+    for (int leg = 0; leg <= uDepth * 2; leg++) {
       bool got = walk(ro, rd, h, shadow);
       if (shadow) {
         if (!got) sum += pending;
-        if (dot(through, vec3(1.0)) <= 0.0) break;
+        if (dot(after, vec3(1.0)) <= 0.0) break;
+        through = after;
         ro = nextRo;
         rd = nextRd;
         h = Hit(3000.0, -1, vec2(0.0));
+        shadow = false;
         continue;
       }
       if (!got) {
-        sum += through * skyColour(rd, leg == 0 ? 0.0 : 2.0);
-        travelled = 0.0;
+        sum += through * skyColour(rd, corner == 0 ? 0.0 : 2.0);
+        if (corner == 0) cover = 0.0; // the plain picture has the sky with its sun
         break;
       }
-      Place s = placeAt(h, ro, rd, h.t, leg == 0);
-      if (leg > 0) {
-        // The end of the path: take the baked light, which already holds every further bounce.
-        // Lamps are skipped because the shadow ray has counted them.
+      Place s = placeAt(h, ro, rd, h.t, corner == 0);
+      bool glows = dot(s.emit, vec3(1.0)) > 0.0;
+      if (corner > 0) {
+        // Lamps are skipped because the shadow ray has counted them. The small warm strips are
+        // capped: a rare direct hit would leave a speck.
         if (s.kind == ${KIND.lamp}) break;
-        // The small warm strips are capped: a rare direct hit would leave a speck
-        sum += through * (min(s.emit, vec3(2.5)) + s.albedo * s.light * (s.metal > 0.5 ? 0.8 : 1.0));
-        break;
+        if (glows) { sum += through * min(s.emit, vec3(2.5)); break; }
+        if (corner == uDepth) {
+          // The end of the path: take the baked light, which already holds every further bounce
+          vec3 light = s.light;
+          if (sunUp()) {
+            float nl = dot(s.g, uSunDir) > 0.0 ? max(dot(s.n, uSunDir), 0.0) : 0.0;
+            if (nl > 0.0) light += uSunLight * nl * sunHard(s.p + s.g * 0.06 + uSunDir * 0.05);
+          }
+          sum += through * s.albedo * light * (s.metal > 0.5 ? 0.8 : 1.0);
+          break;
+        }
+      } else {
+        away = h.t;
+        facing = s.g;
+        if (glows) { cover = 0.0; break; } // lamps and live screens show through from the plain picture
       }
-      travelled = h.t;
-      if (s.kind == ${KIND.screen} || s.kind == ${KIND.ribbon} || s.kind == ${KIND.boards}) {
-        cover = 0.0; // the live picture shows through here
-        break;
-      }
-      if (dot(s.emit, vec3(1.0)) > 0.0) { sum = s.emit; break; }
 
       vec3 v = -rd;
       float nv = max(dot(s.n, v), 0.02);
-      float alpha = max(s.rough * s.rough, 0.02);
-      vec3 f0 = mix(vec3(0.04), s.albedo, s.metal);
-      if (s.kind == ${KIND.grass}) f0 = vec3(0.008);
-      vec3 f = fresnel(nv, f0, s.rough);
+      // After a bounce, small highlights are left out: they come back as specks
+      float alpha = max(s.rough * s.rough, corner == 0 ? 0.02 : 0.2);
+      vec3 f0 = mix(vec3(0.04), s.albedo, s.metal) * s.gloss;
+      vec3 f = fresnel(nv, f0, s.rough) * mix(1.0, s.gloss, step(s.gloss, 0.9));
       vec3 base = s.albedo * (1.0 - s.metal) * (1.0 - f);
       vec3 origin = s.p + s.g * (0.0015 + h.t * 2e-5);
+      #ifdef LIVE
+        if (corner == 0) {
+          bool outside = s.kind == ${KIND.slat} || s.kind == ${KIND.paving};
+          float seen = sunUp() && dot(s.n, uSunDir) > 0.0 ? sunSoft(s.p, s.n, rnd()) : 0.0;
+          plain = shadeSurface(s.n, v, s.albedo, s.rough, s.metal, s.light, seen, s.gloss, outside, s.kind == ${KIND.seat} || s.kind == ${KIND.grass} ? 0.0 : s.p.y);
+        }
+      #endif
 
       // Pick one lamp, in proportion to what each would add before shadows. The big ones reach
       // everywhere, so an even spread of them stands for all. Of the small ones under the tiers, the
@@ -292,24 +331,51 @@ const FRAGMENT = /* glsl */ `
         total += reach;
         if (rnd() * total < reach) lamp = i;
       }
+      // The sun is one more lamp. Its depth picture tells where asking for it is pointless; the ray
+      // still decides, so the guess only steers the choice.
+      bool sun = false;
+      if (sunUp()) {
+        float nl = dot(s.g, uSunDir) > 0.0 ? max(dot(s.n, uSunDir), 0.0) : 0.0;
+        if (nl > 0.0) {
+          vec3 q = sunPlace(origin + s.g * 0.05);
+          float lit = 0.0, wide = 0.35 * uShadowSize.y;
+          for (int k = 0; k < 4; k++) lit += step(q.z, textureLod(uShadow, q.xy + (vec2(k & 1, k >> 1) - 0.5) * wide, 0.0).r + 2e-4);
+          float reach = dot(uSunLight, vec3(0.3333)) * nl * (lit > 0.0 ? 1.0 : 0.05);
+          total += reach;
+          if (rnd() * total < reach) {
+            sun = true;
+            // Undo the guess: what arrives does not depend on it
+            total *= lit > 0.0 ? 1.0 : 20.0;
+          }
+        }
+      }
       h = Hit(0.0, -1, vec2(0.0));
-      if (lamp >= 0) {
-        vec4 a = texelFetch(uLights, ivec2(0, lamp), 0);
-        float radius = texelFetch(uLights, ivec2(2, lamp), 0).w;
-        vec2 u = even2(3.0, vec2(0.8191725134, 0.6710436067));
-        float z = u.x * 2.0 - 1.0, w = sqrt(1.0 - z * z) * radius;
-        vec3 q = a.xyz + vec3(w * cos(u.y * 6.2831853), z * radius, w * sin(u.y * 6.2831853));
-        to = q - origin;
-        tint = texelFetch(uLights, ivec2(2, lamp), 0).rgb;
-        dist = length(to);
-        to /= dist;
+      pending = vec3(0.0);
+      if (sun || lamp >= 0) {
+        vec2 u = corner == 0 ? even2(3.0, vec2(0.8191725134, 0.6710436067)) : vec2(rnd(), rnd());
+        float radius = 0.0;
+        if (sun) {
+          // A point on its disc, half a degree wide
+          to = normalize(uSunDir + basis(uSunDir) * vec3(sqrt(u.x) * 0.00465 * vec2(cos(u.y * 6.2831853), sin(u.y * 6.2831853)), 0.0));
+          tint = uSunLight / max(dot(uSunLight, vec3(0.3333)), 1e-6);
+          dist = 900.0;
+        } else {
+          vec4 a = texelFetch(uLights, ivec2(0, lamp), 0);
+          radius = texelFetch(uLights, ivec2(2, lamp), 0).w;
+          float z = u.x * 2.0 - 1.0, w = sqrt(1.0 - z * z) * radius;
+          vec3 q = a.xyz + vec3(w * cos(u.y * 6.2831853), z * radius, w * sin(u.y * 6.2831853));
+          to = q - origin;
+          tint = texelFetch(uLights, ivec2(2, lamp), 0).rgb;
+          dist = length(to);
+          to /= dist;
+        }
         float nl = max(dot(s.n, to), 0.0);
         if (nl > 0.0 && dot(s.g, to) > 0.0) {
           vec3 hv = normalize(to + v);
           float nh = max(dot(s.n, hv), 0.0);
           vec3 fh = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
           vec3 shine = fh * ggx(nh, alpha) * shade1(nl, alpha) * shade1(nv, alpha) / (4.0 * nl * nv) * PI;
-          pending = (base + min(shine, vec3(4.0))) * tint * total;
+          pending = through * (base + min(shine, vec3(corner == 0 ? 4.0 : 0.5))) * tint * total;
           ro = origin;
           rd = to;
           h.t = max(dist - radius - 0.35, 0.01);
@@ -320,7 +386,7 @@ const FRAGMENT = /* glsl */ `
       float fl = dot(f, vec3(0.3333)), bl = dot(base, vec3(0.3333));
       float chance = clamp(fl / max(fl + bl, 1e-4), 0.12, 0.88);
       if (s.metal > 0.5) chance = 1.0;
-      vec2 u = even2(2.0, vec2(0.7548776662, 0.5698402910));
+      vec2 u = corner == 0 ? even2(2.0, vec2(0.7548776662, 0.5698402910)) : vec2(rnd(), rnd());
       mat3 m = basis(s.n);
       nextRo = origin;
       if (rnd() < chance) {
@@ -330,16 +396,26 @@ const FRAGMENT = /* glsl */ `
         nextRd = reflect(-v, hv);
         float nl = dot(s.n, nextRd), nh = max(dot(s.n, hv), 1e-3), vh = max(dot(v, hv), 1e-3);
         vec3 fh = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
-        through = nl > 0.0 && dot(s.g, nextRd) > 0.0 ? min(fh * shade1(nl, alpha) * shade1(nv, alpha) * vh / (nh * nv) / chance, vec3(4.0)) : vec3(0.0);
+        after = nl > 0.0 && dot(s.g, nextRd) > 0.0 ? min(fh * shade1(nl, alpha) * shade1(nv, alpha) * vh / (nh * nv) / chance, vec3(4.0)) : vec3(0.0);
       } else {
         float r = sqrt(u.x), phi = u.y * 6.2831853;
         nextRd = m * vec3(r * cos(phi), r * sin(phi), sqrt(1.0 - u.x));
-        through = dot(s.g, nextRd) > 0.0 ? base / (1.0 - chance) : vec3(0.0);
+        after = dot(s.g, nextRd) > 0.0 ? base / (1.0 - chance) : vec3(0.0);
       }
+      after *= through;
+      shadow = true;
+      corner++;
     }
-    if (cover > 0.0 && travelled > 0.0) sum = withHaze(sum, travelled);
     if (any(isnan(sum)) || any(isinf(sum))) sum = vec3(0.0);
-    gl_FragColor = vec4(min(sum, vec3(40.0)) * cover, cover);
+    #ifdef LIVE
+      if (any(isnan(plain)) || any(isinf(plain))) plain = vec3(0.0);
+      if (cover < 0.5) sum = plain = vec3(0.0);
+      oTraced = vec4(min(sum, plain * 6.0 + 0.6), away);
+      oPlain = vec4(min(plain, vec3(60.0)), cover);
+      oFacing = vec4(facing, 0.0);
+    #else
+      gl_FragColor = vec4(min(sum, vec3(40.0)) * cover, cover);
+    #endif
   }
 `
 
@@ -354,7 +430,7 @@ function dataTexture(data: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
 export class Tracer {
   samples = 0
   readonly target: THREE.WebGLRenderTarget
-  readonly maxSamples = MAX_SAMPLES
+  readonly uniforms: Uniforms
   private worker: Worker
   private material: THREE.ShaderMaterial
   private scene = new THREE.Scene()
@@ -363,7 +439,11 @@ export class Tracer {
   private packs: { nodes: Float32Array<ArrayBuffer>; tris: Float32Array<ArrayBuffer>; verts: Uint32Array<ArrayBuffer>; base: { node: number; tri: number; vert: number } } | null = null
   private collapsed: { slots: Uint32Array; backup: Float32Array } | null = null
   private ticket = 0
+  private litTicket = 0
+  private lit: { id: number; name: string }[] = [] // the meshes in the order the worker knows them
+  private lamps: { at: THREE.Vector4; full: THREE.Vector4 }[] = []
   private nearReady = true
+  private lightReady = true
   private compiled = false
   private row = 0
   private strip = 0.04 // share of the picture traced per frame
@@ -376,8 +456,11 @@ export class Tracer {
   constructor(
     private renderer: THREE.WebGLRenderer,
     model: StadiumModel,
+    light: MixedLight,
     shared: Uniforms,
     lampScale: number,
+    defines: Record<string, number | string>,
+    readonly settings: { depth: number; samples: number; budget: number }, // budget: milliseconds of the graphics card's time per frame
     private timer: GpuTimer,
     private onError: () => void,
   ) {
@@ -393,6 +476,7 @@ export class Tracer {
       if (emit) {
         const k = m.material === 'lamp' ? lampScale : 1
         a.push(new THREE.Vector4(emit[0] * k, emit[1] * k, emit[2] * k, 1))
+        if (!led[m.name]) this.lamps.push({ at: a[id], full: a[id].clone() })
         b.push(new THREE.Vector4(led[m.name] ?? (m.material === 'lamp' ? KIND.lamp : KIND.glow), 0, 0, 0))
       } else {
         const s = SURFACES[m.material]
@@ -400,7 +484,8 @@ export class Tracer {
         a.push(new THREE.Vector4(c[0], c[1], c[2], s.rough))
         b.push(new THREE.Vector4(s.kind, s.metal, lit, 0))
       }
-      meshes.push({ id, position: m.position, normal: m.normal, index: m.index, lightUv: m.lightUv, light: m.light, uv: m.uv })
+      meshes.push({ id, position: m.position, normal: m.normal, index: m.index, lightUv: m.lightUv, light: light.verts[m.name], uv: m.uv })
+      this.lit.push({ id, name: m.name })
     }
     const seatId = a.length
     const seat = model.albedo.seat
@@ -449,32 +534,33 @@ export class Tracer {
     const lightTexture = new THREE.DataTexture(lights, 3, n, THREE.RGBAFormat, THREE.FloatType)
     lightTexture.needsUpdate = true
 
+    this.uniforms = {
+      ...shared,
+      uNodes: { value: null },
+      uTris: { value: null },
+      uVerts: { value: null },
+      uLights: { value: lightTexture },
+      uMatA: { value: a },
+      uMatB: { value: b },
+      uUnproject: { value: new THREE.Matrix4() },
+      uEye: { value: new THREE.Vector3() },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uSample: { value: 0 },
+      uPixelAngle: { value: 0.001 },
+      uRoot: { value: 0 },
+      uNearRoot: { value: 0x7fffffff },
+      uSteps: { value: 420 },
+      uDepth: { value: settings.depth },
+      uGrid: { value: gridTexture },
+      uBig: { value: big },
+      uSmall: { value: small },
+      uCandidates: { value: 10 },
+    }
     this.material = new THREE.ShaderMaterial({
-      vertexShader: VERTEX,
-      fragmentShader: FRAGMENT,
-      uniforms: {
-        ...shared,
-        uTime: { value: 0 },
-        uNodes: { value: null },
-        uTris: { value: null },
-        uVerts: { value: null },
-        uLights: { value: lightTexture },
-        uMatA: { value: a },
-        uMatB: { value: b },
-        uUnproject: { value: new THREE.Matrix4() },
-        uEye: { value: new THREE.Vector3() },
-        uSize: { value: new THREE.Vector2(1, 1) },
-        uSample: { value: 0 },
-        uPixelAngle: { value: 0.001 },
-        uRoot: { value: 0 },
-        uNearRoot: { value: 0x7fffffff },
-        uSteps: { value: 420 },
-        uRays: { value: 3 },
-        uGrid: { value: gridTexture },
-        uBig: { value: big },
-        uSmall: { value: small },
-        uCandidates: { value: 10 },
-      },
+      vertexShader: TRACE_VERTEX,
+      fragmentShader: TRACE_FRAGMENT,
+      uniforms: this.uniforms,
+      defines,
       depthTest: false,
       depthWrite: false,
       transparent: true,
@@ -492,7 +578,7 @@ export class Tracer {
     this.worker = new Worker(new URL('./trace.worker.ts', import.meta.url), { type: 'module' })
     this.worker.onmessage = (e: MessageEvent<TraceReply>) => this.receive(e.data)
     this.worker.onerror = () => this.onError()
-    const init: TraceInit = { type: 'init', meshes, seats: model.seats, seatMeshes: model.seatMeshes, seatId, gamma: model.gamma }
+    const init: TraceInit = { type: 'init', meshes, seats: { ...model.seats, light: light.seats, tint: light.tint }, seatMeshes: model.seatMeshes, seatId, gamma: model.gamma }
     this.worker.postMessage(init)
   }
 
@@ -519,6 +605,15 @@ export class Tracer {
       u.uVerts.value = dataTexture(verts, vertRows)
       u.uRoot.value = p.root
       this.compile()
+      return
+    }
+    if (msg.type === 'light') {
+      if (msg.ticket !== this.litTicket || !this.packs) return
+      const { verts } = this.packs
+      for (let i = 0; i < msg.light.length; i++) verts[i * 4 + 1] = msg.light[i]
+      ;(u.uVerts.value as THREE.Texture).needsUpdate = true
+      this.lightReady = true
+      this.reset()
       return
     }
     if (msg.ticket !== this.ticket || !this.packs) return
@@ -565,8 +660,21 @@ export class Tracer {
     this.worker.postMessage(msg)
   }
 
+  // Call when the time of day or the weather changes, before setNear
+  setLight(light: MixedLight, lamps: number) {
+    this.dim(lamps)
+    this.lightReady = false
+    this.reset()
+    const msg: TraceLight = { type: 'light', ticket: ++this.litTicket, meshes: this.lit.map(m => light.verts[m.name]), light: light.seats, tint: light.tint }
+    this.worker.postMessage(msg)
+  }
+
+  dim(lamps: number) {
+    for (const l of this.lamps) l.at.copy(l.full).multiplyScalar(lamps).setW(1)
+  }
+
   get ready() {
-    return this.compiled && this.nearReady && this.packs !== null && !this.disposed
+    return this.compiled && this.nearReady && this.lightReady && this.packs !== null && !this.disposed
   }
 
   setSize(w: number, h: number) {
@@ -586,12 +694,11 @@ export class Tracer {
   }
 
   // Traces as much as fits in a frame. `lag` is how long the last frame took in milliseconds.
-  step(camera: THREE.PerspectiveCamera, time: number, lag: number) {
-    if (!this.ready || this.samples >= MAX_SAMPLES) return
+  step(camera: THREE.PerspectiveCamera, lag: number) {
+    if (!this.ready || this.samples >= this.settings.samples) return
     const { renderer, target } = this
     const u = this.material.uniforms
     if (this.samples === 0 && this.row === 0) {
-      u.uTime.value = time
       u.uEye.value.copy(camera.position)
       u.uUnproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse)
       u.uSize.value.set(target.width, target.height)
@@ -620,7 +727,7 @@ export class Tracer {
     const share = (end - this.row) / target.height
     this.timer.begin()
     renderer.render(this.scene, this.camera)
-    this.timer.end(ms => (this.strip = Math.min(1, Math.max(0.01, this.strip * 0.5 + 0.5 * Math.min(this.strip * 2.5, (share * BUDGET) / Math.max(ms, 0.05))))))
+    this.timer.end(ms => (this.strip = Math.min(1, Math.max(0.01, this.strip * 0.5 + 0.5 * Math.min(this.strip * 2.5, (share * this.settings.budget) / Math.max(ms, 0.05))))))
     this.row = end
     if (end >= target.height) {
       this.row = 0

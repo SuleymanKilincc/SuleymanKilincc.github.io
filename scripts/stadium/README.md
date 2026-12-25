@@ -13,6 +13,8 @@ club crest or sponsor logo.
 | --- | --- |
 | `geo.py` | The whole stadium in plain numpy: bowl, seats, blocks and numbers, roof, screens, lights |
 | `scene.py` | Turns it into a Blender scene with materials and lamps |
+| `sky_air.py`, `sky/` | The skies: light scattered in clear air (Blender), then clouds marched through on the graphics card in a headless Edge |
+| `looks.py` | The lights that are baked one by one: lamps, morning, noon, golden, dusk and overcast |
 | `preview.py` | Path-traced stills from a few seats, to judge the model against photographs |
 | `bake.py`, `extras.py`, `bake_all.sh` | Trace the light and store it per surface and per seat |
 | `check_normals.py` | Checks that the surfaces face the right way |
@@ -20,16 +22,36 @@ club crest or sponsor logo.
 
 ## Running it
 
-Needs Blender 5.2 and a graphics card that Cycles can use (OptiX, about 25 minutes at 384 samples on
-an RTX 4060). `export.py` runs in Blender's own Python, which has numpy.
+Needs Blender 5.2 and a graphics card that Cycles can use (OptiX, about 15 minutes at 384 samples on
+an RTX 4060), ffmpeg, and Edge for the clouds. `export.py` runs in Blender's own Python, which has numpy.
 
 ```bash
+"$BLENDER" --background --python scripts/stadium/sky_air.py -- scripts/stadium/out/sky
+node scripts/stadium/sky/clouds.mjs scripts/stadium/out/sky final
 SPP=384 scripts/stadium/bake_all.sh
 "$BLENDER_DIR/5.2/python/bin/python.exe" scripts/stadium/export.py scripts/stadium/out/bake public/showcase/bernabeu
 ```
 
+`bake_all.sh noon dusk` bakes only the named lights.
+
+## Time of day and weather
+
+Light adds up, so each source is baked on its own and the viewer mixes them. `lib/stadium/moments.ts`
+says how much of each a moment gets. The sun's direct light is left out of the bake: the viewer draws it
+with a shadow map, which stays sharp, and only its bounced light is stored.
+
+| File in `lib/stadium` | What it does |
+| --- | --- |
+| `moments.ts` | Table of times and weathers |
+| `light.ts` | Mixes the baked lights into one |
+| `sun.ts` | The sun's shadow picture |
+| `show.ts` | What runs on the LED screens, with the live camera and the match clock |
+| `air.ts` | Light shafts in the haze, and rain |
+| `tracer.ts`, `trace.worker.ts` | Path tracing while the camera rests (Ultra, Extreme) |
+| `liveTracer.ts` | Path tracing while the head turns (Extreme) |
+
 `scripts/stadium/out/` is not in git. Any change in `geo.py` that moves or adds surfaces, seats or lamps
-needs a new bake. `poster.webp` and `share.jpg` are pictures taken from the finished viewer: in
+needs a new bake; `looks.py` and the skies too. `poster.webp` and `share.jpg` are pictures taken from the finished viewer: in
 development the engine is on `window.stadium`, and `stadium.snapshot(480)` returns a traced picture.
 
 ## Where the figures come from
