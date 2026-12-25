@@ -37,3 +37,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Blender working files: the scene, raw light bakes and previews
+/scripts/stadium/out/
+__pycache__/

@@ -7,6 +7,14 @@ export const SOCIAL_IMAGE = {
   alt: 'Süleyman Kılınç, software engineering student, open to internships in 2027',
 }
 
+// The share picture of the stadium pages
+export const STADIUM_POSTER = {
+  url: '/showcase/bernabeu/share.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'View over the pitch of the Santiago Bernabéu from a corner seat',
+}
+
 export const SITE_URL = 'https://suleymankilinc.com'
 
 // A page that sets `alternates` replaces the root layout's, so the blog feed link is listed

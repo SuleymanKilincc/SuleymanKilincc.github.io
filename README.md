@@ -44,6 +44,7 @@ Below the demo, /tools has an install section and a button that loads the real o
 │   ├── blog/                 blog index, post pages and rss.xml
 │   ├── courses/              courses page (databases, hardware)
 │   ├── tools/                developer tools page (Pin-to-Prompt) and tools/leak-check
+│   ├── showcase/             showcase index and the Santiago Bernabéu seat view
 │   └── globals.css
 ├── components/
 │   ├── Navbar.tsx            navigation and EN/TR switch
@@ -56,10 +57,12 @@ Below the demo, /tools has an install section and a button that loads the real o
 │   ├── Blog.tsx              blog index and post renderer
 │   ├── Footer.tsx
 │   ├── tools/                tools index, Pin-to-Prompt, its preview and prompt panel, install section
+│   ├── showcase/             showcase index, the stadium's seat picker and its maps
 │   └── ui.tsx                shared links, buttons, icons
 ├── content/posts.ts          blog posts (EN and TR)
 ├── contexts/LanguageContext.tsx
 ├── lib/
+│   ├── stadium/              the stadium viewer: model loader, renderer, ray tracer, light, weather, LED screens
 │   ├── perfhubFigures.ts     reads PerfHub's README figures (with a fallback)
 │   ├── cv.ts                 shows the CV buttons only when the PDF exists
 │   └── pinToPrompt/          Pin-to-Prompt core: selectors, styles, prompt, tokens, templates

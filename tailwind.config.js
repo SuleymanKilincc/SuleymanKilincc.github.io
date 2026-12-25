@@ -28,5 +28,11 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    ({ addVariant }) => {
+      // The stadium's picker sits beside the picture where there is room, also on a phone held sideways
+      addVariant('side', '@media (min-width: 1024px), (min-width: 640px) and (orientation: landscape)')
+      addVariant('short', '@media (max-height: 500px)')
+    },
+  ],
 }
