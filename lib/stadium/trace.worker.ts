@@ -41,6 +41,7 @@ const floatBits = (v: number) => {
   f32[0] = v
   return bits[0]
 }
+const part = (v: number, top: number) => Math.round(Math.max(0, Math.min(1, v)) * top)
 const snorm = (v: number) => Math.round(Math.max(-1, Math.min(1, v)) * 127) & 255
 
 // Vertices: x = normal and material, y = light (three bytes, or a place in the light map), z and w = texture place
@@ -94,7 +95,7 @@ class Soup {
       const o = (this.v + k) * 4
       this.verts[o] = (snorm(rx * nx + bx * nz) | (snorm(ny) << 8) | (snorm(rz * nx + bz * nz) << 16) | ((id + m.part[k]) << 24)) >>> 0
       this.verts[o + 2] = seed
-      this.verts[o + 3] = (Math.round((x * 0.5 + 0.5) * 65535) | (Math.round((y * 0.5 + 0.5) * 65535) << 16)) >>> 0
+      this.verts[o + 3] = (part(x + 0.5, 2047) | (part(y, 2047) << 11) | (part(z + 0.5, 1023) << 22)) >>> 0
     }
     for (let k = 0; k < m.index.length; k++) this.index[this.i + k] = m.index[k] + this.v
     this.v += n

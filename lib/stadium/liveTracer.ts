@@ -208,7 +208,7 @@ export class LiveTracer {
     p.tPlain.value = raw.textures[1]
     p.tOldTraced.value = old.textures[0]
     p.tOldPlain.value = old.textures[1]
-    p.uMost.value = this.frames ? 120 : 0
+    p.uMost.value = this.frames ? 72 : 0
     this.draw(this.pile, now)
     piles.reverse()
     this.before.copy(camera.projectionMatrix).multiply(camera.matrixWorldInverse)

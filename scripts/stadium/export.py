@@ -114,27 +114,6 @@ def smooth_atlas(px):
     return acc / weight
 
 
-def concrete_texture(n=512, seed=5):
-    """A tiling concrete patch: normal in red and green, tone in blue."""
-    rng = np.random.default_rng(seed)
-    fx = np.fft.fftfreq(n)[:, None] * n
-    fy = np.fft.fftfreq(n)[None, :] * n
-    r = np.sqrt(fx * fx + fy * fy) + 1e-6
-
-    def noise(power, lo, hi):
-        amp = np.where((r >= lo) & (r <= hi), r ** -power, 0)
-        f = np.fft.ifft2(np.fft.fft2(rng.normal(size=(n, n))) * amp).real
-        return (f - f.mean()) / f.std()
-
-    cloudy, grain, fine = noise(1.7, 1, 60), noise(0.6, 24, 200), noise(0.0, 90, 256)
-    pits = np.clip(noise(0.9, 14, 90) - 2.1, 0, 2)
-    height = grain * 0.35 + fine * 0.25 - pits * 1.6
-    tone = 0.5 + cloudy * 0.085 + grain * 0.045 + fine * 0.03 - pits * 0.22
-    gx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * 0.16
-    gy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * 0.16
-    return np.clip(np.stack([gx * 0.5 + 0.5, gy * 0.5 + 0.5, tone], -1), 0, 1)
-
-
 def soften(img, k=9):
     """A box blur along both axes, for the evenly lit grass."""
     for axis in (0, 1):
@@ -284,7 +263,6 @@ def main(bake, out):
     with open(os.path.join(out, 'model.json'), 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, separators=(',', ':'))
     print(f'model {raw / 1e6:.1f} MB raw, {packed / 1e6:.2f} MB packed; json {os.path.getsize(os.path.join(out, "model.json")) / 1e3:.0f} KB')
-    print('concrete', write_image(os.path.join(out, 'concrete.webp'), dither(concrete_texture()), 90))
 
 
 if __name__ == '__main__':

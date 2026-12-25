@@ -1,9 +1,10 @@
 // Draws the stadium and moves the camera. Plain three.js, driven by components/showcase.
 import * as THREE from 'three'
-import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, Pass, RenderPass } from 'postprocessing'
+import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing'
 import { N8AOPostPass } from 'n8ao'
 import { GpuTimer } from './gpuTimer'
 import { AirPass, Rain, RainPass } from './air'
+import { TracePass } from './keep'
 import { LightRoom, type MixedLight } from './light'
 import { LiveTracer } from './liveTracer'
 import { lookOf, type Look, type Moment } from './moments'
@@ -50,7 +51,7 @@ const SETTINGS: Record<Quality, Settings> = {
   low: { dpr: 1.25, floor: 0.7, post: false, near: 0, middle: 4.5, idleFps: 24, screen: 2048, feed: 0, shadow: 2048, sun: { SUN_TAPS: 1 }, rain: 3500, air: 0, ao: { samples: 0, half: true }, bloom: 0, trace: null, live: false },
   high: { dpr: 1.5, floor: 0.9, post: true, near: 2.2, middle: 9, idleFps: 30, screen: 4096, feed: 640, shadow: 4096, sun: { SUN_TAPS: 6 }, rain: 12_000, air: 0, ao: { samples: 8, half: true }, bloom: 0.2, trace: null, live: false },
   ultra: { dpr: 2, floor: 1, post: true, near: 3, middle: 13, idleFps: 30, screen: 4096, feed: 960, shadow: 8192, sun: { SUN_WIDTH: '1.0' }, rain: 32_000, air: 28, ao: { samples: 16, half: false }, bloom: 0.3, trace: { depth: 1, samples: 512, budget: 13 }, live: false },
-  extreme: { dpr: 2, floor: 1, post: true, near: 3.4, middle: 15, idleFps: 60, screen: 4096, feed: 1280, shadow: 8192, sun: { SUN_WIDTH: '1.0' }, rain: 60_000, air: 48, ao: { samples: 16, half: false }, bloom: 0.32, trace: { depth: 2, samples: 2048, budget: 22 }, live: true },
+  extreme: { dpr: 2, floor: 1, post: true, near: 3.4, middle: 15, idleFps: 60, screen: 4096, feed: 1280, shadow: 8192, sun: { SUN_WIDTH: '1.0' }, rain: 60_000, air: 48, ao: { samples: 16, half: false }, bloom: 0.32, trace: { depth: 2, samples: 1024, budget: 20 }, live: true },
 }
 
 const AO = 2.2
@@ -94,88 +95,23 @@ class ToneEffect extends Effect {
   }
 }
 
-// Fades the ray traced picture in over the normal one
-class TracePass extends Pass {
-  private material: THREE.ShaderMaterial
-  constructor() {
-    super('TracePass')
-    this.material = new THREE.ShaderMaterial({
-      uniforms: { tBase: { value: null }, tTrace: { value: null }, tOver: { value: null }, uCount: { value: 1 }, uRow: { value: 0 }, uShare: { value: 0 }, tTraced: { value: null }, tPlain: { value: null }, uLive: { value: 0 }, tDepth: { value: null }, uClip: { value: new THREE.Vector2() }, uSlope: { value: new THREE.Vector2() } },
-      vertexShader: /* glsl */ `void main() { gl_Position = vec4(position.xy, 1.0, 1.0); }`,
-      fragmentShader: /* glsl */ `
-        uniform sampler2D tBase, tOver;
-        uniform highp sampler2D tTrace;
-        uniform highp sampler2D tTraced, tPlain, tDepth;
-        uniform float uCount, uRow, uShare, uLive;
-        uniform vec2 uClip, uSlope;
-        // The light of the small live picture over the detail of the plain one
-        vec3 relight(vec3 base, ivec2 p) {
-          float z = texelFetch(tDepth, p, 0).r;
-          if (z >= 1.0) return base;
-          vec2 full = vec2(textureSize(tBase, 0)), size = vec2(textureSize(tPlain, 0)), uv = gl_FragCoord.xy / full;
-          float here = uClip.x * uClip.y / (uClip.y - z * (uClip.y - uClip.x)) * length(vec3((uv * 2.0 - 1.0) * uSlope, 1.0));
-          vec2 at = uv * size - 0.5, f = fract(at);
-          ivec2 c = ivec2(floor(at));
-          vec3 t = vec3(0.0), b = vec3(0.0);
-          float w = 0.0;
-          for (int k = 0; k < 4; k++) {
-            ivec2 o = ivec2(k & 1, k >> 1), q = clamp(c + o, ivec2(0), ivec2(size) - 1);
-            vec4 pb = texelFetch(tPlain, q, 0);
-            if (pb.a < 0.0) continue;
-            float s = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) + 0.02;
-            s *= exp(-abs(pb.a - here) / (0.04 * here + 0.03)) + 1e-4;
-            t += texelFetch(tTraced, q, 0).rgb * s;
-            b += pb.rgb * s;
-            w += s;
-          }
-          if (w <= 0.0) return base;
-          return base * mix(vec3(1.0), clamp((t / w + 0.0015) / (b / w + 0.0015), 0.0, 5.0), uLive);
-        }
-        void main() {
-          ivec2 p = ivec2(gl_FragCoord.xy);
-          vec3 base = texelFetch(tBase, p, 0).rgb;
-          if (uLive > 0.0) base = relight(base, p);
-          if (uShare <= 0.0) { gl_FragColor = vec4(base, 1.0); return; }
-          vec4 t = texelFetch(tTrace, p, 0) / max(uCount + (gl_FragCoord.y < uRow ? 1.0 : 0.0), 1.0);
-          vec4 over = texelFetch(tOver, p, 0);
-          vec3 traced = t.rgb + max(1.0 - t.a, 0.0) * base;
-          traced = traced * (1.0 - over.a) + over.rgb;
-          gl_FragColor = vec4(mix(base, traced, uShare), 1.0);
-        }`,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    })
-    this.fullscreenMaterial = this.material
-    this.needsDepthTexture = true
-    this.enabled = false
-  }
-  setDepthTexture(t: THREE.Texture) {
-    this.material.uniforms.tDepth.value = t
-  }
-  setLive(from: THREE.WebGLRenderTarget | null, share: number, camera: THREE.PerspectiveCamera) {
-    const u = this.material.uniforms
-    u.uLive.value = from ? share : 0
-    if (!from) return
-    u.tTraced.value = from.textures[0]
-    u.tPlain.value = from.textures[1]
-    u.uClip.value.set(camera.near, camera.far)
-    const tall = Math.tan((camera.fov * Math.PI) / 360)
-    u.uSlope.value.set(tall * camera.aspect, tall)
-  }
-  set(trace: THREE.Texture, over: THREE.Texture, count: number, row: number, share: number) {
-    const u = this.material.uniforms
-    u.tTrace.value = trace
-    u.tOver.value = over
-    u.uCount.value = count
-    u.uRow.value = row
-    u.uShare.value = share
-  }
-  render(renderer: THREE.WebGLRenderer, input: THREE.WebGLRenderTarget, output: THREE.WebGLRenderTarget) {
-    this.material.uniforms.tBase.value = input.texture
-    renderer.setRenderTarget(this.renderToScreen ? null : output)
-    renderer.render(this.scene, this.camera)
-  }
+// Several square pictures as the layers of one texture
+async function loadLayers(names: string[], size: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const pen = canvas.getContext('2d', { willReadFrequently: true })!
+  const data = new Uint8Array(size * size * 4 * names.length)
+  const pictures = await Promise.all(names.map(name => new THREE.ImageLoader().loadAsync(asset(`${name}.webp`))))
+  pictures.forEach((picture, i) => {
+    pen.drawImage(picture, 0, 0, size, size)
+    data.set(pen.getImageData(0, 0, size, size).data, i * size * size * 4)
+  })
+  const t = new THREE.DataArrayTexture(data, size, size, names.length)
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.magFilter = THREE.LinearFilter
+  t.generateMipmaps = true
+  t.needsUpdate = true
+  return t
 }
 
 type SeatGroup = { mesh: THREE.Mesh; stand: Stand; ids: Uint32Array; place: THREE.InstancedBufferAttribute; mark: THREE.IUniform; dim: THREE.IUniform }
@@ -200,6 +136,8 @@ export class StadiumEngine {
   private overlayFresh = false
   private live: LiveTracer | null = null
   private liveShare = 0
+  private fresh = 0 // how much of the picture being traced is shown over the plain one, and over a kept one
+  private again = 0
   private show: Show
   private feed: { target: THREE.WebGLRenderTarget; camera: THREE.PerspectiveCamera; count: number } | null = null
   private rain: Rain
@@ -293,12 +231,14 @@ export class StadiumEngine {
       uCut: { value: CUT },
       uEnv: { value: this.room.env.texture },
       uSky: { value: null },
-      uConcrete: { value: null },
+      uSkins: { value: null },
+      uGrass: { value: null },
       uShow: { value: this.show.screen.texture },
       uBoards: { value: this.show.boards.texture },
       uLightMap: { value: this.room.map.texture },
       uPitchMap: { value: this.room.pitch.texture },
       uLed: { value: 1 },
+      tMean: { value: this.show.mean.texture },
       uWet: { value: 0 },
       uHaze: { value: new THREE.Vector4() },
       uAir: { value: 0 },
@@ -345,6 +285,7 @@ export class StadiumEngine {
   private defines(extra: Record<string, number | string> = {}) {
     const all: Record<string, number | string> = { ...extra, ...this.settings.sun }
     if (!this.settings.post) all.TO_SCREEN = 1
+    if (this.quality === 'low') all.SIMPLE = 1
     if (this.settings.air) all.NO_HAZE = 1 // the air is drawn on its own
     return all
   }
@@ -581,7 +522,7 @@ export class StadiumEngine {
     composer.addPass(ao)
     this.ao = ao
     if (trace && Tracer.supported(this.renderer)) {
-      this.tracePass = new TracePass()
+      this.tracePass = new TracePass(this.show.mean.texture)
       composer.addPass(this.tracePass)
       this.overlay = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
     }
@@ -605,11 +546,18 @@ export class StadiumEngine {
 
   private async loadPictures() {
     const low = this.quality === 'low'
-    const [concrete, use] = await Promise.all([new THREE.TextureLoader().loadAsync(asset('concrete.webp')), this.room.load(this.look)])
-    concrete.wrapS = concrete.wrapT = THREE.RepeatWrapping
-    concrete.anisotropy = low ? 2 : 8
-    this.keep(concrete)
-    this.shared.uConcrete.value = concrete
+    const [use, grass, skins] = await Promise.all([
+      this.room.load(this.look),
+      new THREE.TextureLoader().loadAsync(asset(low ? 'grass-low.webp' : 'grass.webp')),
+      loadLayers(['concrete', 'wear', 'turf'], low ? 512 : 1024),
+    ])
+    for (const t of [grass, skins]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping
+      t.anisotropy = low ? 2 : Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+      this.keep(t)
+    }
+    this.shared.uGrass.value = grass
+    this.shared.uSkins.value = skins
     if (this.disposed) return
     this.applyLook(this.look, use())
     if (this.tracePass && this.settings.trace) {
@@ -636,6 +584,7 @@ export class StadiumEngine {
     this.tracer?.setLight(this.light!, look.lamps)
     if (this.mode === 'view') this.tracer?.setNear(...this.nearSeatsNow)
     this.live?.reset()
+    this.tracePass?.forget()
     this.liveShare = 0
     this.stir()
     return true
@@ -670,7 +619,7 @@ export class StadiumEngine {
     this.fillNear(this.near.middle, this.nearSeatsNow[1])
     u.uSky.value = this.room.sky!.texture
     u.uSkyBlur.value = look.sky.blur
-    u.uLed.value = look.led
+    u.uLed.value = this.show.power = look.led
     u.uWet.value = look.wet
     u.uHaze.value.set(...look.haze.colour, look.haze.density)
     u.uAir.value = look.air
@@ -1287,50 +1236,62 @@ export class StadiumEngine {
 
   // Returns true while there is still ray tracing to do
   private trace(lag: number) {
-    const { tracer, tracePass, overlay, live } = this
-    if (!tracer || !tracePass || !overlay) return false
+    const { tracer, tracePass: pass, overlay, live, camera, renderer } = this
+    if (!tracer || !pass || !overlay) return false
+    const { width, height } = this.canvas
+    const seated = this.mode === 'view' && !this.flight
+    if (!seated) pass.forget()
+    const rest = seated && tracer.ready && this.still > (live ? 0.3 : 0.12) && (!live || live.frames > 40 || !live.ready)
+
+    if (!rest && (tracer.samples || tracer.doneRow)) {
+      // The head turns: what has been found so far stays on show for as long as it is in view
+      if (seated && tracer.samples > 3) pass.hold(renderer, tracer)
+      tracer.reset()
+      this.fresh = this.again = 0
+      this.options.events.trace?.(0)
+    }
     if (live) {
-      const seated = this.mode === 'view' && !this.flight && live.ready
-      if (seated && !(tracer.samples || tracer.doneRow)) {
-        live.setSize(this.canvas.width, this.canvas.height)
-        live.step(this.camera)
-        // The first frames are too noisy to show
-        this.liveShare = Math.min(1, Math.max(0, (live.frames - 6) / 24))
-      } else if (!seated) {
+      if (!seated || !live.ready) {
         live.reset()
         this.liveShare = 0
+      } else if (!rest) {
+        live.setSize(width, height)
+        live.step(camera)
+        // The first frames are too noisy to show
+        this.liveShare = clamp((live.frames - 6) / 24, 0, 1)
       }
-      tracePass.setLive(this.liveShare > 0 ? live.result : null, this.liveShare, this.camera)
+      pass.setLive(this.liveShare > 0 ? live.result : null, this.liveShare)
       // Traced light already darkens corners
       if (this.ao) {
         this.ao.configuration.intensity = AO * (1 - this.liveShare)
         this.ao.enabled = this.liveShare < 1
       }
     }
-    const rest = this.mode === 'view' && !this.flight && this.still > (live ? 0.6 : 0.12) && (!live || live.frames > 40 || !live.ready)
     if (!rest) {
-      if (tracer.samples || tracer.doneRow) tracer.reset()
-      if (this.share) this.options.events.trace?.(0)
-      this.share = 0
-      tracePass.enabled = this.liveShare > 0
-      tracePass.set(tracer.target.texture, overlay.texture, 1, 0, 0)
       this.overlayFresh = false
+      pass.set(tracer, overlay.texture, 0, 0)
+      pass.enabled = this.liveShare > 0 || pass.holds > 0
+      if (pass.enabled) pass.look(camera, width, height)
       return false
     }
-    if (!tracer.ready) return false
-    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2())
-    tracer.setSize(size.x, size.y)
+    tracer.setSize(width, height)
     if (!this.overlayFresh) this.drawOverlay(overlay)
-    const more = tracer.samples < tracer.settings.samples
-    if (more) tracer.step(this.camera, lag)
-    // Few samples are noisy, so they only tint the picture; then the traced light takes over.
-    // The live picture is smooth already and stays until the samples are better than it.
-    const goal = live ? smooth(80, 240, tracer.samples) : smooth(1, 26, tracer.samples)
-    this.share = Math.min(goal, this.share + 0.06)
-    tracePass.enabled = this.share > 0
-    tracePass.set(tracer.target.texture, overlay.texture, tracer.samples, tracer.doneRow, this.share)
-    if (more) this.options.events.trace?.(tracer.samples / tracer.settings.samples)
-    return more || this.share < goal
+    if (!tracer.samples && !tracer.doneRow) pass.begin(camera, height)
+    const { samples } = tracer.settings
+    const more = tracer.samples < samples
+    if (more) tracer.step(camera, lag)
+    // Few samples are noisy, so they only tint the picture; then the traced light takes over. The live
+    // picture, and one that was kept, are smooth already and stay until the samples are better.
+    const n = tracer.samples
+    const goal = live ? smooth(60, 200, n) : smooth(1, 26, n)
+    const later = live ? smooth(90, 320, n) : smooth(40, 180, n)
+    this.fresh = Math.min(goal, this.fresh + 0.06)
+    this.again = Math.min(later, this.again + 0.06)
+    pass.set(tracer, overlay.texture, this.fresh, this.again)
+    pass.enabled = this.liveShare > 0 || pass.holds > 0 || this.fresh > 0
+    if (pass.enabled) pass.look(camera, width, height)
+    if (more) this.options.events.trace?.(n / samples)
+    return more || this.fresh < goal || this.again < later
   }
 
   private drawOverlay(target: THREE.WebGLRenderTarget) {

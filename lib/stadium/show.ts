@@ -147,6 +147,10 @@ type Letters = { texture: THREE.CanvasTexture; ratio: number }
 export class Show {
   readonly screen: THREE.WebGLRenderTarget
   readonly boards: THREE.WebGLRenderTarget
+  // The average colour of the ring's left half, its right half, and the ribbon and boards
+  readonly mean = new THREE.WebGLRenderTarget(3, 1, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
+  private average: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
+  power = 1 // how bright the screens run
   feed: THREE.Texture | null = null // the live camera picture
   private camera = new THREE.OrthographicCamera(0, SCREEN_TILE, 0, TALL, -1, 1)
   private boardCamera = new THREE.OrthographicCamera(0, BOARD_TILE, 0, BOARD_TALL, -1, 1)
@@ -186,6 +190,32 @@ export class Show {
     this.back.frustumCulled = false
     this.back.renderOrder = -1
     this.scene.add(this.back)
+    // The factors are the brightness that screenColour and boardColour in shaders.ts give the same pictures
+    this.average = new THREE.Mesh(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)),
+      new THREE.ShaderMaterial({
+        vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: /* glsl */ `
+          uniform sampler2D tScreen, tBoards;
+          uniform float uLed;
+          // A real screen is far brighter than a picture of it can show; what it lights is not
+          #define CAST 8.0
+          void main() {
+            int part = int(gl_FragCoord.x);
+            vec3 sum = vec3(0.0);
+            for (int y = 0; y < 4; y++) for (int x = 0; x < 12; x++) {
+              vec2 at = (vec2(x, y) + 0.5) / vec2(12.0, 4.0);
+              vec3 c = part == 2 ? textureLod(tBoards, at, 5.0).rgb : textureLod(tScreen, vec2((at.x + float(part)) * 0.5, at.y), 5.0).rgb;
+              sum += pow(c, vec3(2.2));
+            }
+            gl_FragColor = vec4(sum / 48.0 * (part == 2 ? 2.1 : 2.7) * CAST * uLed, 1.0);
+          }`,
+        uniforms: { tScreen: { value: this.screen.texture }, tBoards: { value: this.boards.texture }, uLed: { value: 1 } },
+        depthTest: false,
+        depthWrite: false,
+      }),
+    )
+    this.average.frustumCulled = false
   }
 
   setText(text: ShowText, now: number) {
@@ -496,6 +526,9 @@ export class Show {
     strip(i, BOARD_TALL / 2 - roll * BOARD_TALL)
     if (roll > 0) strip(i + 1, BOARD_TALL * 1.5 - roll * BOARD_TALL)
     this.paint(renderer, this.boards, this.boardCamera)
+    this.average.material.uniforms.uLed.value = this.power
+    renderer.setRenderTarget(this.mean)
+    renderer.render(this.average, this.camera)
     renderer.setRenderTarget(before)
   }
 
@@ -506,5 +539,8 @@ export class Show {
     this.plane.dispose()
     this.screen.dispose()
     this.boards.dispose()
+    this.mean.dispose()
+    this.average.material.dispose()
+    this.average.geometry.dispose()
   }
 }

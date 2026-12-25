@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import type { GpuTimer } from './gpuTimer'
 import type { StadiumModel } from './model'
 import type { MixedLight } from './light'
-import { COMMON, KIND, SUN, SURFACES } from './shaders'
+import { COMMON, KIND, SCREEN_TILE, SUN, SURFACES } from './shaders'
 import type { Pack, TraceInit, TraceLight, TraceMesh, TraceNear, TraceReply } from './trace.worker'
 
 type Uniforms = Record<string, THREE.IUniform>
@@ -35,13 +35,21 @@ export const TRACE_FRAGMENT = /* glsl */ `
   uniform float uSample, uPixelAngle, uLamps;
   uniform int uRoot, uNearRoot, uSteps, uDepth, uBig, uSmall, uCandidates;
   uniform highp usampler2D uGrid;
+  uniform highp sampler2D uSpots, tMean; // places on the LED screens; the colours they show on average
+  uniform vec2 uSpotArea; // square metres a place stands for: on the ring, on the ribbon and boards
 
   #ifdef LIVE
     // What the paths bring, the distance; what the plain picture shows there; which way it faces
     layout(location = 0) out highp vec4 oTraced;
     layout(location = 1) out highp vec4 oPlain;
     layout(location = 2) out highp vec4 oFacing;
+  #else
+    // Light, and how much of it is still to be coloured by the LED screens (see keep.ts)
+    layout(location = 0) out highp vec4 oLight;
+    layout(location = 1) out highp vec4 oLed;
   #endif
+
+  #define SPOT 1.0 // the brightness the choice between lamps and screens assumes
 
   ivec2 at(int i) { return ivec2(i & ${WIDTH - 1}, i >> 12); }
 
@@ -124,13 +132,15 @@ export const TRACE_FRAGMENT = /* glsl */ `
     return vec3(n) / 127.0;
   }
   vec3 unpackBytes(uint y) { return vec3(float(y & 255u), float((y >> 8) & 255u), float((y >> 16) & 255u)) / 255.0; }
+  // Where on a seat, in metres (see addSeat in trace.worker.ts)
+  vec3 unpackLocal(uint y) { return vec3(float(y & 2047u) / 2047.0 - 0.5, float((y >> 11) & 2047u) / 2047.0, float(y >> 22) / 1023.0 - 0.5); }
   vec2 unpackPair(uint y) { return vec2(float(y & 65535u), float(y >> 16)) / 65535.0; }
 
   struct Place {
     vec3 p, n, g; // position, shading normal, true normal
     vec3 albedo, light, emit;
     float rough, metal, gloss;
-    int kind;
+    int kind, side; // which part of the LED screens it is
   };
 
   Place placeAt(Hit h, vec3 ro, vec3 rd, float away, bool first) {
@@ -154,6 +164,7 @@ export const TRACE_FRAGMENT = /* glsl */ `
     s.metal = mb.y;
     s.gloss = 1.0;
     s.emit = vec3(0.0);
+    s.side = -1;
     vec2 luv = vec2(0.0);
     if (mb.z < 0.5) s.light = decodeLight(unpackBytes(a.y) * w.x + unpackBytes(b.y) * w.y + unpackBytes(c.y) * w.z);
     else {
@@ -162,39 +173,38 @@ export const TRACE_FRAGMENT = /* glsl */ `
     }
     if (s.kind == ${KIND.screen} || s.kind == ${KIND.ribbon} || s.kind == ${KIND.boards}) {
       s.emit = back ? vec3(0.006) : ledColour(s.kind, uv);
+      s.side = back ? -1 : s.kind != ${KIND.screen} ? 2 : fract(uv.x / ${SCREEN_TILE.toFixed(3)} + 0.5) < 0.5 ? 0 : 1;
       s.albedo = vec3(0.0);
     } else if (s.kind == ${KIND.lamp} || s.kind == ${KIND.glow}) {
       s.emit = ma.rgb;
       s.albedo = vec3(0.0);
     } else if (s.kind == ${KIND.grass}) {
       s.albedo = grassColour(s.p.xz, -rd, vec2(max(away * uPixelAngle * 0.7, first ? 0.0 : 0.3)));
-      s.gloss = 0.25;
+      s.gloss = GRASS_GLOSS;
     } else if (s.kind == ${KIND.track}) {
       s.albedo = trackColour(s.p.xz, ma.rgb, vec2(0.0));
     } else if (s.kind == ${KIND.concrete}) {
       if (first) {
         float along = mb.z < 0.5 ? dot(s.p.xz, vec2(s.n.z, -s.n.x)) : luv.x * 480.0;
         vec2 q = abs(s.n.y) > 0.5 ? s.p.xz : vec2(along, s.p.y);
-        float lod = log2(max(away * uPixelAngle * 0.62 * 512.0, 1.0));
-        vec3 near = textureLod(uConcrete, q * 0.62, lod).rgb;
-        float broad = textureLod(uConcrete, q * 0.071 + 0.37, max(lod - 3.1, 0.0)).b;
-        s.albedo *= (0.52 + 0.96 * near.b) * (0.62 + 0.76 * broad);
-        s.rough = clamp(s.rough + (0.5 - near.b) * 0.5, 0.35, 1.0);
+        vec2 bump;
+        concreteSkin(q, abs(s.n.y) > 0.5, vec2(away * uPixelAngle * 0.7), s.albedo, s.rough, bump);
         // Tilt the surface by its grain
         vec3 tx = abs(s.n.y) > 0.5 ? vec3(1, 0, 0) : normalize(vec3(s.n.z, 0, -s.n.x));
         vec3 ty = cross(s.n, tx);
-        s.n = normalize(s.n + (tx * (near.r - 0.5) + ty * (near.g - 0.5)) * 0.7);
+        s.n = normalize(s.n + (tx * bump.x + ty * bump.y) * 0.7);
       }
     } else if (s.kind == ${KIND.paving}) {
       s.albedo *= 0.96 * exp(-max(0.0, length(s.p.xz) - 130.0) * 0.012);
     } else if (s.kind == ${KIND.seat}) {
-      s.albedo *= 0.90 + 0.20 * uv.x;
-      if (first && away < 9.0) {
-        vec2 local = (unpackPair(a.w) * w.x + unpackPair(b.w) * w.y + unpackPair(c.w) * w.z) * 2.0 - 1.0;
-        float grain = hash12(floor(local * 900.0 + uv.x * 71.0)) - 0.5;
-        float scuff = valueNoise(local * 22.0 + uv.x * 90.0);
-        s.albedo *= 1.0 + grain * 0.16 * (1.0 - smoothstep(0.6, 2.4, away)) + (scuff - 0.5) * 0.16;
-        s.rough += (scuff - 0.5) * 0.14;
+      s.albedo = seatTint(s.albedo, uv.x);
+      if (first && away < 16.0) {
+        vec3 local = unpackLocal(a.w) * w.x + unpackLocal(b.w) * w.y + unpackLocal(c.w) * w.z;
+        bool flat_ = abs(s.n.y) > 0.6;
+        vec2 bump;
+        seatSkin(flat_ ? local.xz : local.xy, uv.x, s.n.y, away, vec2(away * uPixelAngle * 0.7), s.albedo, s.rough, bump);
+        vec3 tx = normalize(flat_ ? vec3(1, 0, 0) : vec3(s.n.z, 0, -s.n.x));
+        s.n = normalize(s.n + (tx * bump.x + cross(s.n, tx) * bump.y) * 0.35);
       }
     }
     if (uWet > 0.0 && s.n.y > 0.5 && s.kind >= ${KIND.concrete} && s.kind <= ${KIND.track}) {
@@ -202,7 +212,7 @@ export const TRACE_FRAGMENT = /* glsl */ `
       float pool = smoothstep(0.45, 0.75, valueNoise(s.p.xz * 0.55) * 0.7 + valueNoise(s.p.xz * 2.1) * 0.3);
       if (s.kind == ${KIND.grass}) {
         s.albedo *= 1.0 - 0.32 * wet;
-        s.gloss = mix(s.gloss, 0.8, wet);
+        s.gloss = mix(s.gloss, 0.55, wet);
         s.rough = mix(s.rough, 0.42, wet);
       } else {
         s.albedo *= 1.0 - 0.5 * wet;
@@ -234,6 +244,9 @@ export const TRACE_FRAGMENT = /* glsl */ `
     return a.w * uLamps * k * max(dot(n, to), 0.0) / max(dist * dist, 0.05);
   }
 
+  float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+  vec3 part(int side) { return vec3(side == 0, side == 1, side == 2); }
+
   void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     state = uint(px.x) * 1973u + uint(px.y) * 9277u + uint(uSample) * 26699u + 1u;
@@ -244,15 +257,17 @@ export const TRACE_FRAGMENT = /* glsl */ `
     vec3 ro = uEye, rd = normalize(far.xyz / far.w - uEye);
 
     vec3 sum = vec3(0.0), pending = vec3(0.0), through = vec3(1.0), after = vec3(0.0), nextRo = vec3(0.0), nextRd = vec3(0.0);
-    vec3 plain = vec3(0.0), facing = vec3(0.0);
+    vec3 plain = vec3(0.0), facing = vec3(0.0), led = vec3(0.0), pendingLed = vec3(0.0);
+    bool mirrored = false; // whether the last bounce was a reflection
     float cover = 1.0, away = -1.0;
     bool shadow = false;
     int corner = 0; // surfaces met so far
+    float sharpness = 0.0;
     Hit h = Hit(3000.0, -1, vec2(0.0));
     for (int leg = 0; leg <= uDepth * 2; leg++) {
       bool got = walk(ro, rd, h, shadow);
       if (shadow) {
-        if (!got) sum += pending;
+        if (!got) { sum += pending; led += pendingLed; }
         if (dot(after, vec3(1.0)) <= 0.0) break;
         through = after;
         ro = nextRo;
@@ -272,7 +287,21 @@ export const TRACE_FRAGMENT = /* glsl */ `
         // Lamps are skipped because the shadow ray has counted them. The small warm strips are
         // capped: a rare direct hit would leave a speck.
         if (s.kind == ${KIND.lamp}) break;
-        if (glows) { sum += through * min(s.emit, vec3(2.5)); break; }
+        if (glows) {
+          if (s.side < 0) sum += through * min(s.emit, vec3(2.5));
+          else if (mirrored) {
+            // A clear reflection shows the picture itself, a blurred one only its colour
+            if (sharpness > 0.5) sum += through * min(s.emit, vec3(4.0));
+            else {
+              #ifdef LIVE
+                sum += through * texelFetch(tMean, ivec2(s.side, 0), 0).rgb;
+              #else
+                led += min(lum(through), 2.0) * part(s.side);
+              #endif
+            }
+          } // otherwise the ray towards the screens has counted it
+          break;
+        }
         if (corner == uDepth) {
           // The end of the path: take the baked light, which already holds every further bounce
           vec3 light = s.light;
@@ -294,7 +323,8 @@ export const TRACE_FRAGMENT = /* glsl */ `
       // After a bounce, small highlights are left out: they come back as specks
       float alpha = max(s.rough * s.rough, corner == 0 ? 0.02 : 0.2);
       vec3 f0 = mix(vec3(0.04), s.albedo, s.metal) * s.gloss;
-      vec3 f = fresnel(nv, f0, s.rough) * mix(1.0, s.gloss, step(s.gloss, 0.9));
+      float dull = s.gloss < 0.9 ? s.gloss : 1.0; // grass hides its own reflections
+      vec3 f = fresnel(nv, f0, s.rough) * dull;
       vec3 base = s.albedo * (1.0 - s.metal) * (1.0 - f);
       vec3 origin = s.p + s.g * (0.0015 + h.t * 2e-5);
       #ifdef LIVE
@@ -331,6 +361,20 @@ export const TRACE_FRAGMENT = /* glsl */ `
         total += reach;
         if (rnd() * total < reach) lamp = i;
       }
+      // So are the LED screens: two places on the ring, two on the ribbon and boards. They are weighed as
+      // if all shone alike; what they show is multiplied in later.
+      int spot = -1;
+      vec3 spotAt = vec3(0.0);
+      for (int k = 0; k < 4; k++) {
+        int which = k >> 1, i = min(int(rnd() * 2048.0), 2047);
+        vec4 a = texelFetch(uSpots, ivec2(i, which * 2), 0);
+        vec3 face = texelFetch(uSpots, ivec2(i, which * 2 + 1), 0).xyz, l = a.xyz - s.p;
+        float d2 = dot(l, l);
+        l /= sqrt(d2);
+        float reach = max(dot(s.n, l), 0.0) * max(-dot(face, l), 0.0) * uSpotArea[which] * 0.5 / (PI * max(d2, 0.4)) * SPOT;
+        total += reach;
+        if (rnd() * total < reach) { spot = int(a.w); spotAt = a.xyz; }
+      }
       // The sun is one more lamp. Its depth picture tells where asking for it is pointless; the ray
       // still decides, so the guess only steers the choice.
       bool sun = false;
@@ -350,8 +394,23 @@ export const TRACE_FRAGMENT = /* glsl */ `
         }
       }
       h = Hit(0.0, -1, vec2(0.0));
-      pending = vec3(0.0);
-      if (sun || lamp >= 0) {
+      pending = pendingLed = vec3(0.0);
+      if (spot >= 0 && !sun) {
+        to = spotAt - origin;
+        dist = length(to);
+        to /= dist;
+        if (dot(s.n, to) > 0.0 && dot(s.g, to) > 0.0) {
+          vec3 k = through * base * total / SPOT;
+          #ifdef LIVE
+            pending = k * texelFetch(tMean, ivec2(spot, 0), 0).rgb;
+          #else
+            pendingLed = min(lum(k), 4.0) * part(spot);
+          #endif
+          ro = origin;
+          rd = to;
+          h.t = dist * 0.998 - 0.03;
+        }
+      } else if (sun || lamp >= 0) {
         vec2 u = corner == 0 ? even2(3.0, vec2(0.8191725134, 0.6710436067)) : vec2(rnd(), rnd());
         float radius = 0.0;
         if (sun) {
@@ -373,7 +432,7 @@ export const TRACE_FRAGMENT = /* glsl */ `
         if (nl > 0.0 && dot(s.g, to) > 0.0) {
           vec3 hv = normalize(to + v);
           float nh = max(dot(s.n, hv), 0.0);
-          vec3 fh = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
+          vec3 fh = (f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0)) * dull;
           vec3 shine = fh * ggx(nh, alpha) * shade1(nl, alpha) * shade1(nv, alpha) / (4.0 * nl * nv) * PI;
           pending = through * (base + min(shine, vec3(corner == 0 ? 4.0 : 0.5))) * tint * total;
           ro = origin;
@@ -389,13 +448,15 @@ export const TRACE_FRAGMENT = /* glsl */ `
       vec2 u = corner == 0 ? even2(2.0, vec2(0.7548776662, 0.5698402910)) : vec2(rnd(), rnd());
       mat3 m = basis(s.n);
       nextRo = origin;
-      if (rnd() < chance) {
+      mirrored = rnd() < chance;
+      if (corner == 0) sharpness = step(alpha, 0.075);
+      if (mirrored) {
         float phi = u.x * 6.2831853, c2 = (1.0 - u.y) / (1.0 + (alpha * alpha - 1.0) * u.y);
         float st = sqrt(max(0.0, 1.0 - c2));
         vec3 hv = m * vec3(st * cos(phi), st * sin(phi), sqrt(c2));
         nextRd = reflect(-v, hv);
         float nl = dot(s.n, nextRd), nh = max(dot(s.n, hv), 1e-3), vh = max(dot(v, hv), 1e-3);
-        vec3 fh = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
+        vec3 fh = (f0 + (1.0 - f0) * pow(1.0 - vh, 5.0)) * dull;
         after = nl > 0.0 && dot(s.g, nextRd) > 0.0 ? min(fh * shade1(nl, alpha) * shade1(nv, alpha) * vh / (nh * nv) / chance, vec3(4.0)) : vec3(0.0);
       } else {
         float r = sqrt(u.x), phi = u.y * 6.2831853;
@@ -414,7 +475,11 @@ export const TRACE_FRAGMENT = /* glsl */ `
       oPlain = vec4(min(plain, vec3(60.0)), cover);
       oFacing = vec4(facing, 0.0);
     #else
-      gl_FragColor = vec4(min(sum, vec3(40.0)) * cover, cover);
+      if (any(isnan(led)) || any(isinf(led))) led = vec3(0.0);
+      oLight = vec4(min(sum, vec3(40.0)) * cover, cover);
+      // The last number tells how much the samples of a pixel differ
+      float bright = min(lum(sum) + lum(led), 40.0) * cover;
+      oLed = vec4(led * cover, bright * bright);
     #endif
   }
 `
@@ -425,6 +490,50 @@ function dataTexture(data: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>,
   if (whole) t.internalFormat = 'RGBA32UI'
   t.needsUpdate = true
   return t
+}
+
+// Places spread evenly over the LED screens, each with the way it faces and the part it belongs to
+function spotsOn(model: StadiumModel) {
+  const N = 2048
+  const data = new Float32Array(N * 4 * 4)
+  const area = new THREE.Vector2()
+  let seed = 7
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const sets = [model.meshes.filter(m => m.name === 'screen'), model.meshes.filter(m => m.material === 'led' && m.name !== 'screen')]
+  sets.forEach((meshes, set) => {
+    const list: { m: (typeof meshes)[number]; t: number; sum: number }[] = []
+    let sum = 0
+    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
+    const corners = (m: (typeof meshes)[number], t: number) => {
+      a.fromArray(m.position, m.index[t] * 3)
+      b.fromArray(m.position, m.index[t + 1] * 3).sub(a)
+      c.fromArray(m.position, m.index[t + 2] * 3).sub(a)
+    }
+    const face = new THREE.Vector3()
+    for (const m of meshes)
+      for (let t = 0; t < m.index.length; t += 3) {
+        corners(m, t)
+        sum += face.crossVectors(b, c).length() / 2
+        list.push({ m, t, sum })
+      }
+    area.setComponent(set, sum)
+    let k = 0
+    for (let i = 0; i < N; i++) {
+      while (k < list.length - 1 && list[k].sum < ((i + 0.5) / N) * sum) k++
+      const { m, t } = list[k]
+      corners(m, t)
+      let [u, v] = [random(), random()]
+      if (u + v > 1) [u, v] = [1 - u, 1 - v]
+      face.crossVectors(b, c).normalize()
+      const across = m.uv ? m.uv[m.index[t] * 2] * (1 - u - v) + m.uv[m.index[t + 1] * 2] * u + m.uv[m.index[t + 2] * 2] * v : 0
+      const tile = (((across / SCREEN_TILE + 0.5) % 1) + 1) % 1
+      data.set([a.x + b.x * u + c.x * v, a.y + b.y * u + c.y * v, a.z + b.z * u + c.z * v, set ? 2 : tile < 0.5 ? 0 : 1], (set * 2 * N + i) * 4)
+      data.set([face.x, face.y, face.z, 0], ((set * 2 + 1) * N + i) * 4)
+    }
+  })
+  const spots = new THREE.DataTexture(data, N, 4, THREE.RGBAFormat, THREE.FloatType)
+  spots.needsUpdate = true
+  return { uSpots: { value: spots }, uSpotArea: { value: area } }
 }
 
 export class Tracer {
@@ -555,10 +664,12 @@ export class Tracer {
       uBig: { value: big },
       uSmall: { value: small },
       uCandidates: { value: 10 },
+      ...spotsOn(model),
     }
     this.material = new THREE.ShaderMaterial({
       vertexShader: TRACE_VERTEX,
       fragmentShader: TRACE_FRAGMENT,
+      glslVersion: THREE.GLSL3,
       uniforms: this.uniforms,
       defines,
       depthTest: false,
@@ -570,7 +681,7 @@ export class Tracer {
       blendSrcAlpha: THREE.OneFactor,
       blendDstAlpha: THREE.OneFactor,
     })
-    this.target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false })
+    this.target = new THREE.WebGLRenderTarget(1, 1, { count: 2, type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false })
     this.quad = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), this.material)
     this.quad.frustumCulled = false
     this.scene.add(this.quad)
@@ -741,7 +852,7 @@ export class Tracer {
   dispose() {
     this.disposed = true
     this.worker.terminate()
-    for (const name of ['uNodes', 'uTris', 'uVerts', 'uLights', 'uGrid']) (this.material.uniforms[name].value as THREE.Texture | null)?.dispose()
+    for (const name of ['uNodes', 'uTris', 'uVerts', 'uLights', 'uGrid', 'uSpots']) (this.material.uniforms[name].value as THREE.Texture | null)?.dispose()
     this.material.dispose()
     this.quad.geometry.dispose()
     this.target.dispose()

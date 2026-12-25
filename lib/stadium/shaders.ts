@@ -22,11 +22,11 @@ export type Surface = { kind: number; rough: number; metal: number }
 
 // Look of each material named in scene.py. Colours come with the model.
 export const SURFACES: Record<string, Surface> = {
-  concrete: { kind: KIND.concrete, rough: 0.78, metal: 0 },
-  step: { kind: KIND.concrete, rough: 0.75, metal: 0 },
+  concrete: { kind: KIND.concrete, rough: 0.62, metal: 0 },
+  step: { kind: KIND.concrete, rough: 0.6, metal: 0 },
   soffit: { kind: KIND.concrete, rough: 0.85, metal: 0 },
   nosing: { kind: KIND.plain, rough: 0.6, metal: 0 },
-  fascia: { kind: KIND.plain, rough: 0.42, metal: 0 },
+  fascia: { kind: KIND.plain, rough: 0.28, metal: 0 },
   panel: { kind: KIND.plain, rough: 0.6, metal: 0 },
   deck: { kind: KIND.plain, rough: 0.55, metal: 0 },
   steel: { kind: KIND.plain, rough: 0.4, metal: 0 },
@@ -38,8 +38,8 @@ export const SURFACES: Record<string, Surface> = {
   track: { kind: KIND.track, rough: 0.7, metal: 0 },
   white: { kind: KIND.plain, rough: 0.35, metal: 0 },
   cushion: { kind: KIND.plain, rough: 0.5, metal: 0 },
-  seat: { kind: KIND.seat, rough: 0.4, metal: 0 },
-  grass: { kind: KIND.grass, rough: 0.8, metal: 0 },
+  seat: { kind: KIND.seat, rough: 0.25, metal: 0 },
+  grass: { kind: KIND.grass, rough: 0.62, metal: 0 },
 }
 
 // The LED ring is one loop of this many metres, cut into four equal pictures (one per side);
@@ -53,8 +53,13 @@ export const BOARD_TALL = 0.94
 
 export const COMMON = /* glsl */ `
   #define PI 3.14159265359
+  #define GRASS_GLOSS 0.26
   uniform float uLightMax, uGamma, uExposure, uTime, uLed, uWet;
-  uniform sampler2D uEnv, uSky, uConcrete, uShow, uBoards;
+  uniform sampler2D uEnv, uSky, uGrass, uShow, uBoards;
+  uniform highp sampler2DArray uSkins; // together, because a shader may only use 16 pictures
+  #define CONCRETE_SKIN 0.0
+  #define WEAR_SKIN 1.0
+  #define TURF_SKIN 2.0
   uniform vec4 uHaze; // colour, and how much of it a metre adds
 
   vec3 decodeLight(vec3 c) { return pow(c, vec3(uGamma)) * uLightMax; }
@@ -91,6 +96,57 @@ export const COMMON = /* glsl */ `
   }
   float within(float v, float limit, float px) { return clamp((limit - v) / max(px, 1e-4) + 0.5, 0.0, 1.0); }
 
+  // A tiling picture. The smooth place steers the blur where the real one jumps; the ray tracer has no
+  // neighbouring pixels to ask and goes by the size of its own.
+  float lodOf(float size, vec2 foot) { return log2(max(length(foot) * 0.7 * size, 1.0)); }
+  vec3 grassTile(vec2 at, vec2 smoothAt, vec2 foot) {
+    #ifdef HAS_DERIVATIVES
+      return texture2DGradEXT(uGrass, at, dFdx(smoothAt), dFdy(smoothAt)).rgb;
+    #else
+      return textureLod(uGrass, at, lodOf(float(textureSize(uGrass, 0).x), foot)).rgb;
+    #endif
+  }
+  vec3 tiled(float layer, vec2 at, vec2 smoothAt, vec2 foot) {
+    #ifdef HAS_DERIVATIVES
+      return textureGrad(uSkins, vec3(at, layer), dFdx(smoothAt), dFdy(smoothAt)).rgb;
+    #else
+      return textureLod(uSkins, vec3(at, layer), lodOf(float(textureSize(uSkins, 0).x), foot)).rgb;
+    #endif
+  }
+
+  // Concrete: q runs over the surface in metres, up is 1 on floors. Bump comes back as a tilt.
+  void concreteSkin(vec2 q, bool floor_, vec2 foot, inout vec3 albedo, inout float rough, out vec2 bump) {
+    vec3 near = tiled(CONCRETE_SKIN, q * 0.62, q * 0.62, foot * 0.62);
+    float broad = tiled(CONCRETE_SKIN, q * 0.071 + 0.37, q * 0.071, foot * 0.071).b;
+    vec3 wear = tiled(WEAR_SKIN, q * 0.23, q * 0.23, foot * 0.23);
+    albedo *= (0.52 + 0.96 * near.b) * (0.62 + 0.76 * broad);
+    float dirt = smoothstep(0.42, 0.85, wear.g);
+    if (floor_) albedo *= mix(vec3(1.10), vec3(0.66, 0.64, 0.61), dirt);
+    else albedo *= (0.70 + 0.60 * wear.r) * mix(1.06, 0.80, dirt);
+    // Feet have polished the clean parts
+    rough = clamp(rough + (0.5 - near.b) * 0.5 + (dirt - 0.35) * 0.3, 0.3, 1.0);
+    bump = near.rg - 0.5;
+  }
+
+  // No two seats have seen the same sun, and some have been replaced
+  vec3 seatTint(vec3 blue, float seed) {
+    float age = fract(seed * 17.31);
+    vec3 c = blue * vec3(0.74, 0.88, 1.10) * (0.84 + 0.30 * seed);
+    c = mix(c, c * 1.15 + dot(c, vec3(0.3333)) * 0.28, smoothstep(0.55, 1.0, age));
+    return age < 0.045 ? c * 0.62 : c;
+  }
+  // Moulded plastic close by: grain that breaks up reflections, scratches, dust on top. q in metres.
+  void seatSkin(vec2 q, float seed, float up, float away, vec2 foot, inout vec3 albedo, inout float rough, out vec2 bump) {
+    float near = 1.0 - smoothstep(4.0, 12.0, away);
+    vec2 at = q + seed * vec2(37.1, 91.7);
+    float mark = tiled(WEAR_SKIN, at * 2.0, q * 2.0, foot * 2.0).b - 0.5, dust = tiled(WEAR_SKIN, at * 1.7, q * 1.7, foot * 1.7).g;
+    bump = (tiled(CONCRETE_SKIN, at * 2.3, q * 2.3, foot * 2.3).rg - 0.5) * near;
+    dust = smoothstep(0.40, 0.90, dust) * (0.25 + 0.75 * max(up, 0.0));
+    albedo *= 1.0 + 0.9 * mark * near;
+    albedo = mix(albedo, vec3(0.085, 0.105, 0.150), clamp(0.12 * dust + 0.6 * max(mark - 0.14, 0.0) * near, 0.0, 0.5));
+    rough = clamp(rough + mark * 0.35 * near + dust * 0.22, 0.2, 0.9);
+  }
+
   // White markings of a 105 x 68 m pitch. p = metres (x south, y west), foot = pixel size on the grass
   float pitchLines(vec2 p, vec2 foot) {
     const float H = 0.06;
@@ -116,7 +172,9 @@ export const COMMON = /* glsl */ `
   // Mown grass: bands rolled in opposite directions look light or dark depending on where you stand
   vec3 grassColour(vec2 p, vec3 view, vec2 foot) {
     float inside = within(abs(p.x), 52.5, foot.x) * within(abs(p.y), 34.0, foot.y);
-    float bx = smoothstep(-0.02, 0.02, sin((p.x + 52.5) * PI / 5.25)) * 2.0 - 1.0;
+    // No mower drives a perfectly straight line
+    float bx = smoothstep(-0.02, 0.02, sin((p.x + 52.5 + (valueNoise(p * vec2(6.0, 1.3)) - 0.5) * 0.09) * PI / 5.25)) * 2.0 - 1.0;
+    float dir = bx < 0.0 ? -1.0 : 1.0;
     float by = smoothstep(-0.02, 0.02, sin((p.y + 34.0) * PI / 5.667)) * 2.0 - 1.0;
     float f = length(foot);
     bx *= 1.0 - smoothstep(2.0, 6.0, foot.x);
@@ -125,22 +183,34 @@ export const COMMON = /* glsl */ `
     vec2 look = normalize(view.xz + 1e-4);
     float sheen = bx * (0.55 + 0.75 * look.y * look.y) + by * 0.42 * (0.4 + 0.9 * look.x * look.x);
     sheen *= inside;
-    float broad = valueNoise(p * 0.16) * 0.6 + valueNoise(p * 0.45 + 7.0) * 0.4;
-    float tuft = valueNoise(p * 5.0) - 0.5;
-    float blade = valueNoise(p * vec2(34.0, 27.0)) - 0.5;
-    float fine = hash12(floor(p * 60.0)) - 0.5;
-    tuft *= 1.0 - smoothstep(0.08, 0.5, f);
-    blade *= 1.0 - smoothstep(0.015, 0.09, f);
-    fine *= 1.0 - smoothstep(0.008, 0.04, f);
-    vec3 col = mix(vec3(0.034, 0.086, 0.017), vec3(0.053, 0.122, 0.026), 0.5 + 0.36 * sheen);
-    col *= 0.86 + 0.28 * broad;
-    col *= 1.0 + 0.30 * tuft + 0.75 * blade + 0.5 * fine;
+    vec3 col = mix(vec3(0.030, 0.080, 0.015), vec3(0.055, 0.126, 0.026), 0.5 + 0.40 * sheen);
+    // Turf from hand to metre scale: clumps, drier patches, scuffs
+    vec3 m = tiled(TURF_SKIN, p / 20.0, p / 20.0, foot / 20.0);
+    float broad = m.r;
+    #ifndef SIMPLE
+      mat2 turned = mat2(0.8, 0.6, -0.6, 0.8);
+      vec3 m2 = tiled(TURF_SKIN, turned * p / 6.7, turned * p / 6.7, foot / 6.7);
+      m = vec3(m.r + (m2.r - 0.5) * 0.75, mix(m.g, m2.g, 0.35), max(m.b, m2.b * 0.7));
+    #endif
+    col *= 1.0 + 1.15 * (m.r - 0.5);
+    col = mix(col, col * vec3(1.5, 1.08, 0.8), clamp(0.25 + 1.6 * (m.g - 0.5), 0.0, 0.8));
+    col = mix(col, vec3(0.105, 0.095, 0.050), m.b * 0.4 * inside);
+    // The blades. They lie the way the mower went, so the picture turns with every band.
+    vec2 lie = vec2(p.x, p.y * dir) / 2.4;
+    vec3 blades = grassTile(lie, p / 2.4, foot / 2.4) * 4.0;
+    #ifndef SIMPLE
+      // A second one, turned, takes over in patches: no repeat to be seen
+      vec2 lie2 = turned * vec2(p.x, p.y * dir) / 2.9 + 0.37;
+      blades = mix(blades, grassTile(lie2, p / 2.9, foot / 2.9) * 4.0, smoothstep(0.42, 0.58, m2.g));
+    #endif
+    float blade = blades.g - 1.0;
+    col *= mix(vec3(1.0), blades, 0.85);
     // Worn, drier turf in the goal mouths and round the penalty spots
     vec2 a = abs(p);
     float worn = exp(-dot(vec2(a.x - 50.6, p.y) / vec2(1.6, 3.2), vec2(a.x - 50.6, p.y) / vec2(1.6, 3.2)))
       + 0.5 * exp(-dot(vec2(a.x - 41.5, p.y), vec2(a.x - 41.5, p.y)) * 0.9);
     col = mix(col, vec3(0.115, 0.135, 0.050), clamp(worn * (0.25 + 0.35 * broad), 0.0, 0.45));
-    return mix(col, vec3(0.66, 0.68, 0.64) * (1.0 + 0.5 * blade), pitchLines(p, foot) * 0.93);
+    return mix(col, vec3(0.66, 0.68, 0.64) * (1.0 + 0.35 * clamp(blade, -1.0, 1.0)), pitchLines(p, foot) * clamp(0.90 + 0.25 * blade, 0.55, 0.96));
   }
 
   // The strip between the grass and the stands: turf edge, then blue
@@ -303,7 +373,7 @@ export const TONE = /* glsl */ `
     c = (clamp(log2(c), -12.47393, 4.026069) + 12.47393) / 16.5;
     vec3 x2 = c * c, x4 = x2 * x2;
     c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + 0.4298 * x2 + 0.1191 * c - 0.00232;
-    c = pow(max(c, 0.0), vec3(1.16));
+    c = pow(max(c, 0.0), vec3(1.19));
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
     c = l + 1.14 * (c - l);
     return clamp(OUT * c, 0.0, 1.0);
@@ -388,11 +458,9 @@ export const STATIC_FRAGMENT = /* glsl */ `
           float along = vLightUv.x * 480.0;
         #endif
         vec2 q = abs(N.y) > 0.5 ? vPos.xz : vec2(along, vPos.y);
-        vec3 near = texture2D(uConcrete, q * 0.62).rgb;
-        float broad = texture2D(uConcrete, q * 0.071 + 0.37).b;
-        albedo *= (0.52 + 0.96 * near.b) * (0.62 + 0.76 * broad);
-        light *= 1.0 + (near.r - 0.5) * 0.9 + (near.g - 0.5) * 0.5;
-        rough = clamp(rough + (0.5 - near.b) * 0.5, 0.35, 1.0);
+        vec2 bump;
+        concreteSkin(q, abs(N.y) > 0.5, vec2(0.0), albedo, rough, bump);
+        light *= 1.0 + bump.x * 0.9 + bump.y * 0.5;
       #elif defined(PAVING)
         vec2 cell = vPos.xz / 1.2;
         vec2 g = abs(fract(cell) - 0.5);
@@ -409,7 +477,7 @@ export const STATIC_FRAGMENT = /* glsl */ `
       #endif
       float gloss = 1.0;
       #ifdef GRASS
-        gloss = 0.25;
+        gloss = GRASS_GLOSS;
       #endif
       #if defined(GRASS) || defined(TRACK) || defined(CONCRETE)
         if (uWet > 0.0 && N.y > 0.5) {
@@ -417,7 +485,7 @@ export const STATIC_FRAGMENT = /* glsl */ `
           float pool = smoothstep(0.45, 0.75, valueNoise(vPos.xz * 0.55) * 0.7 + valueNoise(vPos.xz * 2.1) * 0.3);
           #ifdef GRASS
             albedo *= 1.0 - 0.32 * wet;
-            gloss = mix(gloss, 0.8, wet);
+            gloss = mix(gloss, 0.55, wet);
             rough = mix(rough, 0.42, wet);
           #else
             albedo *= 1.0 - 0.5 * wet;
@@ -506,7 +574,7 @@ export const SEAT_VERTEX = /* glsl */ `
   attribute float aAo, aPart;
   varying vec3 vPos;
   centroid varying vec3 vNormal, vLight;
-  varying vec2 vLocal;
+  varying vec3 vLocal;
   varying float vPart, vSeed, vMark;
   void main() {
     vec3 back = vec3(cos(aPlace.w), 0.0, -sin(aPlace.w));
@@ -518,13 +586,14 @@ export const SEAT_VERTEX = /* glsl */ `
     vLight = vec3(aLightB.zw, 1.0 - aLightB.z - aLightB.w) * 3.0 * lum;
     vPart = aPart * 255.0;
     vMark = max(uStandMark, max(1.0 - min(abs(aSection - uHot), 1.0), 0.7 * (1.0 - min(abs(aSection - uPicked), 1.0))));
-    vLocal = position.xy;
+    vLocal = position;
     vSeed = fract(sin(dot(aPlace.xz, vec2(12.9898, 78.233))) * 43758.5453);
     gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.0);
   }
 `
 
 export const SEAT_FRAGMENT = /* glsl */ `
+  #define HAS_DERIVATIVES
   ${COMMON}
   ${SUN}
   ${TONE}
@@ -532,24 +601,24 @@ export const SEAT_FRAGMENT = /* glsl */ `
   uniform float uRough, uDim;
   varying vec3 vPos;
   centroid varying vec3 vNormal, vLight;
-  varying vec2 vLocal;
+  varying vec3 vLocal;
   varying float vPart, vSeed, vMark;
   void main() {
     vec3 toEye = cameraPosition - vPos;
     float dist = length(toEye);
     vec3 V = toEye / dist;
     vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
-    vec3 albedo = uAlbedo * (0.90 + 0.20 * vSeed);
+    vec3 albedo = seatTint(uAlbedo, vSeed);
     float rough = uRough;
     #ifdef NEAR_SEAT
       if (vPart > 1.5) albedo = vec3(0.72);
       else if (vPart > 0.5) { albedo = vec3(0.10, 0.105, 0.11); rough = 0.35; }
       else {
-        // Moulded plastic: fine grain and the odd scuff
-        float grain = hash12(floor(vLocal * 900.0 + vSeed * 71.0)) - 0.5;
-        float scuff = valueNoise(vLocal * 22.0 + vSeed * 90.0);
-        albedo *= 1.0 + grain * 0.16 * (1.0 - smoothstep(0.6, 2.4, dist)) + (scuff - 0.5) * 0.16;
-        rough += (scuff - 0.5) * 0.14;
+        bool flat_ = abs(N.y) > 0.6;
+        vec2 bump;
+        seatSkin(flat_ ? vLocal.xz : vLocal.xy, vSeed, N.y, dist, vec2(0.0), albedo, rough, bump);
+        vec3 tx = normalize(flat_ ? vec3(1, 0, 0) : vec3(N.z, 0, -N.x));
+        N = normalize(N + (tx * bump.x + cross(N, tx) * bump.y) * 0.35);
       }
     #endif
     float sun = 0.0;
