@@ -76,6 +76,7 @@ export default function Navbar() {
     { id: 'about', href: section('about'), label: t.nav.about },
     { id: 'skills', href: section('skills'), label: t.nav.skills },
     { id: 'ai', href: section('ai'), label: t.nav.ai },
+    { id: 'showcase', href: '/showcase', label: t.nav.showcase },
     { id: 'blog', href: '/blog', label: t.nav.blog },
     { id: 'tools', href: '/tools', label: t.nav.tools },
     { id: 'game', href: '/game/', label: t.nav.game },
@@ -117,13 +118,13 @@ export default function Navbar() {
           süleyman<span className="text-cyan-300">.</span>kılınç
         </a>
 
-        <div className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <div className="hidden items-center gap-2.5 lg:flex xl:gap-4">
           {items.map(item => (
             <a
               key={item.href}
               href={item.href}
               aria-current={active === item.id ? 'true' : undefined}
-              className={`relative whitespace-nowrap text-sm transition-colors hover:text-zinc-50 ${active === item.id ? 'text-zinc-50' : 'text-zinc-400'}`}
+              className={`relative whitespace-nowrap text-[0.8125rem] transition-colors hover:text-zinc-50 xl:text-sm ${active === item.id ? 'text-zinc-50' : 'text-zinc-400'}`}
             >
               {item.label}
               {active === item.id && (

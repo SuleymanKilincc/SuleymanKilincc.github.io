@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${SITE_URL}/courses`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/showcase`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/showcase/santiago-bernabeu`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/tools`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/tools/leak-check`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/game/`, changeFrequency: 'weekly', priority: 0.8 },

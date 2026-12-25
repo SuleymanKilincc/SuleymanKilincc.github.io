@@ -1,0 +1,259 @@
+"""Packs the stadium for the web viewer: one binary, one JSON and a few pictures.
+
+Runs in Blender's own Python (numpy only, no scene):
+  python scripts/stadium/export.py BAKE_DIR OUT_DIR
+
+No Draco, meshopt or KTX2: their decoders are WebAssembly, which the site's content policy does not
+allow on this page. Instead every stream is planar and delta coded, so plain gzip does the work and
+the browser unpacks it with DecompressionStream.
+"""
+
+import gzip
+import json
+import math
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import geo  # noqa: E402
+
+# Light is stored as (value / LIGHT_MAX) ** (1 / GAMMA) in 8 bits
+LIGHT_MAX, GAMMA = 8.0, 2.4
+SKY_MAX = 2.0
+ENV_MAX = 24.0
+
+
+class Bin:
+    """Appends typed streams and remembers where each one is."""
+
+    def __init__(self):
+        self.parts, self.size = [], 0
+
+    def add(self, arr, delta=False):
+        """arr is (n, channels); stored channel by channel. Returns [offset, n, channels, type, delta]."""
+        arr = np.asarray(arr)
+        if arr.ndim == 1:
+            arr = arr[:, None]
+        kind = {'uint8': 'u8', 'uint16': 'u16', 'uint32': 'u32', 'int8': 'i8', 'float32': 'f32'}[arr.dtype.name]
+        planar = arr.T.copy()
+        if delta:
+            planar[:, 1:] = planar[:, 1:] - planar[:, :-1]  # wraps round, and unwraps the same way
+        width = arr.dtype.itemsize
+        raw = planar.reshape(-1)
+        if width > 1:
+            # Low bytes and high bytes apart: the high ones compress to almost nothing
+            raw = np.frombuffer(raw.astype(arr.dtype.newbyteorder('<')).tobytes(), dtype=np.uint8).reshape(-1, width).T
+        data = np.ascontiguousarray(raw).tobytes()
+        ref = [self.size, arr.shape[0], arr.shape[1], kind, int(delta)]
+        self.parts.append(data)
+        self.size += len(data)
+        return ref
+
+
+def quantise(v):
+    lo, hi = v.min(0), v.max(0)
+    span = np.maximum(hi - lo, 1e-6)
+    return np.round((v - lo) / span * 65535).astype(np.uint16), [round(float(x), 5) for x in lo], [round(float(x), 5) for x in span]
+
+
+def encode_light(x, top=LIGHT_MAX):
+    return np.clip(np.clip(x, 0, top) / top, 0, 1) ** (1 / GAMMA)
+
+
+def to_three(v):
+    """Blender's z-up to three.js's y-up."""
+    return np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1)
+
+
+def cull(v, f):
+    a = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
+    return f[a > 1e-9]
+
+
+def write_image(path, rgb8, quality):
+    h, w, _ = rgb8.shape
+    args = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-i', '-', '-frames:v', '1']
+    if quality >= 100:
+        args += ['-c:v', 'libwebp', '-lossless', '1', '-compression_level', '6']
+    else:
+        args += ['-c:v', 'libwebp', '-quality', str(quality), '-compression_level', '6']
+    subprocess.run(args + [path], input=rgb8.tobytes(), check=True)
+    return os.path.getsize(path)
+
+
+def dither(x, seed=1):
+    """0..1 to 8 bits with a little noise, so slow gradients do not band."""
+    rng = np.random.default_rng(seed)
+    return np.clip(np.floor(x * 255 + rng.random(x.shape)), 0, 255).astype(np.uint8)
+
+
+def smooth_atlas(px):
+    """Light bakes keep some path-tracing grain. Average along the stadium only (never across
+    strips), and only between neighbours that already agree, so shadow edges stay put."""
+    x = px[..., :3].astype(np.float32)
+    lum = x.mean(-1, keepdims=True)
+    acc, weight = x.copy(), np.ones_like(lum)
+    for k in range(1, 5):
+        for sh in (k, -k):
+            y, yl = np.roll(x, sh, 1), np.roll(lum, sh, 1)
+            w = np.exp(-((np.log(yl + 0.004) - np.log(lum + 0.004)) / 0.22) ** 2) * math.exp(-(k / 3.0) ** 2)
+            acc += y * w
+            weight += w
+    return acc / weight
+
+
+def concrete_texture(n=512, seed=5):
+    """A tiling concrete patch: normal in red and green, tone in blue."""
+    rng = np.random.default_rng(seed)
+    fx = np.fft.fftfreq(n)[:, None] * n
+    fy = np.fft.fftfreq(n)[None, :] * n
+    r = np.sqrt(fx * fx + fy * fy) + 1e-6
+
+    def noise(power, lo, hi):
+        amp = np.where((r >= lo) & (r <= hi), r ** -power, 0)
+        f = np.fft.ifft2(np.fft.fft2(rng.normal(size=(n, n))) * amp).real
+        return (f - f.mean()) / f.std()
+
+    cloudy, grain, fine = noise(1.7, 1, 60), noise(0.6, 24, 200), noise(0.0, 90, 256)
+    pits = np.clip(noise(0.9, 14, 90) - 2.1, 0, 2)
+    height = grain * 0.35 + fine * 0.25 - pits * 1.6
+    tone = 0.5 + cloudy * 0.085 + grain * 0.045 + fine * 0.03 - pits * 0.22
+    gx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * 0.16
+    gy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * 0.16
+    return np.clip(np.stack([gx * 0.5 + 0.5, gy * 0.5 + 0.5, tone], -1), 0, 1)
+
+
+def main(bake, out):
+    os.makedirs(out, exist_ok=True)
+    names, lamps = geo.build_all()
+    seats = geo.build_seats()
+    verts = np.load(os.path.join(bake, 'verts.npz'))
+    seat_light = np.load(os.path.join(bake, 'seats.npy'))
+    b = Bin()
+    meta = {'lightMax': LIGHT_MAX, 'gamma': GAMMA, 'skyMax': SKY_MAX, 'envMax': ENV_MAX, 'meshes': []}
+
+    # ---- fixed geometry
+    for name, m in names.items():
+        v, f, uv, lm = m.arrays()
+        f = cull(v, f)
+        n = geo.smooth_normals(v, f)
+        q, lo, span = quantise(to_three(v))
+        item = {'name': name, 'material': m.material, 'min': lo, 'span': span, 'pos': b.add(q, True),
+                'nrm': b.add(np.round(to_three(n) * 127).astype(np.int8)),
+                'idx': b.add(f.astype(np.uint32).ravel(), True)}
+        if m.bake in ('atlas', 'pitch'):
+            item['lm'] = b.add(np.round(np.clip(lm[:, [0, 2]], 0, 1) * 65535).astype(np.uint16), True)
+        elif m.bake == 'vertex':
+            if len(verts[name]) != len(v):
+                raise RuntimeError(f'{name}: the light bake is older than the geometry, run bake.py again')
+            item['light'] = b.add(dither(encode_light(verts[name])))
+        if m.material in ('led', 'net', 'slat'):
+            item['uv'] = b.add(uv.astype(np.float32))
+        meta['meshes'].append(item)
+
+    # ---- seats
+    q, lo, span = quantise(to_three(seats[:, :3]))
+    yaw = np.arctan2(seats[:, 4], seats[:, 3])  # heading of "away from the pitch"
+    lum = seat_light.mean(-1)
+    tint = seat_light.sum(1) / np.maximum(seat_light.sum((1, 2)), 1e-6)[:, None]
+    meta['seats'] = {
+        'count': len(seats), 'min': lo, 'span': span, 'pos': b.add(q, True),
+        'yaw': b.add(np.round((yaw + math.pi) / (2 * math.pi) * 65535).astype(np.uint16), True),
+        'light': b.add(dither(encode_light(lum), 2)),
+        'tint': b.add(np.round(np.clip(tint, 0, 1) * 255).astype(np.uint8)),
+        'row': b.add(seats[:, 6].astype(np.uint8), True),
+        'number': b.add(seats[:, 7].astype(np.uint8), True),
+    }
+    meta['seatMeshes'] = []
+    ao_file = os.path.join(bake, 'seat_ao.npz')
+    ao = np.load(ao_file) if os.path.exists(ao_file) else None
+    for level in range(3):
+        v, f, w, part = geo.seat_mesh(level)
+        keep = cull(v, f)
+        # Weld by position within the moulded parts, so their rounded edges shade as one surface
+        n = geo.smooth_normals(v, keep)
+        if level < 2:
+            soft = part == 0
+            key = np.round(v * 2e4).astype(np.int64)
+            _, inv = np.unique(key, axis=0, return_inverse=True)
+            inv = inv.ravel()
+            fn = np.cross(v[keep[:, 1]] - v[keep[:, 0]], v[keep[:, 2]] - v[keep[:, 0]])
+            acc = np.zeros((inv.max() + 1, 3))
+            for i in range(3):
+                np.add.at(acc, inv[keep[:, i]], fn)
+            acc /= np.maximum(np.linalg.norm(acc, axis=1), 1e-12)[:, None]
+            n[soft] = acc[inv][soft]
+        extra = np.ones(len(v)) if ao is None or f'l{level}' not in ao else ao[f'l{level}']
+        # x along the row, y up, z away from the pitch
+        meta['seatMeshes'].append({
+            'pos': b.add(np.stack([v[:, 0], v[:, 2], v[:, 1]], -1).astype(np.float32)),
+            'nrm': b.add(np.stack([n[:, 0], n[:, 2], n[:, 1]], -1).astype(np.float32)),
+            'idx': b.add(keep.astype(np.uint32)[:, ::-1].copy().ravel()),
+            'zoneA': b.add(np.round(w[:, :3] * 255).astype(np.uint8)),
+            'zoneB': b.add(np.round(w[:, 3:] * 255).astype(np.uint8)),
+            'ao': b.add(np.round(np.clip(extra, 0.12, 2) * 127).astype(np.uint8)),
+            'part': b.add(part.astype(np.uint8)),
+        })
+
+    # ---- sections, for the picker
+    sec = []
+    order = seats[:, 5].astype(int)
+    for i, s in enumerate(geo.SECTIONS):
+        idx = np.nonzero(order == i)[0]
+        if not len(idx):
+            continue
+        tier = s.tier
+        sec.append({'n': s.number, 'stand': s.stand, 'ring': tier.ring, 'rows': tier.rows,
+                    'first': int(idx[0]), 'count': len(idx),
+                    't': [round(float(s.t0), 4), round(float(s.t1), 4)],
+                    'd': [round(float(tier.row_d[0]), 3), round(float(tier.row_d[-1]), 3)],
+                    'z': [round(float(tier.row_z[0]), 3), round(float(tier.row_z[tier.rows - 1]), 3)]})
+        if idx[-1] - idx[0] + 1 != len(idx):
+            raise RuntimeError('seats of a section must be stored together')
+    meta['sections'] = sec
+    meta['eye'] = geo.EYE
+    meta['curve'] = {'a': geo.A, 'b': geo.B, 'r': geo.R0, 'arc': geo.ARC}
+
+    # ---- lights, for the ray tracer
+    lights_json = os.path.join(bake, 'lights.json')
+    if os.path.exists(lights_json):
+        with open(lights_json) as fh:
+            meta.update(json.load(fh))
+
+    raw = b''.join(b.parts)
+    packed = gzip.compress(raw, 9, mtime=0)
+    with open(os.path.join(out, 'model.dat'), 'wb') as fh:
+        fh.write(packed)
+    with open(os.path.join(out, 'model.json'), 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, separators=(',', ':'))
+    print(f'model {len(raw) / 1e6:.1f} MB raw, {len(packed) / 1e6:.2f} MB packed; json {os.path.getsize(os.path.join(out, "model.json")) / 1e3:.0f} KB')
+
+    # ---- pictures
+    atlas = smooth_atlas(np.load(os.path.join(bake, 'atlas.npy')))
+    rows = geo.ATLAS.y
+    full = encode_light(atlas)
+    for tag, step in (('', 1), ('-low', 2)):
+        px = full if step == 1 else (full[:, ::2] + full[:, 1::2]) / 2
+        img = dither(px)[::-1]
+        for quality in ((92,) if step == 1 else (88,)):
+            size = write_image(os.path.join(out, f'light{tag}.webp'), img, quality)
+            back = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(out, f'light{tag}.webp'), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+            err = np.abs(np.frombuffer(back, dtype=np.uint8).reshape(img.shape).astype(int) - img.astype(int))
+            print(f'light{tag} q{quality} {size / 1e3:.0f} KB, mean error {err.mean():.2f}, p99 {np.percentile(err, 99):.0f} of 255 (rows used {rows}/{geo.LM_H})')
+    pitch = np.load(os.path.join(bake, 'pitch.npy'))[..., :3]
+    k = np.ones(9) / 9
+    for axis in (0, 1):
+        pitch = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 4, 'edge'), k, 'valid'), axis, pitch)
+    print('pitch light', write_image(os.path.join(out, 'pitch.webp'), dither(encode_light(pitch))[::-1][::2, ::2].copy(), 95))
+    print('concrete', write_image(os.path.join(out, 'concrete.webp'), dither(concrete_texture()), 90))
+    for name, top, quality in (('sky', SKY_MAX, 95), ('env', ENV_MAX, 95)):
+        path = os.path.join(bake, name + '.npy')
+        if os.path.exists(path):
+            print(name, write_image(os.path.join(out, name + '.webp'), dither(encode_light(np.load(path), top))[::-1].copy(), quality))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

@@ -11,7 +11,8 @@
     "blog": "Blog",
     "tools": "Tools",
     "game": "Play demo",
-    "threeD": "3D"
+    "threeD": "3D",
+    "showcase": "Showcase"
   },
   "hero": {
     "proof": {
@@ -656,5 +657,132 @@
     "home": "Back to home",
     "projects": "See projects",
     "blog": "Read the blog"
+  },
+  "showcase": {
+    "title": "Showcase",
+    "subtitle": "Larger 3D pieces that run in the browser. The first one puts you in any seat of a 72,000-seat stadium.",
+    "open": "Take a seat",
+    "stadium": {
+      "name": "Santiago Bernabéu",
+      "tag": "View from your seat",
+      "card": "Pick a stand, a block and a seat, then look around the ground in 360° from exactly there. Modelled in Blender to the real dimensions, with path-traced light.",
+      "badges": [
+        "72,294 seats",
+        "360° view",
+        "Path tracing"
+      ],
+      "posterAlt": "View over the pitch of the Santiago Bernabéu from a corner seat, with rows of blue seats and the LED screen ring"
+    },
+    "ui": {
+      "back": "Showcase",
+      "loading": "Building the stadium",
+      "failed": "The stadium could not be loaded. Check your connection and try again.",
+      "retry": "Try again",
+      "noWebgl": "This view needs WebGL 2, which this browser does not offer or has turned off.",
+      "canvas": "3D stadium. Drag or use the arrow keys to look around, plus and minus to zoom.",
+      "steps": [
+        "Stand",
+        "Block",
+        "Seat"
+      ],
+      "stepsLabel": "Your choice so far",
+      "pickStand": "Choose a stand",
+      "pickStandHint": "Click the stadium, the plan or the list.",
+      "pickSector": "Choose a block",
+      "pickSeat": "Choose a seat",
+      "stands": {
+        "west": "West stand",
+        "east": "East stand",
+        "north": "North end",
+        "south": "South end"
+      },
+      "standNotes": {
+        "west": "Side of the pitch, facing the benches",
+        "east": "Side of the pitch, main stand",
+        "north": "Behind the goal",
+        "south": "Behind the goal"
+      },
+      "levels": [
+        "Pitchside",
+        "Level 1",
+        "Level 2",
+        "Level 3",
+        "Level 4",
+        "Level 5",
+        "Level 6",
+        "Level 7"
+      ],
+      "seats": "{n} seats",
+      "sector": "Block {n}",
+      "row": "Row",
+      "seat": "Seat",
+      "place": "Row {row}, seat {seat}",
+      "sit": "Sit here",
+      "pitchSide": "Pitch",
+      "quick": "Or go straight to",
+      "quickSeats": {
+        "halfway": "Halfway line",
+        "goal": "Behind the goal",
+        "corner": "Corner",
+        "top": "Top row"
+      },
+      "facts": {
+        "centre": "To the centre spot",
+        "line": "To the nearest line",
+        "height": "Above the grass"
+      },
+      "metres": "{n} m",
+      "hint": "Drag to look around, scroll to zoom",
+      "hintTouch": "Drag to look around, pinch to zoom",
+      "change": "Another seat",
+      "reset": "Face the pitch",
+      "share": "Copy link",
+      "copied": "Copied",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Leave full screen",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "quality": "Graphics",
+      "qualities": {
+        "low": "Low",
+        "high": "High",
+        "ultra": "Ultra"
+      },
+      "qualityNotes": {
+        "low": "Baked light. For phones and older computers.",
+        "high": "Adds ambient occlusion, bloom and finer seats. For strong phones and most computers.",
+        "ultra": "Adds live path tracing: hold still and shadows and reflections are traced ray by ray. Needs a separate graphics card."
+      },
+      "noTrace": "This graphics card cannot path trace in the browser, so you see High.",
+      "tracing": "Path tracing {n}%",
+      "traced": "Path traced",
+      "about": "About this model",
+      "close": "Close",
+      "panel": "Seat picker",
+      "plan": "Plan of the stadium"
+    },
+    "about": {
+      "title": "How it was made",
+      "points": [
+        [
+          "Real dimensions",
+          "A 105 × 68 m pitch, eight seating levels, the 360° screen ring, and block numbers that follow the published seating plan. Row counts and slopes are fitted to photographs, so a view can differ a little from the real one."
+        ],
+        [
+          "Path-traced light",
+          "Blender Cycles traced the light of 494 lamps, the LED screens and the evening sky through the bowl, and the result is stored on every surface and every seat."
+        ],
+        [
+          "72,294 seats",
+          "Each seat has its own position, light and number. The ones around you are drawn in full detail, the far ones in a simpler shape."
+        ],
+        [
+          "Live path tracing",
+          "On Ultra, once you hold still, your own graphics card follows light paths through 850,000 triangles and refines the picture."
+        ]
+      ],
+      "disclaimer": "An independent model made as a portfolio piece. Not affiliated with or endorsed by Real Madrid C.F.; it is not a ticketing tool.",
+      "sources": "Sources"
+    }
   }
 }

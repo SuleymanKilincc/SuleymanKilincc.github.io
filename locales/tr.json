@@ -11,7 +11,8 @@
     "blog": "Blog",
     "tools": "Araçlar",
     "game": "Demoyu oyna",
-    "threeD": "3D"
+    "threeD": "3D",
+    "showcase": "Showcase"
   },
   "hero": {
     "proof": {
@@ -656,5 +657,132 @@
     "home": "Ana sayfaya dön",
     "projects": "Projeleri gör",
     "blog": "Blogu oku"
+  },
+  "showcase": {
+    "title": "Showcase",
+    "subtitle": "Tarayıcıda çalışan büyük 3D işler. İlki seni 72 bin koltuklu bir stadyumda istediğin koltuğa oturtuyor.",
+    "open": "Koltuğunu seç",
+    "stadium": {
+      "name": "Santiago Bernabéu",
+      "tag": "Koltuğundan manzara",
+      "card": "Tribününü, bloğunu ve koltuğunu seç, sonra tam oradan sahaya 360° bak. Gerçek ölçülerle Blender'da modellendi, ışığı path tracing ile hesaplandı.",
+      "badges": [
+        "72.294 koltuk",
+        "360° görüş",
+        "Path tracing"
+      ],
+      "posterAlt": "Köşedeki bir koltuktan Santiago Bernabéu sahası: mavi koltuk sıraları ve LED ekran halkası"
+    },
+    "ui": {
+      "back": "Showcase",
+      "loading": "Stadyum kuruluyor",
+      "failed": "Stadyum yüklenemedi. Bağlantını kontrol edip yeniden dene.",
+      "retry": "Yeniden dene",
+      "noWebgl": "Bu görünüm WebGL 2 ister; bu tarayıcı onu sunmuyor ya da kapatmış.",
+      "canvas": "3D stadyum. Çevreye bakmak için sürükle ya da ok tuşlarını kullan, artı ve eksi ile yakınlaştır.",
+      "steps": [
+        "Tribün",
+        "Blok",
+        "Koltuk"
+      ],
+      "stepsLabel": "Şu ana kadarki seçimin",
+      "pickStand": "Tribününü seç",
+      "pickStandHint": "Stadyuma, plana ya da listeye tıkla.",
+      "pickSector": "Bloğunu seç",
+      "pickSeat": "Koltuğunu seç",
+      "stands": {
+        "west": "Batı tribünü",
+        "east": "Doğu tribünü",
+        "north": "Kuzey kale arkası",
+        "south": "Güney kale arkası"
+      },
+      "standNotes": {
+        "west": "Saha kenarı, yedek kulübelerinin karşısı",
+        "east": "Saha kenarı, ana tribün",
+        "north": "Kale arkası",
+        "south": "Kale arkası"
+      },
+      "levels": [
+        "Saha kenarı",
+        "1. kat",
+        "2. kat",
+        "3. kat",
+        "4. kat",
+        "5. kat",
+        "6. kat",
+        "7. kat"
+      ],
+      "seats": "{n} koltuk",
+      "sector": "Blok {n}",
+      "row": "Sıra",
+      "seat": "Koltuk",
+      "place": "Sıra {row}, koltuk {seat}",
+      "sit": "Buraya otur",
+      "pitchSide": "Saha",
+      "quick": "Ya da doğrudan git",
+      "quickSeats": {
+        "halfway": "Orta çizgi",
+        "goal": "Kale arkası",
+        "corner": "Köşe",
+        "top": "En üst sıra"
+      },
+      "facts": {
+        "centre": "Orta noktaya",
+        "line": "En yakın çizgiye",
+        "height": "Çimden yükseklik"
+      },
+      "metres": "{n} m",
+      "hint": "Çevreye bakmak için sürükle, yakınlaştırmak için kaydır",
+      "hintTouch": "Çevreye bakmak için sürükle, yakınlaştırmak için iki parmağınla aç",
+      "change": "Başka koltuk",
+      "reset": "Sahaya dön",
+      "share": "Bağlantıyı kopyala",
+      "copied": "Kopyalandı",
+      "fullscreen": "Tam ekran",
+      "exitFullscreen": "Tam ekrandan çık",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "quality": "Grafik",
+      "qualities": {
+        "low": "Low",
+        "high": "High",
+        "ultra": "Ultra"
+      },
+      "qualityNotes": {
+        "low": "Önceden hesaplanmış ışık. Telefonlar ve eski bilgisayarlar için.",
+        "high": "Ortam gölgeleme (AO), ışık parlaması ve ayrıntılı koltuklar ekler. Güçlü telefonlar ve çoğu bilgisayar için.",
+        "ultra": "Canlı path tracing ekler: durduğunda gölge ve yansımalar ışın ışın hesaplanır. Harici ekran kartı ister."
+      },
+      "noTrace": "Bu ekran kartı tarayıcıda path tracing yapamıyor; High görüntüsünü görüyorsun.",
+      "tracing": "Path tracing %{n}",
+      "traced": "Path tracing tamam",
+      "about": "Model hakkında",
+      "close": "Kapat",
+      "panel": "Koltuk seçimi",
+      "plan": "Stadyum planı"
+    },
+    "about": {
+      "title": "Nasıl yapıldı",
+      "points": [
+        [
+          "Gerçek ölçüler",
+          "105 × 68 m saha, sekiz oturma katı, 360° ekran halkası ve yayımlanan oturma planını izleyen blok numaraları. Sıra sayıları ve eğimler fotoğraflara göre ayarlandı; manzara gerçeğinden biraz farklı olabilir."
+        ],
+        [
+          "Path tracing ile ışık",
+          "Blender Cycles 494 lambanın, LED ekranların ve akşam göğünün ışığını stadyumun içinde izledi; sonuç her yüzeye ve her koltuğa kaydedildi."
+        ],
+        [
+          "72.294 koltuk",
+          "Her koltuğun kendi yeri, ışığı ve numarası var. Çevrendekiler tüm ayrıntısıyla, uzaktakiler daha sade çiziliyor."
+        ],
+        [
+          "Canlı path tracing",
+          "Ultra'da durduğun anda kendi ekran kartın 850 bin üçgenin içinde ışık yollarını izleyip görüntüyü inceltir."
+        ]
+      ],
+      "disclaimer": "Portfolyo için yapılmış bağımsız bir model. Real Madrid C.F. ile bağlantısı yoktur, onun tarafından onaylanmamıştır; bilet aracı değildir.",
+      "sources": "Kaynaklar"
+    }
   }
 }
