@@ -137,7 +137,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'I also acted on the vote. I chose Gemma, not the top scorer, to write the example conversations for training Halcyon\'s own small model further, in Turkish and English. That training has finished. Whether it helped is not measured yet, and it will get its own post, also if the answer is no.',
+          text: 'I also acted on the vote. I chose Gemma, not the top scorer, to write the example conversations for training Halcyon\'s own small model further, in Turkish and English. That training has finished, and I do not use the result. By the script it is a success: on these Turkish questions the trained model scores above 180 out of 200, where the same model had about 130 before, partly because its answers are shorter. But it uses its tools less. Asked to look something up on the web, it answered without searching in five of six tries. That was my mistake: none of my 2,184 example conversations contained a web search. The second attempt will get its own post.',
         },
         { type: 'h2', text: 'What this does not show' },
         {
@@ -265,7 +265,7 @@ export const posts: Post[] = [
         },
         {
           type: 'p',
-          text: 'Oylamanın sonucunu da uyguladım. Halcyon\'un kendi küçük modelini Türkçe ve İngilizcede daha ileri eğitmek için gereken örnek konuşmaları, en yüksek puanı alan modele değil Gemma\'ya yazdırdım. O eğitim bitti. İşe yarayıp yaramadığını henüz ölçmedim; cevap "hayır" olsa bile onu ayrı bir yazıda anlatacağım.',
+          text: 'Oylamanın sonucunu da uyguladım. Halcyon\'un kendi küçük modelini Türkçe ve İngilizcede daha ileri eğitmek için gereken örnek konuşmaları, en yüksek puanı alan modele değil Gemma\'ya yazdırdım. O eğitim bitti, ama çıkan modeli kullanmıyorum. Betiğe bakılırsa başarılı: bu Türkçe sorularda eğitimden önce 200 üzerinden 130 civarında alan model şimdi 180\'i geçiyor; bunda cevaplarının kısalmasının da payı var. Ama araçlarını eskisi kadar kullanmıyor. İnternetten araştırmasını istediğimde altı denemenin beşinde hiç arama yapmadan cevap verdi. Hata bendeydi: hazırladığım 2.184 örnek konuşmanın hiçbirinde internet araması yoktu. İkinci denemeyi ayrı bir yazıda anlatacağım.',
         },
         { type: 'h2', text: 'Bunun göstermedikleri' },
         {
