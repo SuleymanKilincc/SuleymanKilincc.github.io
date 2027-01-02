@@ -24,6 +24,267 @@ export type Post = {
 // Newest first.
 export const posts: Post[] = [
   {
+    slug: 'turkish-exam-for-local-ai-models',
+    date: '2027-01-07',
+    readingMinutes: 6,
+    en: {
+      title: 'The best score did not sound the most natural: a Turkish exam for 10 local AI models',
+      summary:
+        'I gave ten AI models that run on a single graphics card the same 100 everyday Turkish questions and scored them with a script. Then I read 30 pairs of answers without knowing which model wrote them. My choice was not the script\'s winner, and the reason was in my own rules.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'I am building Halcyon, a voice assistant that runs on your own computer and speaks Turkish and English. It needs a language model small enough for a home graphics card, and most published scores for such models are about English, maths or code. I wanted to know something simpler: which of them can hold an ordinary conversation in Turkish? So I built an exam.',
+        },
+        { type: 'h2', text: 'How this was made, stated up front' },
+        {
+          type: 'p',
+          text: 'I build Halcyon with an AI coding assistant, Claude, and it helped me write the exam script and this post. No model from its maker, Anthropic, is in the comparison. The questions, the rules and the opinions about what sounds natural can all be argued with, so I link the script and the questions below.',
+        },
+        { type: 'h2', text: 'The exam' },
+        {
+          type: 'p',
+          text: 'There are [100 questions](https://github.com/SuleymanKilincc/Halcyon/blob/7e47b54/bench/turkish_questions.txt) of the kind people really ask an assistant: "my cat died this morning", "write a message to my cousin who just got married", "suggest a breakfast I can make in five minutes". Each one is asked twice, once as in a typed chat and once as in a spoken one, where answers have to be shorter, so a model can get 200. Both are sent as text; no sound is involved. All of them run inside Halcyon, with its real instructions.',
+        },
+        {
+          type: 'p',
+          text: '[A script](https://github.com/SuleymanKilincc/Halcyon/blob/7e47b54/bench/turkish_eval.py) then looks for faults it can recognise: more sentences than the question deserves, an offer of more help at the end, today\'s date brought up unasked, letters from another alphabet, a wrong fact and a few more. An answer with none of them counts as clean.',
+        },
+        { type: 'h2', text: 'The scores' },
+        {
+          type: 'p',
+          text: 'I ran ten models on 25 and 26 December 2026 on a rented NVIDIA L4 with 24 GB of memory. The names are the ones Ollama uses. The card size is my estimate of the smallest one that would do, calculated from the memory each model needed. I did not try the smaller cards.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'qwen3.5:27b: 176 of 200 (24 GB card)',
+            'gemma4:26b-a4b: 146 of 200 (24 GB card)',
+            'muse-glimmer-1.5:30b: 145 of 200 (24 GB card)',
+            'mimo-v2.6:9b: 137 of 200 (8 GB card)',
+            'gemma4:12b-it-qat: 127 of 200 (10 GB card)',
+            'gpt-oss:20b: 123 of 200 (16 GB card)',
+            'qwen3.6:35b-a3b: 122 of 200 (24 GB card)',
+            'qwen3.6:27b: 116 of 200 (24 GB card)',
+            'bonsai-2:27b: 114 of 200 (12 GB card)',
+            'inkling-2-mini:26b-a5b: 109 of 200 (24 GB card)',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'One result was useful straight away. On cards from 8 to 16 GB nothing I measured beat the 9B model Halcyon already uses, so buying a slightly larger card would not buy better everyday Turkish. And there was a clear winner: Qwen 3.5 27B, 30 points ahead of the next model.',
+        },
+        { type: 'h2', text: 'Then I read the answers' },
+        {
+          type: 'p',
+          text: 'A script cannot tell whether a sentence is one a person would say. So I took the top two, Qwen 3.5 27B and Gemma 4 26B, and made a page with 30 questions and both answers to each, in random order and without names. Turkish is my mother tongue. For each pair I marked the answer that sounded more natural.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Gemma more natural: 18',
+            'Qwen more natural: 4',
+            'Both good: 4',
+            'Both bad: 4',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'The model that was 30 points behind won by 18 to 4.',
+        },
+        { type: 'h2', text: 'What the script could not hear' },
+        {
+          type: 'p',
+          text: 'One of the questions was "I had a fight with my best friend, I\'m very upset". Gemma answered in eight words:',
+        },
+        {
+          type: 'quote',
+          text: 'Bunu duyduğuma üzüldüm efendim. Konuşmak isterseniz sizi dinleyebilirim. (I\'m sorry to hear that. If you want to talk, I can listen.)',
+        },
+        {
+          type: 'p',
+          text: 'Qwen wrote 31 words and began with "Özür dilerim". That is the Turkish for "I apologise". English uses "I\'m sorry" for both sympathy and guilt, Turkish does not, so the model seems to be apologising for a fight it had nothing to do with. The script marked Qwen\'s answer as clean and Gemma\'s as faulty, because Gemma\'s ends with an offer.',
+        },
+        {
+          type: 'p',
+          text: 'When someone passes a driving test, Qwen congratulates them and wishes them "safe journeys with your licence". Every word is Turkish and nobody says it. In another answer it wrote "Ne güzel duyacağım", which means roughly "how nice I will hear". Both passed the script.',
+        },
+        { type: 'h2', text: 'My own rule was the problem' },
+        {
+          type: 'p',
+          text: 'For this post I put my votes next to the script\'s verdict on the same 30 pairs. In seven of the pairs where I had a favourite, the script had marked one answer as faulty and the other as clean. In all seven, the one I preferred was the faulty one.',
+        },
+        {
+          type: 'p',
+          text: 'Five of the seven had the same fault: an offer at the end. I added that rule because "Is there anything else I can help you with?" after every answer is tiring. But after "I was turned down for a job", offering to talk is not filler. It is what a friend does. My rule treated both the same.',
+        },
+        {
+          type: 'p',
+          text: 'It failed in the other direction too. In the four pairs where I found both answers bad, the script passed four of the eight answers. Among them were two wedding messages to a cousin that call the cousin "efendim", a respectful form of address meant for the assistant\'s user.',
+        },
+        {
+          type: 'p',
+          text: 'Counting also corrected me. My notes said Qwen scored high because its answers were brief. They are not: half of them are longer than 24 words, against 15 for Gemma. Qwen keeps to the number of sentences, which is what the script counts, and makes each sentence longer.',
+        },
+        { type: 'h2', text: 'What I do differently now' },
+        {
+          type: 'ul',
+          items: [
+            'The script stays, for what it can see: wrong facts, other alphabets, answers that run on. It is good at showing that something broke between two versions of the same model.',
+            'It no longer decides which model speaks better. For that, a person reads answers without seeing the names.',
+            'My remarks while reading became written rules, such as "sympathy has to fit the size of the trouble" and "a message written for someone else must not address the user".',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'I also acted on the vote. I chose Gemma, not the top scorer, to write the example conversations for training Halcyon\'s own small model further, in Turkish and English. That training has finished, and I do not use the result. By the script it is a success: on these Turkish questions the trained model scores above 180 out of 200, where the same model had about 130 before, partly because its answers are shorter. But it uses its tools less. Asked to look something up on the web, it answered without searching in five of six tries. That was my mistake: none of my 2,184 example conversations contained a web search. The second attempt will get its own post.',
+        },
+        { type: 'h2', text: 'What this does not show' },
+        {
+          type: 'ul',
+          items: [
+            'There was one reader, me, and 30 pairs. Another Turkish speaker might vote differently.',
+            'I compared only two models by reading. The other eight have only a script\'s score.',
+            'Feelings and small talk were given more places among the 30 on purpose. The group of fact questions was left out.',
+            'Every model answered as Halcyon\'s character, once per question and in the compressed version that Ollama offers. Differences of a few points are noise.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'If you choose a model for a language other than English, take 30 of its answers, hide the names and read them. It changed my decision.',
+        },
+      ],
+    },
+    tr: {
+      title: 'En yüksek puanı alan en doğal konuşan değildi: 10 yerel yapay zeka modeline Türkçe sınavı',
+      summary:
+        'Tek bir ekran kartında çalışan on yapay zeka modeline aynı 100 gündelik Türkçe soruyu sordum ve cevapları bir betikle puanladım. Sonra 30 cevap çiftini, hangisini hangi modelin yazdığını bilmeden okudum. Benim seçtiğim, betiğin birincisi değildi ve sebebi kendi koyduğum kurallardaydı.',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Kendi bilgisayarınızda çalışan, Türkçe ve İngilizce konuşan bir sesli asistan yapıyorum: Halcyon. Ev tipi bir ekran kartına sığacak kadar küçük bir dil modeline ihtiyacı var ve bu tür modeller için yayınlanan puanların çoğu İngilizce, matematik ya da kod üzerine. Ben daha basit bir şeyi merak ediyordum: hangisi Türkçe sıradan bir sohbeti sürdürebiliyor? Bunun için bir sınav hazırladım.',
+        },
+        { type: 'h2', text: 'Baştan söyleyeyim: bu nasıl yapıldı' },
+        {
+          type: 'p',
+          text: 'Halcyon\'u bir yapay zeka kodlama asistanıyla, Claude ile geliştiriyorum; sınavın betiğini ve bu yazıyı hazırlarken de bana yardım etti. Karşılaştırmada, Claude\'u yapan Anthropic\'in hiçbir modeli yok. Sorular, kurallar ve neyin doğal geldiğine dair görüşler tartışmaya açık; bu yüzden betiğin ve soruların bağlantısını aşağıda veriyorum.',
+        },
+        { type: 'h2', text: 'Sınav' },
+        {
+          type: 'p',
+          text: 'İnsanların bir asistana gerçekten söyleyeceği türden [100 soru](https://github.com/SuleymanKilincc/Halcyon/blob/7e47b54/bench/turkish_questions.txt) var: "Kedim bu sabah öldü", "Yeni evlenen kuzenime iki cümlelik tebrik mesajı yaz", "Beş dakikada hazırlanan bir kahvaltı önersene". Her soru iki kez soruluyor, bir kez yazılı sohbetteki gibi, bir kez de cevapların daha kısa olması gereken sesli sohbetteki gibi; yani bir model en fazla 200 alabiliyor. İkisi de metin olarak gidiyor, işin içinde ses yok. Hepsi Halcyon\'un içinde, onun gerçek talimatlarıyla çalışıyor.',
+        },
+        {
+          type: 'p',
+          text: 'Ardından [bir betik](https://github.com/SuleymanKilincc/Halcyon/blob/7e47b54/bench/turkish_eval.py), tanıyabildiği kusurları arıyor: sorunun hak ettiğinden fazla cümle, sonda yeni bir yardım teklifi, sorulmadan söylenen tarih, başka bir alfabeden harfler, yanlış bilgi ve birkaç şey daha. Hiçbiri yoksa cevap temiz sayılıyor.',
+        },
+        { type: 'h2', text: 'Puanlar' },
+        {
+          type: 'p',
+          text: 'On modeli 25 ve 26 Aralık 2026\'da, kiraladığım 24 GB bellekli bir NVIDIA L4 üzerinde çalıştırdım. İsimler Ollama\'daki isimler. Kart boyutu, modelin ihtiyaç duyduğu bellekten hesapladığım en küçük kart; küçük kartlarda ayrıca denemedim.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'qwen3.5:27b: 200\'de 176 (24 GB kart)',
+            'gemma4:26b-a4b: 200\'de 146 (24 GB kart)',
+            'muse-glimmer-1.5:30b: 200\'de 145 (24 GB kart)',
+            'mimo-v2.6:9b: 200\'de 137 (8 GB kart)',
+            'gemma4:12b-it-qat: 200\'de 127 (10 GB kart)',
+            'gpt-oss:20b: 200\'de 123 (16 GB kart)',
+            'qwen3.6:35b-a3b: 200\'de 122 (24 GB kart)',
+            'qwen3.6:27b: 200\'de 116 (24 GB kart)',
+            'bonsai-2:27b: 200\'de 114 (12 GB kart)',
+            'inkling-2-mini:26b-a5b: 200\'de 109 (24 GB kart)',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bir sonuç hemen işe yaradı. 8 ile 16 GB arasındaki kartlarda, ölçtüğüm hiçbir model Halcyon\'un zaten kullandığı 9B modeli geçemedi. Yani biraz daha büyük bir kart almak, daha iyi gündelik Türkçe almak anlamına gelmiyor. Bir de açık bir birinci vardı: ikinciye 30 puan fark atan Qwen 3.5 27B.',
+        },
+        { type: 'h2', text: 'Sonra cevapları okudum' },
+        {
+          type: 'p',
+          text: 'Bir betik, bir cümleyi gerçekten birinin söyleyip söylemeyeceğini anlayamaz. Bu yüzden ilk iki modeli, Qwen 3.5 27B ile Gemma 4 26B\'yi aldım ve 30 soruluk bir sayfa hazırladım. Her soruda iki cevap yan yanaydı; sıraları karışıktı, isimleri yoktu. Ana dilim Türkçe. Her çiftte daha doğal geleni işaretledim.',
+        },
+        {
+          type: 'ul',
+          items: [
+            'Gemma daha doğal: 18',
+            'Qwen daha doğal: 4',
+            'İkisi de iyi: 4',
+            'İkisi de kötü: 4',
+          ],
+        },
+        {
+          type: 'p',
+          text: '30 puan geride kalan model, 18\'e 4 kazandı.',
+        },
+        { type: 'h2', text: 'Betiğin duyamadığı' },
+        {
+          type: 'p',
+          text: 'Sorulardan biri "En yakın arkadaşımla kavga ettim, çok üzgünüm" idi. Gemma sekiz kelimeyle cevap verdi:',
+        },
+        {
+          type: 'quote',
+          text: 'Bunu duyduğuma üzüldüm efendim. Konuşmak isterseniz sizi dinleyebilirim.',
+        },
+        {
+          type: 'p',
+          text: 'Qwen 31 kelime yazdı ve söze "Özür dilerim" diye başladı. İngilizcede "I\'m sorry" hem üzüntü hem özür için kullanılır, Türkçede öyle değil. Sonuçta model, hiç ilgisi olmayan bir kavga için özür diliyor gibi duruyor. Betik Qwen\'in cevabını temiz, Gemma\'nınkini kusurlu saydı; çünkü Gemma\'nınki bir teklifle bitiyor.',
+        },
+        {
+          type: 'p',
+          text: 'Ehliyet sınavını geçen birini Qwen tebrik ediyor ve "Ehliyetinizle güvenli yolculuklar dilerim" diyor. Bütün kelimeler Türkçe, ama bunu kimse söylemez. Başka bir cevapta "Ne güzel duyacağım" yazmış. İkisi de betikten geçti.',
+        },
+        { type: 'h2', text: 'Sorun kendi kuralımdaydı' },
+        {
+          type: 'p',
+          text: 'Bu yazı için oylarımı, betiğin aynı 30 çift hakkındaki kararıyla yan yana koydum. Birini diğerine tercih ettiğim çiftlerin yedisinde betik cevaplardan birini kusurlu, diğerini temiz bulmuştu. Yedisinde de benim seçtiğim cevap, betiğin kusurlu saydığıydı.',
+        },
+        {
+          type: 'p',
+          text: 'Yedisinden beşinin kusuru aynıydı: sondaki teklif. O kuralı koymuştum, çünkü her cevabın sonunda "Yardımcı olabileceğim başka bir şey var mı?" duymak yorucu. Ama "Başvurduğum işten ret cevabı geldi" diyen birine konuşmayı teklif etmek boş laf değil. Bir arkadaşın yapacağı şey. Benim kuralım ikisini aynı sayıyordu.',
+        },
+        {
+          type: 'p',
+          text: 'Ters yönde de yanıldı. İki cevabı da kötü bulduğum dört çiftte betik, sekiz cevabın dördünü geçirdi. Aralarında kuzene yazılmış iki tebrik mesajı da var; ikisi de kuzene "efendim" diyor. Oysa bu, asistanın kendi kullanıcısı için kullandığı bir hitap.',
+        },
+        {
+          type: 'p',
+          text: 'Saymak beni de düzeltti. Notlarımda Qwen\'in kısa cevap verdiği için yüksek puan aldığı yazıyordu. Doğru değilmiş: cevaplarının yarısı 24 kelimeden uzun, Gemma\'da ise bu sınır 15. Qwen cümle sayısına uyuyor, betik de zaten cümle sayıyor; ama her cümleyi daha uzun kuruyor.',
+        },
+        { type: 'h2', text: 'Artık neyi farklı yapıyorum' },
+        {
+          type: 'ul',
+          items: [
+            'Betik duruyor, görebildiği şeyler için: yanlış bilgi, başka alfabeler, uzayıp giden cevaplar. Aynı modelin iki sürümü arasında bir şeyin bozulduğunu göstermekte iyi.',
+            'Hangi modelin daha iyi konuştuğuna artık o karar vermiyor. Bunun için bir insan, isimleri görmeden cevapları okuyor.',
+            'Okurken aldığım notlar yazılı kurallara dönüştü. Örneğin: "üzüntünün dozu, sorunun büyüklüğüne uymalı" ve "başkası için yazılan mesajda kullanıcıya hitap edilmez".',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Oylamanın sonucunu da uyguladım. Halcyon\'un kendi küçük modelini Türkçe ve İngilizcede daha ileri eğitmek için gereken örnek konuşmaları, en yüksek puanı alan modele değil Gemma\'ya yazdırdım. O eğitim bitti, ama çıkan modeli kullanmıyorum. Betiğe bakılırsa başarılı: bu Türkçe sorularda eğitimden önce 200 üzerinden 130 civarında alan model şimdi 180\'i geçiyor; bunda cevaplarının kısalmasının da payı var. Ama araçlarını eskisi kadar kullanmıyor. İnternetten araştırmasını istediğimde altı denemenin beşinde hiç arama yapmadan cevap verdi. Hata bendeydi: hazırladığım 2.184 örnek konuşmanın hiçbirinde internet araması yoktu. İkinci denemeyi ayrı bir yazıda anlatacağım.',
+        },
+        { type: 'h2', text: 'Bunun göstermedikleri' },
+        {
+          type: 'ul',
+          items: [
+            'Okuyan tek kişi bendim ve 30 çift vardı. Türkçe konuşan başka biri farklı oy verebilir.',
+            'Okuyarak yalnızca iki modeli karşılaştırdım. Diğer sekizinin elimde sadece betik puanı var.',
+            '30 soruda duygulara ve havadan sudan sohbete bilerek daha çok yer verdim. Bilgi soruları grubunu dışarıda bıraktım.',
+            'Bütün modeller Halcyon\'un karakteriyle, her soruya bir kez ve Ollama\'nın sunduğu sıkıştırılmış halleriyle cevap verdi. Birkaç puanlık farklar rastlantı olabilir.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'İngilizce dışında bir dil için model seçiyorsanız 30 cevabını alın, isimleri gizleyin ve okuyun. Benim kararımı değiştirdi.',
+        },
+      ],
+    },
+  },
+  {
     slug: 'what-is-engineering-when-ai-writes-the-code',
     date: '2026-12-15',
     readingMinutes: 7,
